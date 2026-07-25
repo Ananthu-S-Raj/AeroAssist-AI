@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Solution Architecture · AeroAssist AI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<style>
+  :root{
+    --bg:#f4f8fa;
+    --surface:#ffffff;
+    --navy:#0b2a4a;
+    --navy-deep:#071b33;
+    --blue:#2563a8;
+    --teal:#0ea5a0;
+    --teal-deep:#0a7d79;
+    --amber:#e8a33d;
+    --amber-deep:#8a5a1e;
+    --ink:#16232e;
+    --muted:#5c6b7a;
+    --line:#dce4ea;
+    --line-strong:#c3d0da;
+    --display:'Space Grotesk', sans-serif;
+    --body:'IBM Plex Sans', sans-serif;
+    --mono:'IBM Plex Mono', monospace;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--body); line-height:1.6;}
+
+  .shell{display:flex; min-height:100vh;}
+  .sidebar{
+    width:250px; flex-shrink:0; background:var(--navy-deep); color:#cfe3ea;
+    position:sticky; top:0; height:100vh; overflow-y:auto; padding:26px 18px 40px;
+  }
+  .sidebar::-webkit-scrollbar{width:6px;}
+  .sidebar::-webkit-scrollbar-thumb{background:#123a5e; border-radius:3px;}
+  .brand{font-family:var(--display); font-weight:700; font-size:18px; color:#fff; display:flex; align-items:center; gap:8px; margin-bottom:2px;}
+  .brand .dot{width:9px; height:9px; border-radius:50%; background:var(--teal); box-shadow:0 0 0 3px rgba(14,165,160,0.25);}
+  .brand-sub{font-size:11px; color:#7fa0b8; font-family:var(--mono); letter-spacing:0.06em; margin-bottom:24px;}
+  .nav-link{display:flex; gap:10px; align-items:baseline; font-size:13px; color:#a9c2d1; text-decoration:none; padding:6px 10px; border-radius:5px; border-left:2px solid transparent;}
+  .nav-link .n{font-family:var(--mono); font-size:11px; color:#4f7896; width:20px; flex-shrink:0;}
+  .nav-link:hover{background:rgba(14,165,160,0.12); color:#fff;}
+  .nav-link.active{background:rgba(14,165,160,0.18); color:#fff; border-left-color:var(--teal);}
+
+  .main{flex:1; min-width:0;}
+  .hero{
+    background:radial-gradient(1200px 500px at 85% -10%, rgba(14,165,160,0.25), transparent 60%), linear-gradient(160deg, var(--navy-deep), var(--navy) 70%);
+    color:#eaf3f7; padding:52px 56px 32px;
+  }
+  .eyebrow{font-family:var(--mono); font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--teal); margin-bottom:14px; display:flex; align-items:center; gap:10px;}
+  .eyebrow .line{height:1px; width:34px; background:var(--teal); opacity:.6;}
+  h1.title{font-family:var(--display); font-weight:700; font-size:clamp(26px,4vw,40px); margin:0 0 10px; letter-spacing:-0.01em; max-width:780px;}
+  .subtitle{font-size:15.5px; color:#b7cbd8; max-width:680px; margin:0 0 26px;}
+  .meta-strip{display:flex; flex-wrap:wrap; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.12); border-radius:8px; overflow:hidden;}
+  .meta-field{padding:11px 18px; border-right:1px dashed rgba(255,255,255,0.16); min-width:110px;}
+  .meta-field:last-child{border-right:none;}
+  .meta-field .k{font-family:var(--mono); font-size:10px; letter-spacing:0.07em; text-transform:uppercase; color:#7fa0b8; margin-bottom:3px;}
+  .meta-field .v{font-family:var(--mono); font-size:12.5px; color:#fff;}
+  .status-draft{color:var(--amber) !important; font-weight:600;}
+
+  section.doc-section{padding:44px 56px; border-bottom:1px solid var(--line); max-width:1080px;}
+  section.doc-section:last-child{border-bottom:none;}
+  .sec-head{display:flex; align-items:baseline; gap:14px; margin-bottom:18px; flex-wrap:wrap;}
+  .sec-num{font-family:var(--mono); font-size:13px; color:var(--teal-deep); background:#e6f5f4; border:1px solid #c7e8e6; padding:2px 9px; border-radius:4px;}
+  h2{font-family:var(--display); font-size:23px; margin:0; color:var(--navy); letter-spacing:-0.01em;}
+  h3.sub{font-family:var(--display); font-size:16.5px; color:var(--navy); margin:22px 0 10px;}
+  p{color:var(--ink); font-size:15px;}
+  .lede{font-size:15.5px; color:#2a3b49; max-width:800px;}
+  ul.plain{padding-left:20px; max-width:780px;}
+  ul.plain li{margin-bottom:7px; font-size:14.5px;}
+
+  table.grid{width:100%; border-collapse:collapse; background:var(--surface); border:1px solid var(--line); border-radius:8px; overflow:hidden; font-size:13.5px;}
+  table.grid th{background:#eef4f7; color:var(--navy); text-align:left; font-family:var(--mono); font-size:11px; letter-spacing:0.05em; text-transform:uppercase; padding:10px 14px; border-bottom:1px solid var(--line);}
+  table.grid td{padding:11px 14px; border-bottom:1px solid var(--line); vertical-align:top; color:#2a3b49;}
+  table.grid tr:last-child td{border-bottom:none;}
+  table.grid tr:hover td{background:#fafcfd;}
+
+  .chip{display:inline-flex; align-items:center; gap:6px; font-family:var(--mono); font-size:11.5px; padding:3px 10px; border:1px dashed var(--line-strong); border-radius:20px; background:#fff; color:var(--navy); white-space:nowrap;}
+  .chip-row{display:flex; flex-wrap:wrap; gap:6px;}
+
+  .layer-card{border-radius:10px; border:1px solid var(--line); background:var(--surface); padding:16px 18px; margin-bottom:10px; border-left:4px solid var(--line-strong);}
+  .layer-card.l-presentation{border-left-color:#5a7fb8;}
+  .layer-card.l-api{border-left-color:var(--blue);}
+  .layer-card.l-app{border-left-color:var(--teal);}
+  .layer-card.l-domain{border-left-color:#5a3d94;}
+  .layer-card.l-infra{border-left-color:var(--amber);}
+  .layer-card.l-gov{border-left-color:#8a3d63;}
+  .layer-card .lname{font-family:var(--display); font-weight:600; font-size:15px; color:var(--navy);}
+  .layer-card .ldesc{font-size:13.5px; color:var(--muted); margin-top:3px;}
+
+  .card-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:14px; margin-top:14px;}
+  .card{background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:16px 18px;}
+  .card h4{font-family:var(--display); font-size:14.5px; margin:0 0 6px; color:var(--navy); display:flex; align-items:center; gap:8px;}
+  .card h4::before{content:"◆"; font-size:9px; color:var(--teal);}
+  .card p{font-size:13.5px; color:var(--muted); margin:0;}
+
+  .diagram-frame{background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:20px; margin:14px 0 24px;}
+  .diagram-frame .diagram-label{font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:0.08em; color:var(--teal-deep); margin-bottom:12px; display:flex; align-items:center; gap:8px;}
+  .diagram-frame .diagram-label .gate{background:#eef4f7; border:1px solid var(--line); padding:1px 8px; border-radius:4px; color:var(--navy);}
+  .mermaid{display:flex; justify-content:center;}
+
+  .step-list{counter-reset:step; padding:0; margin:14px 0 0; list-style:none;}
+  .step-list li{position:relative; padding:2px 0 14px 34px; font-size:14.5px; color:#2a3b49;}
+  .step-list li::before{counter-increment:step; content:counter(step); position:absolute; left:0; top:0; width:24px; height:24px; border-radius:50%; background:var(--navy); color:#fff; font-family:var(--mono); font-size:12px; display:flex; align-items:center; justify-content:center;}
+
+  .deploy-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; margin-top:16px;}
+  .deploy-box{border-radius:10px; border:1px solid var(--line); background:var(--surface); border-top:4px solid var(--blue); padding:16px 18px;}
+  .deploy-box h4{font-family:var(--display); font-size:14.5px; margin:0 0 6px; color:var(--navy);}
+  .deploy-box p{font-size:13.5px; color:var(--muted); margin:0;}
+
+  footer{padding:32px 56px 48px; color:var(--muted); font-size:12.5px; font-family:var(--mono);}
+  footer .line-sep{height:1px; background:var(--line); margin-bottom:20px;}
+
+  @media (max-width:900px){
+    .sidebar{display:none;}
+    section.doc-section, .hero{padding:30px 20px;}
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <nav class="sidebar" id="sidebar">
+    <div class="brand"><span class="dot"></span>AeroAssist AI</div>
+    <div class="brand-sub">Solution Architecture · v1.0.0</div>
+    <div id="navGroup"></div>
+  </nav>
+
+  <main class="main">
+
+    <header class="hero">
+      <div class="eyebrow"><span class="line"></span>SOLUTION ARCHITECTURE DOCUMENT</div>
+      <h1 class="title">AeroAssist AI — Refund Eligibility Checker Solution Architecture</h1>
+      <p class="subtitle">Target architecture for an AI-assisted airline refund eligibility platform: layered, modular, and aligned to the FRD-001 requirements baseline.</p>
+      <div class="meta-strip">
+        <div class="meta-field"><div class="k">AI Agent</div><div class="v">Architecture Agent</div></div>
+        <div class="meta-field"><div class="k">Version</div><div class="v">1.0.0</div></div>
+        <div class="meta-field"><div class="k">Review Status</div><div class="v status-draft">Draft</div></div>
+        <div class="meta-field"><div class="k">Date</div><div class="v">2026-07-24</div></div>
+        <div class="meta-field"><div class="k">Source FRD</div><div class="v">01_FUNCTIONAL_REQUIREMENTS_DOCUMENT.md</div></div>
+      </div>
+    </header>
+
+    <section class="doc-section" id="s1">
+      <div class="sec-head"><span class="sec-num">01</span><h2>Purpose</h2></div>
+      <p class="lede">This document defines the target solution architecture for AeroAssist AI, an AI-assisted airline customer refund eligibility checker that supports customer service intake, refund readiness validation, AI-generated summaries, team routing, and operational quality review. The architecture is aligned to the functional requirements baseline and follows a layered, modular design suitable for hackathon delivery while remaining extensible for enterprise-style governance.</p>
+    </section>
+
+    <section class="doc-section" id="s2">
+      <div class="sec-head"><span class="sec-num">02</span><h2>Architecture Drivers</h2></div>
+      <h3 class="sub">2.1 Business Drivers</h3>
+      <ul class="plain">
+        <li>Reduce manual effort in airline refund request preparation.</li>
+        <li>Improve consistency of refund eligibility support using policy-aware validation.</li>
+        <li>Increase case readiness before handoff to refund reviewers.</li>
+        <li>Maintain traceability, auditability, and controlled AI usage.</li>
+      </ul>
+      <h3 class="sub">2.2 Quality Drivers</h3>
+      <ul class="plain">
+        <li>Maintainability through modular backend services.</li>
+        <li>Readability through explicit domain naming and typed contracts.</li>
+        <li>Traceability between requirements, modules, APIs, and review outputs.</li>
+        <li>Security through controlled input validation and configuration boundaries.</li>
+        <li>Test readiness through separable business rules and deterministic service methods.</li>
+      </ul>
+    </section>
+
+    <section class="doc-section" id="s3">
+      <div class="sec-head"><span class="sec-num">03</span><h2>Architectural Style</h2></div>
+      <p class="lede">The solution uses a lightweight layered architecture with clear module boundaries.</p>
+      <div class="layer-card l-presentation"><div class="lname">Presentation Layer</div><div class="ldesc">Browser-based intake and assessment interface.</div></div>
+      <div class="layer-card l-api"><div class="lname">API Layer</div><div class="ldesc">FastAPI endpoints for health, policy retrieval, eligibility assessment, reminders, and dashboard data.</div></div>
+      <div class="layer-card l-app"><div class="lname">Application Layer</div><div class="ldesc">Orchestrates validation, policy lookup, eligibility evaluation, team assignment, and summary generation.</div></div>
+      <div class="layer-card l-domain"><div class="lname">Domain Layer</div><div class="ldesc">Core business models, enums, rules, and evaluation logic.</div></div>
+      <div class="layer-card l-infra"><div class="lname">Infrastructure Layer</div><div class="ldesc">External policy repositories, persistence adapters, audit logging, and AI provider integrations.</div></div>
+      <div class="layer-card l-gov"><div class="lname">Governance Layer</div><div class="ldesc">Quality review, traceability artifacts, and implementation controls.</div></div>
+
+      <div class="diagram-frame">
+        <div class="diagram-label"><span class="gate">DIAGRAM</span> Layered Architecture</div>
+        <div class="mermaid" id="m-layers"></div>
+      </div>
+    </section>
+
+    <section class="doc-section" id="s4">
+      <div class="sec-head"><span class="sec-num">04</span><h2>Logical Components</h2></div>
+      <table class="grid">
+        <thead><tr><th>ID</th><th>Component</th><th>Description</th><th>Related Requirements</th></tr></thead>
+        <tbody id="componentsTable"></tbody>
+      </table>
+
+      <div class="diagram-frame">
+        <div class="diagram-label"><span class="gate">DIAGRAM</span> Component Relationships</div>
+        <div class="mermaid" id="m-components"></div>
+      </div>
+    </section>
+
+    <section class="doc-section" id="s5">
+      <div class="sec-head"><span class="sec-num">05</span><h2>Key Workflows</h2></div>
+
+      <h3 class="sub">5.1 Refund Intake and Eligibility Workflow</h3>
+      <ol class="step-list">
+        <li>Agent enters passenger, booking, route, cancellation, and document details.</li>
+        <li>Validation service checks mandatory fields, identifier patterns, and scenario consistency.</li>
+        <li>Policy repository retrieves applicable refund policy reference.</li>
+        <li>Eligibility service computes readiness state and support outcome.</li>
+        <li>Summary service creates AI-generated readiness summary and missing-information prompts.</li>
+        <li>Routing service assigns ownership based on readiness and policy outcome.</li>
+        <li>Audit logger stores the evaluation trail.</li>
+      </ol>
+      <div class="diagram-frame">
+        <div class="diagram-label"><span class="gate">FLOW</span> Intake &amp; Eligibility</div>
+        <div class="mermaid" id="m-flow1"></div>
+      </div>
+
+      <h3 class="sub">5.2 Missing Information Reminder Workflow</h3>
+      <ol class="step-list">
+        <li>Validation service identifies incomplete data or documents.</li>
+        <li>Summary service builds customer-friendly reminder draft content.</li>
+        <li>Agent reviews reminder before dispatch.</li>
+        <li>Reminder action is logged for traceability.</li>
+      </ol>
+      <div class="diagram-frame">
+        <div class="diagram-label"><span class="gate">FLOW</span> Missing Information Reminder</div>
+        <div class="mermaid" id="m-flow2"></div>
+      </div>
+
+      <h3 class="sub">5.3 Quality Review Workflow</h3>
+      <ol class="step-list">
+        <li>Source modules are reviewed against maintainability and coding standards.</li>
+        <li>Findings are categorized by severity and checklist domain.</li>
+        <li>Traceability is validated against FRD requirements.</li>
+        <li>Final release readiness perspective is produced.</li>
+      </ol>
+      <div class="diagram-frame">
+        <div class="diagram-label"><span class="gate">FLOW</span> Quality Review</div>
+        <div class="mermaid" id="m-flow3"></div>
+      </div>
+    </section>
+
+    <section class="doc-section" id="s6">
+      <div class="sec-head"><span class="sec-num">06</span><h2>Data Contracts</h2></div>
+      <p class="lede">Primary business entities:</p>
+      <div class="card-grid" id="dataContractsGrid"></div>
+    </section>
+
+    <section class="doc-section" id="s7">
+      <div class="sec-head"><span class="sec-num">07</span><h2>Security and Governance Considerations</h2></div>
+      <ul class="plain">
+        <li>All inbound API payloads must be validated with typed schemas.</li>
+        <li>Sensitive passenger information should be minimized in logs.</li>
+        <li>CORS must be restricted by environment in production.</li>
+        <li>AI outputs must be explicitly marked as decision support, not automatic approval.</li>
+        <li>Configuration must move to environment-managed settings rather than hardcoded values.</li>
+      </ul>
+    </section>
+
+    <section class="doc-section" id="s8">
+      <div class="sec-head"><span class="sec-num">08</span><h2>Deployment View</h2></div>
+      <p class="lede">For the hackathon delivery scope, the solution can be deployed as:</p>
+      <div class="deploy-grid">
+        <div class="deploy-box"><h4>Static Frontend</h4><p>Lightweight web client hosting the presentation layer.</p></div>
+        <div class="deploy-box"><h4>Python FastAPI Backend</h4><p>APIs and orchestration for validation, eligibility, summary, and routing services.</p></div>
+        <div class="deploy-box"><h4>Future-Ready Adapters</h4><p>Database and policy provider adapters, extensible beyond the hackathon scope.</p></div>
+        <div class="deploy-box"><h4>Optional LLM Provider</h4><p>Integration point for advanced AI-generated summaries and reminders.</p></div>
+      </div>
+      <div class="diagram-frame">
+        <div class="diagram-label"><span class="gate">DIAGRAM</span> Deployment View</div>
+        <div class="mermaid" id="m-deploy"></div>
+      </div>
+    </section>
+
+    <section class="doc-section" id="s9">
+      <div class="sec-head"><span class="sec-num">09</span><h2>Architectural Constraints</h2></div>
+      <ul class="plain">
+        <li>Hackathon implementation must remain lightweight and easy to run locally.</li>
+        <li>The codebase must preserve modularity for later expansion.</li>
+        <li>Business rules must stay deterministic when no external AI provider is configured.</li>
+      </ul>
+    </section>
+
+    <section class="doc-section" id="s10">
+      <div class="sec-head"><span class="sec-num">10</span><h2>Traceability Notes</h2></div>
+      <p class="lede">The architecture maps directly to FRD requirements and supports downstream implementation, testing, and quality review. This document serves as the architectural baseline for source refactoring and quality scoring artifacts.</p>
+    </section>
+
+    <footer>
+      <div class="line-sep"></div>
+      Source: 01_SOLUTION_ARCHITECTURE.md &nbsp;·&nbsp; Aligned to: 01_FUNCTIONAL_REQUIREMENTS_DOCUMENT.md &nbsp;·&nbsp; Rendered v1.0.0
+    </footer>
+
+  </main>
+</div>
+
+<script>
+mermaid.initialize({
+  startOnLoad:false,
+  theme:'base',
+  themeVariables:{
+    primaryColor:'#eef7f6',
+    primaryTextColor:'#0b2a4a',
+    primaryBorderColor:'#0ea5a0',
+    lineColor:'#0ea5a0',
+    secondaryColor:'#fdf6ec',
+    tertiaryColor:'#ffffff',
+    fontFamily:'IBM Plex Sans, sans-serif',
+    fontSize:'14px'
+  },
+  flowchart:{curve:'basis', padding:12}
+});
+
+/* ---------- data ---------- */
+const components = [
+  ["MOD-API-001","Refund Intake API","Accepts refund intake and assessment requests","REQ-001, REQ-002, REQ-004, REQ-005"],
+  ["MOD-APP-001","Validation Service","Checks mandatory fields, formats, and completeness","REQ-004, REQ-005, REQ-006, REQ-007, REQ-008"],
+  ["MOD-APP-002","Eligibility Service","Evaluates readiness and refund support status","REQ-010, REQ-011, REQ-012, REQ-013"],
+  ["MOD-APP-003","Summary Service","Generates AI-style readiness summaries and reminders","REQ-014, REQ-015"],
+  ["MOD-APP-004","Routing Service","Determines team assignment and lifecycle transitions","REQ-016, REQ-017"],
+  ["MOD-APP-005","Dashboard Service","Aggregates operational visibility data","REQ-018"],
+  ["MOD-INF-001","Policy Repository","Retrieves fare-rule and refund-policy references","REQ-010, REQ-011"],
+  ["MOD-INF-002","Case Repository","Persists request, activity, and status data","REQ-003, REQ-017, REQ-019"],
+  ["MOD-INF-003","Audit Logger","Stores traceable activity and validation history","REQ-019, REQ-020"],
+  ["MOD-UI-001","Agent Workbench UI","Intake, review summary, validation feedback, and routing display","REQ-001 through REQ-018"],
+];
+
+const dataContracts = [
+  ["Refund Request","Root case entity capturing intake, status, and lifecycle context."],
+  ["Passenger","Identity and contact details tied to a refund request."],
+  ["Flight Segment","Route, cancellation, and itinerary context for the booking."],
+  ["Validation Result","Outcome of mandatory, format, and consistency checks."],
+  ["Eligibility Assessment","Readiness state and refund support outcome."],
+  ["Policy Reference","Traceable fare-rule / refund-policy source used in evaluation."],
+  ["Reminder Draft","Generated follow-up content for missing information."],
+  ["Assignment Decision","Team or queue routing outcome and rationale."],
+  ["Audit Event","Time-stamped record of validation, AI, and routing activity."],
+];
+
+/* ---------- render: components table ---------- */
+function chipRow(str){
+  return `<div class="chip-row">${str.split(',').map(s=>`<span class="chip">${s.trim()}</span>`).join('')}</div>`;
+}
+document.getElementById('componentsTable').innerHTML = components.map(c=>`
+<tr><td><strong>${c[0]}</strong></td><td>${c[1]}</td><td>${c[2]}</td><td>${chipRow(c[3])}</td></tr>`).join('');
+
+/* ---------- render: data contracts ---------- */
+document.getElementById('dataContractsGrid').innerHTML = dataContracts.map(d=>`
+<div class="card"><h4>${d[0]}</h4><p>${d[1]}</p></div>`).join('');
+
+/* ---------- render: sidebar nav ---------- */
+const sections = [
+  ["01","Purpose","s1"],["02","Architecture Drivers","s2"],["03","Architectural Style","s3"],
+  ["04","Logical Components","s4"],["05","Key Workflows","s5"],["06","Data Contracts","s6"],
+  ["07","Security & Governance","s7"],["08","Deployment View","s8"],["09","Architectural Constraints","s9"],
+  ["10","Traceability Notes","s10"],
+];
+document.getElementById('navGroup').innerHTML = sections.map(s=>
+  `<a class="nav-link" href="#${s[2]}" data-target="${s[2]}"><span class="n">${s[0]}</span>${s[1]}</a>`
+).join('');
+
+/* ---------- mermaid diagrams ---------- */
+mermaid.render('svg-layers', `flowchart TD
+    UI["Presentation Layer<br/>Agent Workbench UI"] --> API["API Layer<br/>FastAPI Endpoints"]
+    API --> APP["Application Layer<br/>Validation · Eligibility · Summary · Routing · Dashboard"]
+    APP --> DOM["Domain Layer<br/>Business Models, Rules, Evaluation Logic"]
+    APP --> INF["Infrastructure Layer<br/>Policy Repo · Case Repo · Audit Logger · AI Provider"]
+    GOV["Governance Layer<br/>Quality Review, Traceability, Controls"] -.-> APP
+    GOV -.-> INF`).then(r=>document.getElementById('m-layers').innerHTML=r.svg);
+
+mermaid.render('svg-components', `flowchart LR
+    UI[MOD-UI-001<br/>Agent Workbench UI] --> APIC[MOD-API-001<br/>Refund Intake API]
+    UI --> DASH[MOD-APP-005<br/>Dashboard Service]
+    APIC --> VAL[MOD-APP-001<br/>Validation Service]
+    VAL --> ELIG[MOD-APP-002<br/>Eligibility Service]
+    ELIG --> SUMM[MOD-APP-003<br/>Summary Service]
+    ELIG --> ROUTE[MOD-APP-004<br/>Routing Service]
+    ELIG --> POLICY[MOD-INF-001<br/>Policy Repository]
+    VAL --> CASE[MOD-INF-002<br/>Case Repository]
+    ROUTE --> CASE
+    DASH --> CASE
+    VAL --> AUDIT[MOD-INF-003<br/>Audit Logger]
+    ROUTE --> AUDIT`).then(r=>document.getElementById('m-components').innerHTML=r.svg);
+
+mermaid.render('svg-flow1', `flowchart TD
+    S1[Agent Enters Passenger, Booking, Route, Document Details] --> S2[Validation Service Checks Fields, Formats, Consistency]
+    S2 --> S3[Policy Repository Retrieves Refund Policy Reference]
+    S3 --> S4[Eligibility Service Computes Readiness State]
+    S4 --> S5[Summary Service Creates Readiness Summary]
+    S5 --> S6[Routing Service Assigns Ownership]
+    S6 --> S7[Audit Logger Stores Evaluation Trail]`).then(r=>document.getElementById('m-flow1').innerHTML=r.svg);
+
+mermaid.render('svg-flow2', `flowchart TD
+    R1[Validation Service Identifies Incomplete Data or Documents] --> R2[Summary Service Builds Reminder Draft]
+    R2 --> R3[Agent Reviews Reminder Before Dispatch]
+    R3 --> R4[Reminder Action Logged for Traceability]`).then(r=>document.getElementById('m-flow2').innerHTML=r.svg);
+
+mermaid.render('svg-flow3', `flowchart TD
+    Q1[Source Modules Reviewed Against Standards] --> Q2[Findings Categorized by Severity and Domain]
+    Q2 --> Q3[Traceability Validated Against FRD Requirements]
+    Q3 --> Q4[Release Readiness Perspective Produced]`).then(r=>document.getElementById('m-flow3').innerHTML=r.svg);
+
+mermaid.render('svg-deploy', `flowchart LR
+    FE["Static Frontend<br/>Web Client"] --> BE["Python FastAPI Backend<br/>APIs & Orchestration"]
+    BE --> DB["Future-Ready Database<br/>& Policy Adapters"]
+    BE -.-> LLM["Optional LLM Provider<br/>Advanced Summaries & Reminders"]`).then(r=>document.getElementById('m-deploy').innerHTML=r.svg);
+
+/* ---------- scrollspy ---------- */
+const links = Array.from(document.querySelectorAll('.nav-link'));
+const secEls = sections.map(s=>document.getElementById(s[2]));
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      links.forEach(l=>l.classList.remove('active'));
+      const active = links.find(l=>l.dataset.target===e.target.id);
+      if(active) active.classList.add('active');
+    }
+  });
+},{rootMargin:'-10% 0px -70% 0px'});
+secEls.forEach(el=>el && io.observe(el));
+</script>
+</body>
+</html>

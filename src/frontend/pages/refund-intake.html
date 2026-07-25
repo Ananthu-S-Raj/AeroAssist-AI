@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AeroAssist AI | Create Refund</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/styles.css" />
+  <link rel="stylesheet" href="../assets/css/refund.css" />
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar">
+      <div class="logo"><h2>AeroAssist AI</h2></div>
+      <nav class="sidebar-nav">
+        <a href="./dashboard.html" class="nav-link">Dashboard</a>
+        <a href="./refund-intake.html" class="nav-link active">Create Refund</a>
+        <a href="./tracking.html" class="nav-link">Tracking</a>
+        <a href="./code-review.html" class="nav-link">Code Review</a>
+      </nav>
+    </aside>
+    <div class="main-content">
+      <header class="top-navbar">
+        <h1>Create Refund</h1>
+      </header>
+      <main class="page-content">
+        <div id="refundMessage" class="feedback hidden"></div>
+        <div id="refundLoading" class="loading-state hidden">Submitting refund request...</div>
+
+        <form id="refundForm" class="refund-layout">
+          <div class="form-column">
+            <div class="card">
+              <h3>Passenger Details</h3>
+              <div class="form-group">
+                <label for="passengerName">Passenger Name</label>
+                <input id="passengerName" name="passenger_name" type="text" class="input" required />
+              </div>
+              <div class="form-group">
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" class="input" required />
+              </div>
+              <div class="form-group">
+                <label for="phone">Phone</label>
+                <input id="phone" name="phone" type="tel" class="input" />
+              </div>
+              <div class="form-group">
+                <label for="paymentMethod">Payment Method</label>
+                <select id="paymentMethod" name="payment_method" class="input" required>
+                  <option value="">Select...</option>
+                  <option value="UPI">UPI</option>
+                  <option value="Card">Card</option>
+                  <option value="Bank Transfer">Bank Transfer</option>
+                  <option value="Wallet">Wallet</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Booking Details</h3>
+              <div class="form-group"><label for="pnr">PNR</label><input id="pnr" name="pnr" type="text" maxlength="6" class="input" required /></div>
+              <div class="form-group"><label for="ticketNumber">Ticket Number</label><input id="ticketNumber" name="ticket_number" type="text" class="input" required /></div>
+              <div class="form-group"><label for="routeOrigin">Origin</label><input id="routeOrigin" name="route_origin" type="text" class="input" required /></div>
+              <div class="form-group"><label for="routeDestination">Destination</label><input id="routeDestination" name="route_destination" type="text" class="input" required /></div>
+            </div>
+
+            <div class="card">
+              <h3>Refund Details</h3>
+              <div class="form-group"><label for="cancellationReason">Cancellation Reason</label><input id="cancellationReason" name="cancellation_reason" type="text" class="input" required /></div>
+              <div class="form-group"><label for="comments">Comments</label><textarea id="comments" name="comments" rows="4" class="input"></textarea></div>
+            </div>
+
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit">Submit Refund</button>
+              <button class="btn btn-secondary" type="reset">Reset</button>
+              <button id="loadSarahScenarioBtn" class="hidden" type="button">Load Sarah Johnson Scenario</button>
+            </div>
+          </div>
+
+          <div class="form-column">
+            <div class="card">
+              <h3>Validation Summary</h3>
+              <div id="validationIssues" class="issue-list"></div>
+            </div>
+            <div id="resultEmptyState" class="empty-state">
+              <strong>No submission yet</strong>
+              <p>Submit a refund to see the result.</p>
+            </div>
+            <div id="resultPanel" class="card result-panel hidden">
+              <div>
+                <h3 id="resultPassengerName">-</h3>
+                <p id="resultRequestId">-</p>
+              </div>
+              <span id="resultStatusBadge" class="status-badge neutral">Pending</span>
+              <p id="resultSummary">-</p>
+              <div class="card" style="margin-top: 16px;">
+                <h3>AI Refund Assessment</h3>
+                <p><strong>Policy</strong></p>
+                <p id="resultPolicyUsed">-</p>
+                <p id="resultAiSummary">Refund calculated using standard airline policy.</p>
+                <p><strong>Confidence</strong></p>
+                <p id="resultConfidence">0%</p>
+                <p><strong>Final Refund</strong></p>
+                <p id="resultFinalRefund">-</p>
+              </div>
+              <div class="hidden">
+                <span id="resultAiMode"></span>
+                <span id="resultReadiness"></span>
+              </div>
+              <a id="goToTrackingLink" href="./tracking.html" class="hidden">Tracking</a>
+              <a id="goToDashboardLink" href="./dashboard.html" class="hidden">Dashboard</a>
+            </div>
+          </div>
+
+          <input type="hidden" id="airline" name="airline" />
+          <input type="hidden" id="travelClass" name="travel_class" />
+          <input type="hidden" id="bookingChannel" name="booking_channel" />
+          <input type="hidden" id="ticketStatus" name="ticket_status" />
+          <input type="hidden" id="originalTicketFare" name="original_ticket_fare" />
+          <input type="hidden" id="baseFare" name="base_fare" />
+          <input type="hidden" id="airportTaxes" name="airport_taxes" />
+          <input type="hidden" id="fuelSurcharge" name="fuel_surcharge" />
+          <input type="hidden" id="convenienceFee" name="convenience_fee" />
+          <input type="hidden" id="seatSelectionFee" name="seat_selection_fee" />
+          <input type="hidden" id="mealCharges" name="meal_charges" />
+          <input type="hidden" id="baggageCharges" name="baggage_charges" />
+          <input type="hidden" id="insuranceFee" name="insurance_fee" />
+          <input type="hidden" id="currency" name="currency" />
+          <input type="hidden" id="bookingDate" name="booking_date" />
+          <input type="hidden" id="flightDate" name="flight_date" />
+          <input type="hidden" id="cancellationDate" name="cancellation_date" />
+        </form>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="../assets/js/refund.js"></script>
+</body>
+</html>

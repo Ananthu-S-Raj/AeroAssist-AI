@@ -1,0 +1,12 @@
+The previous response was not valid JSON. Please correct the JSON syntax and return ONLY valid JSON matching the expected schema. No markdown, no explanation.
+
+Expected structure:
+- eligibility: "eligible" | "ineligible" | "manual_review"
+- confidence: integer 0-100
+- reasoning: string
+- reasoning_steps: array of strings
+- policy_references: array of objects with chunk_id, policy_code, policy_title, section, rule_summary, similarity_score (optional), page (optional), version (optional)
+- missing_information: array of strings
+- next_action: string
+
+Return ONLY the corrected JSON object.

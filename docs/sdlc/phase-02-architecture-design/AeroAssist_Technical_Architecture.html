@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Application &amp; Technical Architecture · AeroAssist AI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<style>
+  :root{
+    --bg:#f4f8fa; --surface:#ffffff; --navy:#0b2a4a; --navy-deep:#071b33;
+    --blue:#2563a8; --teal:#0ea5a0; --teal-deep:#0a7d79; --amber:#e8a33d; --amber-deep:#8a5a1e;
+    --ink:#16232e; --muted:#5c6b7a; --line:#dce4ea; --line-strong:#c3d0da;
+    --display:'Space Grotesk', sans-serif; --body:'IBM Plex Sans', sans-serif; --mono:'IBM Plex Mono', monospace;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--body); line-height:1.6;}
+  .shell{display:flex; min-height:100vh;}
+  .sidebar{width:250px; flex-shrink:0; background:var(--navy-deep); color:#cfe3ea; position:sticky; top:0; height:100vh; overflow-y:auto; padding:24px 16px 40px;}
+  .sidebar::-webkit-scrollbar{width:6px;}
+  .sidebar::-webkit-scrollbar-thumb{background:#123a5e; border-radius:3px;}
+  .brand{font-family:var(--display); font-weight:700; font-size:17px; color:#fff; display:flex; align-items:center; gap:8px; margin-bottom:2px;}
+  .brand .dot{width:9px; height:9px; border-radius:50%; background:var(--teal); box-shadow:0 0 0 3px rgba(14,165,160,0.25);}
+  .brand-sub{font-size:10.5px; color:#7fa0b8; font-family:var(--mono); letter-spacing:0.05em; margin-bottom:20px;}
+  .nav-link{display:flex; gap:8px; align-items:baseline; font-size:12px; color:#a9c2d1; text-decoration:none; padding:5px 9px; border-radius:5px; border-left:2px solid transparent;}
+  .nav-link .n{font-family:var(--mono); font-size:10px; color:#4f7896; width:20px; flex-shrink:0;}
+  .nav-link:hover{background:rgba(14,165,160,0.12); color:#fff;}
+  .nav-link.active{background:rgba(14,165,160,0.18); color:#fff; border-left-color:var(--teal);}
+
+  .main{flex:1; min-width:0;}
+  .hero{background:radial-gradient(1200px 500px at 85% -10%, rgba(14,165,160,0.25), transparent 60%), linear-gradient(160deg, var(--navy-deep), var(--navy) 70%); color:#eaf3f7; padding:50px 56px 30px;}
+  .eyebrow{font-family:var(--mono); font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--teal); margin-bottom:14px; display:flex; align-items:center; gap:10px;}
+  .eyebrow .line{height:1px; width:34px; background:var(--teal); opacity:.6;}
+  h1.title{font-family:var(--display); font-weight:700; font-size:clamp(24px,3.6vw,38px); margin:0 0 10px; letter-spacing:-0.01em; max-width:800px;}
+  .subtitle{font-size:15px; color:#b7cbd8; max-width:700px; margin:0 0 24px;}
+  .meta-strip{display:flex; flex-wrap:wrap; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.12); border-radius:8px; overflow:hidden;}
+  .meta-field{padding:10px 16px; border-right:1px dashed rgba(255,255,255,0.16); min-width:100px;}
+  .meta-field:last-child{border-right:none;}
+  .meta-field .k{font-family:var(--mono); font-size:9.5px; letter-spacing:0.06em; text-transform:uppercase; color:#7fa0b8; margin-bottom:3px;}
+  .meta-field .v{font-family:var(--mono); font-size:12px; color:#fff;}
+  .status-draft{color:var(--amber) !important; font-weight:600;}
+
+  section.doc-section{padding:40px 56px; border-bottom:1px solid var(--line); max-width:1100px;}
+  section.doc-section:last-child{border-bottom:none;}
+  .sec-head{display:flex; align-items:baseline; gap:12px; margin-bottom:16px; flex-wrap:wrap;}
+  .sec-num{font-family:var(--mono); font-size:12.5px; color:var(--teal-deep); background:#e6f5f4; border:1px solid #c7e8e6; padding:2px 8px; border-radius:4px;}
+  h2{font-family:var(--display); font-size:21px; margin:0; color:var(--navy); letter-spacing:-0.01em;}
+  h3.sub{font-family:var(--display); font-size:15.5px; color:var(--navy); margin:20px 0 8px;}
+  p{color:var(--ink); font-size:14.5px;}
+  .lede{font-size:15px; color:#2a3b49; max-width:820px;}
+  ul.plain{padding-left:20px; max-width:800px;}
+  ul.plain li{margin-bottom:6px; font-size:14px;}
+
+  table.grid{width:100%; border-collapse:collapse; background:var(--surface); border:1px solid var(--line); border-radius:8px; overflow:hidden; font-size:12.8px; margin-bottom:6px;}
+  table.grid th{background:#eef4f7; color:var(--navy); text-align:left; font-family:var(--mono); font-size:10px; letter-spacing:0.04em; text-transform:uppercase; padding:9px 12px; border-bottom:1px solid var(--line);}
+  table.grid td{padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:top; color:#2a3b49;}
+  table.grid tr:last-child td{border-bottom:none;}
+  table.grid tr:hover td{background:#fafcfd;}
+  .reqs{font-family:var(--mono); font-size:11px; color:var(--teal-deep); background:#f1fbfa; border:1px dashed #9fd4d1; padding:1px 7px; border-radius:14px; white-space:nowrap; display:inline-block;}
+  .table-wrap{overflow-x:auto;}
+
+  .diagram-frame{background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:18px; margin:14px 0 22px;}
+  .diagram-frame .diagram-label{font-family:var(--mono); font-size:10.5px; text-transform:uppercase; letter-spacing:0.07em; color:var(--teal-deep); margin-bottom:10px; display:flex; align-items:center; gap:8px;}
+  .diagram-frame .diagram-label .gate{background:#eef4f7; border:1px solid var(--line); padding:1px 8px; border-radius:4px; color:var(--navy);}
+  .mermaid{display:flex; justify-content:center;}
+  .diagram-row{display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px;}
+
+  .incomplete-note{background:#fdf6ec; border:1px solid #f0d9ad; border-radius:8px; padding:12px 16px; font-size:13px; color:#6b4a1e; margin-top:8px;}
+
+  footer{padding:30px 56px 46px; color:var(--muted); font-size:12px; font-family:var(--mono);}
+  footer .line-sep{height:1px; background:var(--line); margin-bottom:18px;}
+
+  @media (max-width:900px){
+    .sidebar{display:none;}
+    section.doc-section, .hero{padding:28px 18px;}
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <nav class="sidebar" id="sidebar">
+    <div class="brand"><span class="dot"></span>AeroAssist AI</div>
+    <div class="brand-sub">ARD-001 · v1.0.0</div>
+    <div id="navGroup"></div>
+  </nav>
+
+  <main class="main">
+
+    <header class="hero">
+      <div class="eyebrow"><span class="line"></span>APPLICATION &amp; TECHNICAL ARCHITECTURE</div>
+      <h1 class="title">AeroAssist AI — Application and Technical Architecture</h1>
+      <p class="subtitle">Implementation-ready target architecture translating REQ-001–REQ-020 into modules, APIs, data entities, AI agents, and quality controls, built on Clean Architecture and layered separation.</p>
+      <div class="meta-strip">
+        <div class="meta-field"><div class="k">Document ID</div><div class="v">ARD-001</div></div>
+        <div class="meta-field"><div class="k">Version</div><div class="v">1.0.0</div></div>
+        <div class="meta-field"><div class="k">AI Agent</div><div class="v">AGT-002</div></div>
+        <div class="meta-field"><div class="k">Prompt ID</div><div class="v">PRM-003</div></div>
+        <div class="meta-field"><div class="k">Review Status</div><div class="v status-draft">Draft</div></div>
+        <div class="meta-field"><div class="k">Date</div><div class="v">2026-07-24</div></div>
+      </div>
+    </header>
+
+    <!-- 1 -->
+    <section class="doc-section" id="s1">
+      <div class="sec-head"><span class="sec-num">01</span><h2>Executive Summary</h2></div>
+      <p class="lede">This document defines the application and technical architecture for AeroAssist AI, based exclusively on the approved Project Charter and Functional Requirements Document. The architecture translates the functional scope represented by <code>REQ-001</code> through <code>REQ-020</code> into an implementation-ready target structure for architects, developers, QA engineers, and hackathon evaluators.</p>
+      <p>The solution architecture adopts Clean Architecture and layered separation to support maintainability, testability, traceability, and responsible AI controls. The design emphasizes implementation readiness by clearly mapping user-facing screens, backend modules, AI agents, future APIs, future data entities, and quality concerns into a coherent solution baseline. The architecture supports the charter objectives for intake, validation, policy retrieval, eligibility support, summary generation, reminder drafting, assignment, lifecycle tracking, auditability, and traceability while preserving human decision accountability for <code>REQ-013</code>.</p>
+    </section>
+
+    <!-- 2 -->
+    <section class="doc-section" id="s2">
+      <div class="sec-head"><span class="sec-num">02</span><h2>Architecture Goals</h2></div>
+      <div class="table-wrap"><table class="grid">
+        <thead><tr><th>Goal ID</th><th>Architecture Goal</th><th>Supporting Requirements</th></tr></thead>
+        <tbody>
+          <tr><td><strong>AG-01</strong></td><td>Provide a modular solution structure that supports all core refund workflow functions</td><td><span class="reqs">REQ-001 to REQ-018</span></td></tr>
+          <tr><td><strong>AG-02</strong></td><td>Ensure clean separation between UI, application orchestration, business rules, integrations, and AI services</td><td><span class="reqs">REQ-004, REQ-010, REQ-012, REQ-016, REQ-020</span></td></tr>
+          <tr><td><strong>AG-03</strong></td><td>Make the solution implementation-ready for developers through explicit module and API boundaries</td><td><span class="reqs">REQ-001, REQ-003, REQ-017, REQ-020</span></td></tr>
+          <tr><td><strong>AG-04</strong></td><td>Make the solution testable for QA through traceable flows, deterministic service boundaries, and audit support</td><td><span class="reqs">REQ-009, REQ-019, REQ-020</span></td></tr>
+          <tr><td><strong>AG-05</strong></td><td>Support responsible AI usage with explainability, traceability, and human override controls</td><td><span class="reqs">REQ-011, REQ-013, REQ-014, REQ-015, REQ-019</span></td></tr>
+          <tr><td><strong>AG-06</strong></td><td>Provide a deployable architecture that works locally, in hackathon settings, and in production-oriented evolution</td><td><span class="reqs">REQ-018, REQ-019, REQ-020</span></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- 3 -->
+    <section class="doc-section" id="s3">
+      <div class="sec-head"><span class="sec-num">03</span><h2>Architecture Principles</h2></div>
+      <div class="table-wrap"><table class="grid">
+        <thead><tr><th>Principle ID</th><th>Principle</th><th>Requirement References</th></tr></thead>
+        <tbody>
+          <tr><td><strong>AP-01</strong></td><td>Business-driven architecture with direct requirement traceability</td><td><span class="reqs">REQ-020</span></td></tr>
+          <tr><td><strong>AP-02</strong></td><td>Clean dependency direction from outer layers toward inner domain abstractions</td><td><span class="reqs">REQ-004, REQ-012, REQ-020</span></td></tr>
+          <tr><td><strong>AP-03</strong></td><td>AI as bounded decision support, not autonomous approval</td><td><span class="reqs">REQ-013, REQ-014, REQ-015</span></td></tr>
+          <tr><td><strong>AP-04</strong></td><td>Policy-aware processing with traceable knowledge references</td><td><span class="reqs">REQ-010, REQ-011</span></td></tr>
+          <tr><td><strong>AP-05</strong></td><td>Human-in-the-loop review for eligibility and workflow progression</td><td><span class="reqs">REQ-012, REQ-013</span></td></tr>
+          <tr><td><strong>AP-06</strong></td><td>Secure-by-design and auditable interactions across all major flows</td><td><span class="reqs">REQ-019</span></td></tr>
+          <tr><td><strong>AP-07</strong></td><td>Testability and observability designed as first-class architectural concerns</td><td><span class="reqs">REQ-009, REQ-018, REQ-019</span></td></tr>
+          <tr><td><strong>AP-08</strong></td><td>Implementation-ready modularity that aligns frontend, backend, AI, and data responsibilities</td><td><span class="reqs">REQ-001 to REQ-020</span></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- 4 -->
+    <section class="doc-section" id="s4">
+      <div class="sec-head"><span class="sec-num">04</span><h2>Architectural Drivers</h2></div>
+      <div class="table-wrap"><table class="grid">
+        <thead><tr><th>Driver Type</th><th>Driver</th><th>Related Requirements</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Business Driver</strong></td><td>Reduce manual refund preparation effort</td><td><span class="reqs">REQ-001, REQ-004, REQ-014, REQ-015</span></td></tr>
+          <tr><td><strong>Business Driver</strong></td><td>Improve consistency of eligibility preparation</td><td><span class="reqs">REQ-010, REQ-011, REQ-012</span></td></tr>
+          <tr><td><strong>Business Driver</strong></td><td>Improve routing and lifecycle transparency</td><td><span class="reqs">REQ-016, REQ-017, REQ-018</span></td></tr>
+          <tr><td><strong>Functional Driver</strong></td><td>Support full request flow from intake to tracking</td><td><span class="reqs">REQ-001 to REQ-018</span></td></tr>
+          <tr><td><strong>Quality Driver</strong></td><td>Preserve auditability and traceability across workflows</td><td><span class="reqs">REQ-019, REQ-020</span></td></tr>
+          <tr><td><strong>Governance Driver</strong></td><td>Keep AI explainable and non-autonomous</td><td><span class="reqs">REQ-013, REQ-019</span></td></tr>
+          <tr><td><strong>Delivery Driver</strong></td><td>Enable rapid hackathon implementation with controlled scope</td><td><span class="reqs">REQ-001, REQ-018, REQ-020</span></td></tr>
+          <tr><td><strong>Testing Driver</strong></td><td>Define explicit interfaces for unit, integration, system, and UAT validation</td><td><span class="reqs">REQ-009, REQ-019, REQ-020</span></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- 5 -->
+    <section class="doc-section" id="s5">
+      <div class="sec-head"><span class="sec-num">05</span><h2>Quality Attributes</h2></div>
+      <div class="table-wrap"><table class="grid">
+        <thead><tr><th>Quality Attribute</th><th>Architectural Response</th><th>Related Requirements</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Maintainability</strong></td><td>Clean Architecture with modular services and repositories</td><td><span class="reqs">REQ-020</span></td></tr>
+          <tr><td><strong>Testability</strong></td><td>Separated orchestration, domain logic, ports, and adapters</td><td><span class="reqs">REQ-009, REQ-019, REQ-020</span></td></tr>
+          <tr><td><strong>Auditability</strong></td><td>Dedicated audit logging, AI trace context, and lifecycle history</td><td><span class="reqs">REQ-011, REQ-019</span></td></tr>
+          <tr><td><strong>Explainability</strong></td><td>Policy references and AI rationale are stored and exposed to review flows</td><td><span class="reqs">REQ-010, REQ-011, REQ-013, REQ-014</span></td></tr>
+          <tr><td><strong>Reliability</strong></td><td>Request state management and rule-based transitions prevent inconsistent progression</td><td><span class="reqs">REQ-003, REQ-017</span></td></tr>
+          <tr><td><strong>Performance</strong></td><td>Lightweight local stack with bounded agent responsibilities</td><td><span class="reqs">REQ-004, REQ-018</span></td></tr>
+          <tr><td><strong>Security</strong></td><td>Least-privilege design, secret isolation, and protected audit data</td><td><span class="reqs">REQ-019</span></td></tr>
+          <tr><td><strong>Scalability</strong></td><td>Modular components and replaceable integration adapters</td><td><span class="reqs">REQ-010, REQ-018, REQ-020</span></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- 6 -->
+    <section class="doc-section" id="s6">
+      <div class="sec-head"><span class="sec-num">06</span><h2>Technology Stack Justification</h2></div>
+      <div class="table-wrap"><table class="grid">
+        <thead><tr><th>Layer</th><th>Technology Direction</th><th>Justification</th><th>Related Requirements</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Frontend</strong></td><td>HTML, CSS, JavaScript</td><td>Already aligned with repository scaffolding and suitable for hackathon-ready rapid interface assembly with low operational overhead. Supports quick implementation of <code>SCR-001</code> to <code>SCR-009</code>.</td><td><span class="reqs">REQ-001, REQ-009, REQ-018</span></td></tr>
+          <tr><td><strong>Backend</strong></td><td>Python service layer</td><td>Matches repository structure and is well-suited for orchestration-heavy workflows, validation logic, AI integration, and testability. Python accelerates development of service, repository, and agent adapters.</td><td><span class="reqs">REQ-004, REQ-010, REQ-012, REQ-019</span></td></tr>
+          <tr><td><strong>API Style</strong></td><td>RESTful HTTP APIs</td><td>Provides simple, testable, implementation-ready contracts between frontend and backend. Allows clear mapping from screens to endpoints and straightforward QA coverage.</td><td><span class="reqs">REQ-001 to REQ-018</span></td></tr>
+          <tr><td><strong>Database</strong></td><td>SQLite</td><td>Appropriate for local and hackathon deployment because it is lightweight, low-friction, file-based, and sufficient for request lifecycle, audit, and traceability persistence.</td><td><span class="reqs">REQ-003, REQ-017, REQ-019</span></td></tr>
+          <tr><td><strong>AI Runtime</strong></td><td>LLM integration behind backend AI orchestration</td><td>Centralizing AI access behind backend services enforces prompts, policy context injection, traceability, and human-in-the-loop controls.</td><td><span class="reqs">REQ-010, REQ-012, REQ-013, REQ-014, REQ-015</span></td></tr>
+          <tr><td><strong>Knowledge Storage</strong></td><td>Repository-hosted Markdown and structured assets</td><td>Supports controlled policy, prompt, and case-study assets under source control, enabling traceability and reviewability.</td><td><span class="reqs">REQ-010, REQ-011, REQ-020</span></td></tr>
+          <tr><td><strong>Testing</strong></td><td>Repository-based unit, integration, system, UAT structure</td><td>Already defined in repository and aligned for QA implementation planning with traceable coverage.</td><td><span class="reqs">REQ-019, REQ-020</span></td></tr>
+          <tr><td><strong>Logging</strong></td><td>Structured application logging</td><td>Supports auditability, debugging, test evidence, and AI review traceability.</td><td><span class="reqs">REQ-019</span></td></tr>
+          <tr><td><strong>Configuration</strong></td><td>Environment-driven configuration via controlled config files and environment variables</td><td>Supports safe separation of runtime concerns such as secrets, database path, and LLM endpoint configuration.</td><td><span class="reqs">REQ-019, REQ-020</span></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- 7 -->
+    <section class="doc-section" id="s7">
+      <div class="sec-head"><span class="sec-num">07</span><h2>Logical Architecture</h2></div>
+      <p class="lede">The logical architecture groups the system into interacting domains that correspond to the approved requirements and screens.</p>
+      <div class="diagram-frame">
+        <div class="diagram-label"><span class="gate">DIAGRAM</span> Logical Architecture</div>
+        <pre class="mermaid">
+flowchart LR
+    UI[Presentation Layer]
+    APP[Application Services]
+    DOM[Domain Model]
+    AI[AI Orchestration]
+    KB[Knowledge Services]
+    INF[Infrastructure Adapters]
+    DB[(SQLite Data Store)]
+    EXT[External Services]
+
+    UI --> APP
+    APP --> DOM
+    APP --> AI
+    APP --> KB
+    APP --> INF
+    INF --> DB
+    INF --> EXT
+    AI --> KB
+    AI --> INF
+        </pre>
+      </div>
+      <h3 class="sub">Logical domains</h3>
+      <ul class="plain">
+        <li>Request Intake Domain for <code>REQ-001</code>, <code>REQ-002</code>, and <code>REQ-003</code></li>
+        <li>Validation Domain for <code>REQ-004</code> to <code>REQ-009</code></li>
+        <li>Policy and Eligibility Domain for <code>REQ-010</code> to <code>REQ-013</code></li>
+        <li>Summary and Reminder Domain for <code>REQ-014</code> and <code>REQ-015</code></li>
+        <li>Assignment and Tracking Domain for <code>REQ-016</code> to <code>REQ-019</code></li>
+        <li>Traceability Domain for <code>REQ-020</code></li>
+      </ul>
+    </section>
+
+    <!-- 8 -->
+    <section class="doc-section" id="s8">
+      <div class="sec-head"><span class="sec-num">08</span><h2>Physical Architecture</h2></div>
+      <div class="diagram-frame">
+        <div class="diagram-label"><span class="gate">DIAGRAM</span> Physical Architecture</div>
+        <pre class="mermaid">
+flowchart TD
+    Browser[User Browser]
+    Frontend[Static Frontend App]
+    Backend[Python Backend Service]
+    SQLite[(SQLite Database)]
+    PolicyRepo[Policy Repository]
+    PromptRepo[Prompt Repository]
+    MockBooking[Mock Booking System]
+    LLM[LLM Service]
+    Logs[Application Logs]
+
+    Browser --> Frontend
+    Frontend --> Backend
+    Backend --> SQLite
+    Backend --> PolicyRepo
+    Backend --> PromptRepo
+    Backend --> MockBooking
+    Backend --> LLM
+    Backend --> Logs
+        </pre>
+      </div>
+      <p>The physical design is intentionally lightweight for hackathon execution while still preserving production-oriented component separation for later evolution.</p>
+    </section>
+
+    <!-- 9 -->
+    <section class="doc-section" id="s9">
+      <div class="sec-head"><span class="sec-num">09</span><h2>Layered Architecture</h2></div>
+      <div class="table-wrap"><table class="grid">
+        <thead><tr><th>Layer</th><th>Responsibilities</th><th>Candidate Modules</th><th>Related Requirements</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Presentation</strong></td><td>Screens, form handling, user actions, display of validation and AI outputs</td><td>Dashboard UI, Request UI, Validation UI, Eligibility UI, Summary UI, Assignment UI, Tracking UI, Reports UI, AI Review UI</td><td><span class="reqs">REQ-001, REQ-009, REQ-018</span></td></tr>
+          <tr><td><strong>Application</strong></td><td>Orchestrate use cases, manage transactions, invoke domain services and agents</td><td>RequestService, ValidationService, PolicyService, EligibilityService, SummaryService, ReminderService, AssignmentService, TrackingService, TraceabilityService</td><td><span class="reqs">REQ-001 to REQ-020</span></td></tr>
+          <tr><td><strong>Domain</strong></td><td>Entities, value objects, business policies, lifecycle rules</td><td>RefundRequest, PassengerProfile, BookingReference, ValidationResult, PolicyReference, EligibilityAssessment, ReminderDraft, AssignmentDecision, LifecycleEvent</td><td><span class="reqs">REQ-003, REQ-012, REQ-017</span></td></tr>
+          <tr><td><strong>Infrastructure</strong></td><td>Persistence, external connectors, repositories, audit logging, LLM gateway</td><td>SQLite repositories, BookingAdapter, PolicyRepositoryAdapter, LLMAdapter, AuditLogger</td><td><span class="reqs">REQ-010, REQ-011, REQ-019</span></td></tr>
+          <tr><td><strong>Database</strong></td><td>Persistent storage for requests, policies, audit, and trace context</td><td>request, passenger, booking, validation_result, policy_reference, eligibility_assessment, reminder_draft, assignment_log, lifecycle_event, audit_event</td><td><span class="reqs">REQ-003, REQ-017, REQ-019</span></td></tr>
+          <tr><td><strong>AI</strong></td><td>Prompt composition, context assembly, output parsing, confidence capture, review metadata</td><td>ValidationAgent, PolicyRetrievalAgent, EligibilityAgent, SummaryAgent, AssignmentAgent, ReminderAgent, TestingAgent, TraceabilityAgent, ReviewAgent</td><td><span class="reqs">REQ-010 to REQ-015, REQ-019, REQ-020</span></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- 10 -->
+    <section class="doc-section" id="s10">
+      <div class="sec-head"><span class="sec-num">10</span><h2>Clean Architecture</h2></div>
+      <p class="lede">The architecture follows inward dependency direction to ensure frameworks and adapters do not control business policy. This directly supports maintainability and QA isolation for <code>REQ-020</code>.</p>
+      <div class="diagram-frame">
+        <div class="diagram-label"><span class="gate">DIAGRAM</span> Clean Architecture Dependency Direction</div>
+        <pre class="mermaid">
+flowchart TD
+    P[Presentation]
+    A[Application]
+    D[Domain]
+    I[Infrastructure]
+    X[External Systems]
+
+    P --> A
+    A --> D
+    I --> D
+    I --> A
+    X --> I
+        </pre>
+      </div>
+      <h3 class="sub">Dependency rule</h3>
+      <ul class="plain">
+        <li>Domain depends on no outer layer</li>
+        <li>Application depends only on domain abstractions</li>
+        <li>Infrastructure implements interfaces defined by application or domain</li>
+        <li>Presentation interacts only with application services</li>
+      </ul>
+    </section>
+
+    <!-- 11 -->
+    <section class="doc-section" id="s11">
+      <div class="sec-head"><span class="sec-num">11</span><h2>Component Diagram</h2></div>
+      <div class="diagram-frame">
+        <div class="diagram-label"><span class="gate">DIAGRAM</span> Component Diagram</div>
+        <pre class="mermaid">
+flowchart LR
+    UI[Frontend UI]
+    API[API Controllers]
+    RS[Request Service]
+    VS[Validation Service]
+    PS[Policy Service]
+    ES[Eligibility Service]
+    SS[Summary Service]
+    RMS[Reminder Service]
+    AS[Assignment Service]
+    TS[Tracking Service]
+    TRS[Traceability Service]
+    REPO[Repository Layer]
+    AGENTS[AI Agent Orchestrator]
+    EXT[External Adapters]
+
+    UI --> API
+    API --> RS
+    API --> VS
+    API --> PS
+    API --> ES
+    API --> SS
+    API --> RMS
+    API --> AS
+    API --> TS
+    API --> TRS
+    RS --> REPO
+    VS --> AGENTS
+    PS --> AGENTS
+    ES --> AGENTS
+    SS --> AGENTS
+    RMS --> AGENTS
+    AS --> AGENTS
+    TS --> REPO
+    TRS --> REPO
+    REPO --> EXT
+    AGENTS --> EXT
+        </pre>
+      </div>
+    </section>
+
+    <!-- 12 -->
+    <section class="doc-section" id="s12">
+      <div class="sec-head"><span class="sec-num">12</span><h2>Module Diagram</h2></div>
+      <div class="table-wrap"><table class="grid">
+        <thead><tr><th>Module ID</th><th>Module Name</th><th>Responsibility</th><th>Related Requirements</th><th>Candidate Folder</th></tr></thead>
+        <tbody>
+          <tr><td><strong>MOD-001</strong></td><td>Request Management Module</td><td>Create, update, retrieve refund requests</td><td><span class="reqs">REQ-001, REQ-002, REQ-003</span></td><td>application</td></tr>
+          <tr><td><strong>MOD-002</strong></td><td>Validation Module</td><td>Perform mandatory, format, and consistency validation</td><td><span class="reqs">REQ-004–REQ-009</span></td><td>application, domain</td></tr>
+          <tr><td><strong>MOD-003</strong></td><td>Policy Retrieval Module</td><td>Retrieve policy context and references</td><td><span class="reqs">REQ-010, REQ-011</span></td><td>agents, infrastructure</td></tr>
+          <tr><td><strong>MOD-004</strong></td><td>Eligibility Module</td><td>Generate eligibility readiness support outcome</td><td><span class="reqs">REQ-012, REQ-013</span></td><td>agents, domain</td></tr>
+          <tr><td><strong>MOD-005</strong></td><td>Summary Module</td><td>Generate reviewer-oriented summaries</td><td><span class="reqs">REQ-014</span></td><td>agents</td></tr>
+          <tr><td><strong>MOD-006</strong></td><td>Reminder Module</td><td>Generate reminder drafts</td><td><span class="reqs">REQ-015</span></td><td>agents</td></tr>
+          <tr><td><strong>MOD-007</strong></td><td>Assignment Module</td><td>Determine routing decision and ownership</td><td><span class="reqs">REQ-016</span></td><td>application, agents</td></tr>
+          <tr><td><strong>MOD-008</strong></td><td>Tracking Module</td><td>Manage lifecycle status and history</td><td><span class="reqs">REQ-017, REQ-018</span></td><td>application, domain</td></tr>
+          <tr><td><strong>MOD-009</strong></td><td>Audit and Traceability Module</td><td>Log activities and preserve traceable references</td><td><span class="reqs">REQ-019, REQ-020</span></td><td>core, infrastructure</td></tr>
+          <tr><td><strong>MOD-010</strong></td><td>API Module</td><td>Expose request, validation, AI, assignment, and reporting endpoints</td><td><span class="reqs">REQ-001 to REQ-019</span></td><td>api</td></tr>
+          <tr><td><strong>MOD-011</strong></td><td>Frontend Experience Module</td><td>Implement screens SCR-001 to SCR-009</td><td><span class="reqs">REQ-001 to REQ-018</span></td><td>frontend</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- 13 -->
+    <section class="doc-section" id="s13">
+      <div class="sec-head"><span class="sec-num">13</span><h2>AI Agent Architecture</h2></div>
+      <p class="lede">The AI architecture uses task-bounded agents coordinated by backend orchestration. Each agent is constrained to a business function, reinforcing <code>REQ-013</code> and <code>REQ-019</code>.</p>
+      <div class="diagram-frame">
+        <div class="diagram-label"><span class="gate">DIAGRAM</span> AI Agent Architecture</div>
+        <pre class="mermaid">
+flowchart TD
+    ORCH[AI Orchestrator]
+    VA[Validation Agent]
+    PRA[Policy Retrieval Agent]
+    EA[Eligibility Agent]
+    SA[Summary Agent]
+    AA[Assignment Agent]
+    RA[Reminder Agent]
+    TA[Testing Agent]
+    TRA[Traceability Agent]
+    RVA[Review Agent]
+    LLM[LLM Gateway]
+    KB[Knowledge Base]
+    AUD[Audit Context]
+
+    ORCH --> VA
+    ORCH --> PRA
+    ORCH --> EA
+    ORCH --> SA
+    ORCH --> AA
+    ORCH --> RA
+    ORCH --> TA
+    ORCH --> TRA
+    ORCH --> RVA
+    VA --> LLM
+    PRA --> LLM
+    EA --> LLM
+    SA --> LLM
+    AA --> LLM
+    RA --> LLM
+    PRA --> KB
+    EA --> KB
+    SA --> KB
+    TRA --> AUD
+    RVA --> AUD
+        </pre>
+      </div>
+      <div class="table-wrap"><table class="grid">
+        <thead><tr><th>Agent</th><th>Role in Architecture</th><th>Related Requirements</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Validation Agent</strong></td><td>Produces structured validation findings and missing item analysis</td><td><span class="reqs">REQ-004 to REQ-009</span></td></tr>
+          <tr><td><strong>Policy Retrieval Agent</strong></td><td>Retrieves policy excerpts and traceable policy source references</td><td><span class="reqs">REQ-010, REQ-011</span></td></tr>
+          <tr><td><strong>Eligibility Agent</strong></td><td>Produces advisory readiness result with rationale</td><td><span class="reqs">REQ-012, REQ-013</span></td></tr>
+          <tr><td><strong>Summary Agent</strong></td><td>Produces structured case summary for reviewer use</td><td><span class="reqs">REQ-014</span></td></tr>
+          <tr><td><strong>Assignment Agent</strong></td><td>Produces routing recommendation consistent with rules</td><td><span class="reqs">REQ-016</span></td></tr>
+          <tr><td><strong>Reminder Agent</strong></td><td>Produces passenger reminder draft based on missing items</td><td><span class="reqs">REQ-015</span></td></tr>
+          <tr><td><strong>Testing Agent</strong></td><td>Supports downstream test generation and coverage mapping</td><td><span class="reqs">REQ-020</span></td></tr>
+          <tr><td><strong>Traceability Agent</strong></td><td>Maintains requirement-to-architecture and architecture-to-test mappings</td><td><span class="reqs">REQ-020</span></td></tr>
+          <tr><td><strong>Review Agent</strong></td><td>Reviews AI outputs for quality, provenance, and explainability</td><td><span class="reqs">REQ-013, REQ-019</span></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- 14 -->
+    <section class="doc-section" id="s14">
+      <div class="sec-head"><span class="sec-num">14</span><h2>Sequence Diagram</h2></div>
+      <div class="diagram-frame">
+        <div class="diagram-label"><span class="gate">SEQUENCE</span> End-to-End Case Processing</div>
+        <pre class="mermaid">
+sequenceDiagram
+    participant User as Customer Service Agent
+    participant UI as Frontend
+    participant API as Backend API
+    participant VAL as Validation Service
+    participant POL as Policy Service
+    participant ELI as Eligibility Service
+    participant SUM as Summary Service
+    participant ASN as Assignment Service
+    participant TRK as Tracking Service
+    participant DB as SQLite
+
+    User->>UI: Create refund request
+    UI->>API: Submit request
+    API->>DB: Save request
+    API->>VAL: Validate request
+    VAL->>DB: Store validation results
+    API->>POL: Retrieve policy context
+    POL->>DB: Store policy references
+    API->>ELI: Evaluate readiness
+    ELI->>DB: Store assessment
+    API->>SUM: Generate summary
+    SUM->>DB: Store summary and reminder context
+    API->>ASN: Determine assignment
+    ASN->>DB: Store assignment
+    API->>TRK: Update lifecycle status
+    TRK->>DB: Store lifecycle event
+    API-->>UI: Return consolidated case view
+        </pre>
+      </div>
+    </section>
+
+    <!-- 15 -->
+    <section class="doc-section" id="s15">
+      <div class="sec-head"><span class="sec-num">15</span><h2>Data Flow Diagram</h2></div>
+      <div class="diagram-frame">
+        <div class="diagram-label"><span class="gate">DIAGRAM</span> Data Flow</div>
+        <pre class="mermaid">
+flowchart LR
+    INP[User Input] --> CAP[Request Capture]
+    CAP --> VAL[Validation Processing]
+    VAL --> MISS[Missing Info Model]
+    MISS --> POL[Policy Retrieval]
+    POL --> ELI[Eligibility Evaluation]
+    ELI --> SUM[Summary Generation]
+    MISS --> REM[Reminder Generation]
+    SUM --> ASN[Assignment]
+    ASN --> TRK[Tracking and Audit]
+    CAP --> DB[(SQLite)]
+    VAL --> DB
+    POL --> DB
+    ELI --> DB
+    SUM --> DB
+    REM --> DB
+    ASN --> DB
+    TRK --> DB
+        </pre>
+      </div>
+    </section>
+
+    <!-- 16 -->
+    <section class="doc-section" id="s16">
+      <div class="sec-head"><span class="sec-num">16</span><h2>Integration Architecture</h2></div>
+      <div class="table-wrap"><table class="grid">
+        <thead><tr><th>Integration</th><th>Purpose</th><th>Direction</th><th>Related Requirements</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Frontend to Backend</strong></td><td>User interaction and workflow orchestration</td><td>Synchronous HTTP</td><td><span class="reqs">REQ-001 to REQ-018</span></td></tr>
+          <tr><td><strong>Backend to Mock Booking System</strong></td><td>Validate or enrich booking context in future mock integration path</td><td>Adapter-based request</td><td><span class="reqs">REQ-005, REQ-006</span></td></tr>
+          <tr><td><strong>Backend to Policy Repository</strong></td><td>Retrieve policy knowledge and source references</td><td>Read-oriented integration</td><td><span class="reqs">REQ-010, REQ-011</span></td></tr>
+          <tr><td><strong>Backend to LLM</strong></td><td>Execute bounded AI tasks</td><td>Controlled prompt-based invocation</td><td><span class="reqs">REQ-012, REQ-014, REQ-015</span></td></tr>
+          <tr><td><strong>Backend to SQLite</strong></td><td>Persist requests, state, and audit context</td><td>Repository pattern</td><td><span class="reqs">REQ-003, REQ-017, REQ-019</span></td></tr>
+        </tbody>
+      </table></div>
+      <div class="diagram-frame">
+        <div class="diagram-label"><span class="gate">DIAGRAM</span> Integration Architecture</div>
+        <pre class="mermaid">
+flowchart TD
+    FE[Frontend] --> BE[Backend API]
+    BE --> MB[Mock Booking System]
+    BE --> PR[Policy Repository]
+    BE --> LLM[LLM Service]
+    BE --> DB[(SQLite)]
+        </pre>
+      </div>
+    </section>
+
+    <!-- 17 -->
+    <section class="doc-section" id="s17">
+      <div class="sec-head"><span class="sec-num">17</span><h2>Security Architecture</h2></div>
+      <div class="table-wrap"><table class="grid">
+        <thead><tr><th>Security Area</th><th>Architectural Approach</th><th>Related Requirements</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Authentication</strong></td><td>Session or token-based authentication boundary for operational users</td><td><span class="reqs">REQ-017, REQ-019</span></td></tr>
+          <tr><td><strong>Authorization</strong></td><td>Role-aware access to dashboard, review, and administrative views</td><td><span class="reqs">REQ-018, REQ-019</span></td></tr>
+          <tr><td><strong>Audit</strong></td><td>Immutable event-oriented audit records for key actions</td><td><span class="reqs">REQ-019</span></td></tr>
+          <tr><td><strong>Secrets</strong></td><td>Isolate LLM keys and runtime settings from source content</td><td><span class="reqs">REQ-019</span></td></tr>
+          <tr><td><strong>Logging</strong></td><td>Structured, privacy-aware log events with request correlation IDs</td><td><span class="reqs">REQ-019</span></td></tr>
+        </tbody>
+      </table></div>
+      <div class="diagram-frame">
+        <div class="diagram-label"><span class="gate">DIAGRAM</span> Security Architecture</div>
+        <pre class="mermaid">
+flowchart TD
+    U[User] --> AUTH[Authentication Layer]
+    AUTH --> AUTHZ[Authorization Rules]
+    AUTHZ --> APP[Application Services]
+    APP --> AUD[Audit Log]
+    APP --> SEC[Secret-backed Integrations]
+        </pre>
+      </div>
+    </section>
+
+    <!-- 18 -->
+    <section class="doc-section" id="s18">
+      <div class="sec-head"><span class="sec-num">18</span><h2>Deployment Architecture</h2></div>
+      <div class="table-wrap"><table class="grid">
+        <thead><tr><th>Environment</th><th>Deployment Shape</th><th>Intent</th><th>Related Requirements</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Local</strong></td><td>Static frontend plus local Python backend and local SQLite</td><td>Developer productivity and unit testing</td><td><span class="reqs">REQ-001 to REQ-020</span></td></tr>
+          <tr><td><strong>Hackathon</strong></td><td>Lightweight single-host or local-network deployment</td><td>Demo readiness and judge evaluation</td><td><span class="reqs">REQ-018, REQ-019</span></td></tr>
+          <tr><td><strong>Production Ready</strong></td><td>Split frontend, application service, managed database, managed secret store, managed observability</td><td>Future operationalization path</td><td><span class="reqs">REQ-019, REQ-020</span></td></tr>
+        </tbody>
+      </table></div>
+      <div class="diagram-frame">
+        <div class="diagram-label"><span class="gate">DIAGRAM</span> Deployment Environments</div>
+        <pre class="mermaid">
+flowchart LR
+    subgraph Local
+        LF[Frontend]
+        LB[Backend]
+        LDB[(SQLite)]
+        LF --> LB --> LDB
+    end
+
+    subgraph Hackathon
+        HF[Frontend]
+        HB[Backend]
+        HDB[(SQLite)]
+        HLLM[LLM]
+        HF --> HB --> HDB
+        HB --> HLLM
+    end
+
+    subgraph ProductionReady
+        PF[Frontend Web]
+        PB[Backend Service]
+        PDB[(Managed DB)]
+        POBS[Observability]
+        PSEC[Secrets]
+        PLLM[LLM]
+        PF --> PB
+        PB --> PDB
+        PB --> POBS
+        PB --> PSEC
+        PB --> PLLM
+    end
+        </pre>
+      </div>
+    </section>
+
+    <!-- 19 -->
+    <section class="doc-section" id="s19">
+      <div class="sec-head"><span class="sec-num">19</span><h2>Error Handling Architecture</h2></div>
+      <div class="table-wrap"><table class="grid">
+        <thead><tr><th>Error Class</th><th>Architectural Handling</th><th>Related Requirements</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Validation Error</strong></td><td>Return field-level error responses and preserve unresolved state</td><td><span class="reqs">REQ-004, REQ-005, REQ-009</span></td></tr>
+          <tr><td><strong>Policy Retrieval Error</strong></td><td>Record controlled exception and allow review visibility</td><td><span class="reqs">REQ-010, REQ-011</span></td></tr>
+          <tr><td><strong>AI Output Error</strong></td><td>Capture generation failure, preserve audit context, allow retry</td><td><span class="reqs">REQ-014, REQ-015, REQ-019</span></td></tr>
+          <tr><td><strong>Assignment Error</strong></td><td>Prevent invalid routing and log attempted transition</td><td><span class="reqs">REQ-016, REQ-017</span></td></tr>
+          <tr><td><strong>Persistence Error</strong></td><td>Fail safely with correlation logging and non-destructive retry path</td><td><span class="reqs">REQ-003, REQ-019</span></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- 20 -->
+    <section class="doc-section" id="s20">
+      <div class="sec-head"><span class="sec-num">20</span><h2>Logging Architecture</h2></div>
+      <div class="table-wrap"><table class="grid">
+        <thead><tr><th>Log Type</th><th>Contents</th><th>Consumer</th><th>Related Requirements</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Request Log</strong></td><td>Request creation, update, identifiers, status transitions</td><td>Developers, QA, operations</td><td><span class="reqs">REQ-003, REQ-017</span></td></tr>
+          <tr><td><strong>Validation Log</strong></td><td>Validation rules executed, failures, blockers</td><td>Developers, QA</td><td><span class="reqs">REQ-004 to REQ-009</span></td></tr>
+          <tr><td><strong>AI Log</strong></td><td>Prompt reference, knowledge source reference, output type, correlation ID</td><td>Governance reviewers, QA</td><td><span class="reqs">REQ-010 to REQ-015, REQ-019</span></td></tr>
+          <tr><td><strong>Assignment Log</strong></td><td>Routing decision, rationale, target queue</td><td>Operations, QA</td><td><span class="reqs">REQ-016</span></td></tr>
+          <tr><td><strong>Audit Log</strong></td><td>Cross-cutting workflow evidence</td><td>Reviewers, auditors</td><td><span class="reqs">REQ-019, REQ-020</span></td></tr>
+        </tbody>
+      </table></div>
+      <div class="diagram-frame">
+        <div class="diagram-label"><span class="gate">DIAGRAM</span> Logging Architecture</div>
+        <pre class="mermaid">
+flowchart LR
+    APP[Application Services] --> LOG[Structured Logger]
+    AGT[AI Agents] --> LOG
+    API[API Layer] --> LOG
+    LOG --> FILE[Runtime Log Store]
+    LOG --> AUD[(Audit Events)]
+        </pre>
+      </div>
+    </section>
+
+    <!-- 21 -->
+    <section class="doc-section" id="s21">
+      <div class="sec-head"><span class="sec-num">21</span><h2>Configuration Architecture</h2></div>
+      <p class="lede">Configuration is externalized to support environment-specific behavior without code changes.</p>
+      <div class="table-wrap"><table class="grid">
+        <thead><tr><th>Configuration Area</th><th>Purpose</th><th>Related Requirements</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Database Path</strong></td><td>Select runtime database location</td><td><span class="reqs">REQ-003, REQ-017</span></td></tr>
+          <tr><td><strong>LLM Endpoint</strong></td><td>Select AI provider or mocked runtime</td><td><span class="reqs">REQ-012, REQ-014, REQ-015</span></td></tr>
+          <tr><td><strong>Policy Repository Path</strong></td><td>Configure policy source location</td><td><span class="reqs">REQ-010, REQ-011</span></td></tr>
+          <tr><td><strong>Logging Level</strong></td><td>Control verbosity for development and testing</td><td><span class="reqs">REQ-019</span></td></tr>
+          <tr><td><strong>Feature Toggles</strong></td><td>Enable or disable selected AI-assisted flows for demonstration control</td><td><span class="reqs">REQ-013, REQ-018</span></td></tr>
+        </tbody>
+      </table></div>
+      <div class="diagram-frame">
+        <div class="diagram-label"><span class="gate">DIAGRAM</span> Configuration Architecture</div>
+        <pre class="mermaid">
+flowchart TD
+    CFG[Configuration Sources]
+    ENV[Environment Variables]
+    FILE[Config Files]
+    APP[Backend Runtime]
+    AGT[AI Orchestrator]
+    DB[(SQLite)]
+
+    CFG --> ENV
+    CFG --> FILE
+    ENV --> APP
+    FILE --> APP
+    APP --> AGT
+    APP --> DB
+        </pre>
+      </div>
+    </section>
+
+    <!-- 22 -->
+    <section class="doc-section" id="s22">
+      <div class="sec-head"><span class="sec-num">22</span><h2>AI Architecture</h2></div>
+      <p class="lede">The AI architecture is organized as controlled prompt and context pipelines around business workflows.</p>
+
+      <h3 class="sub">Prompt Flow</h3>
+      <div class="diagram-frame">
+        <div class="diagram-label"><span class="gate">FLOW</span> Prompt Flow</div>
+        <pre class="mermaid">
+flowchart LR
+    PRM[Prompt Template] --> CTX[Context Builder]
+    CTX --> GATE[LLM Gateway]
+    GATE --> PARSE[Response Parser]
+    PARSE --> OUT[Structured Output]
+        </pre>
+      </div>
+
+      <h3 class="sub">Knowledge Flow</h3>
+      <div class="diagram-frame">
+        <div class="diagram-label"><span class="gate">FLOW</span> Knowledge Flow</div>
+        <pre class="mermaid">
+flowchart LR
+    REQCTX[Request Context] --> KSEL[Knowledge Selector]
+    KSEL --> POLSRC[Policy Repository]
+    KSEL --> CASESRC[Case Study Repository]
+    POLSRC --> CTXBLD[Prompt Context Builder]
+    CASESRC --> CTXBLD
+    CTXBLD --> LLMX[LLM Invocation]
+        </pre>
+      </div>
+
+      <h3 class="sub">Reasoning Flow</h3>
+      <div class="diagram-frame">
+        <div class="diagram-label"><span class="gate">FLOW</span> Reasoning Flow</div>
+        <pre class="mermaid">
+flowchart TD
+    RV[Validation Findings] --> RC[Reasoning Context]
+    PC[Policy Context] --> RC
+    MC[Missing Items] --> RC
+    RC --> EL[Eligibility Reasoning]
+    EL --> SUM[Summary Reasoning]
+    EL --> ASN[Assignment Recommendation]
+        </pre>
+      </div>
+
+      <h3 class="sub">Human-in-the-loop</h3>
+      <div class="diagram-frame">
+        <div class="diagram-label"><span class="gate">FLOW</span> Human-in-the-loop</div>
+        <pre class="mermaid">
+flowchart TD
+    AIRES[AI Output] --> REV[Human Review Step]
+    REV --> ACC[Accept]
+    REV --> ADJ[Adjust]
+    REV --> REJ[Reject]
+    ACC --> NEXT[Workflow Progression]
+    ADJ --> NEXT
+    REJ --> HOLD[Case Held for Clarification]
+        </pre>
+      </div>
+      <p>These patterns directly support <code>REQ-013</code>, <code>REQ-014</code>, <code>REQ-015</code>, and <code>REQ-019</code>.</p>
+    </section>
+
+    <!-- 23 -->
+    <section class="doc-section" id="s23">
+      <div class="sec-head"><span class="sec-num">23</span><h2>Knowledge Base Architecture</h2></div>
+      <div class="table-wrap"><table class="grid">
+        <thead><tr><th>Knowledge Source</th><th>Purpose</th><th>Related Requirements</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Policy Repository</strong></td><td>Airline refund policy source content for retrieval and traceability</td><td><span class="reqs">REQ-010, REQ-011</span></td></tr>
+          <tr><td><strong>Prompt Repository</strong></td><td>Controlled prompt templates for AI tasks</td><td><span class="reqs">REQ-013, REQ-014, REQ-015</span></td></tr>
+          <tr><td><strong>Case Study Repository</strong></td><td>Provides governed scenario context such as Sarah Johnson example</td><td><span class="reqs">REQ-012, REQ-014</span></td></tr>
+        </tbody>
+      </table></div>
+      <div class="diagram-frame">
+        <div class="diagram-label"><span class="gate">DIAGRAM</span> Knowledge Base Architecture</div>
+        <pre class="mermaid">
+flowchart LR
+    POL[Policy Repository] --> KB[Knowledge Access Layer]
+    PRM[Prompt Repository] --> KB
+    CASE[Case Study Repository] --> KB
+    KB --> AI[AI Orchestrator]
+    KB --> APP[Application Services]
+        </pre>
+      </div>
+    </section>
+
+    <!-- 24 -->
+    <section class="doc-section" id="s24">
+      <div class="sec-head"><span class="sec-num">24</span><h2>Database Interaction</h2></div>
+      <div class="table-wrap"><table class="grid">
+        <thead><tr><th>Database Concern</th><th>Architectural Design</th><th>Related Requirements</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Request Storage</strong></td><td>Persist request core fields and status</td><td><span class="reqs">REQ-003, REQ-017</span></td></tr>
+          <tr><td><strong>Validation Storage</strong></td><td>Store field-level and business validation outcomes</td><td><span class="reqs">REQ-004 to REQ-009</span></td></tr>
+          <tr><td><strong>Policy Reference Storage</strong></td><td>Preserve policy source mapping</td><td><span class="reqs">REQ-010, REQ-011</span></td></tr>
+          <tr><td><strong>Assessment Storage</strong></td><td>Persist readiness and eligibility support result</td><td><span class="reqs">REQ-012, REQ-013</span></td></tr>
+          <tr><td><strong>Summary and Reminder Storage</strong></td><td>Store AI artifacts linked to request</td><td><span class="reqs">REQ-014, REQ-015</span></td></tr>
+          <tr><td><strong>Assignment and Tracking Storage</strong></td><td>Store routing and lifecycle events</td><td><span class="reqs">REQ-016, REQ-017</span></td></tr>
+          <tr><td><strong>Audit Storage</strong></td><td>Store full workflow evidence and correlation metadata</td><td><span class="reqs">REQ-019, REQ-020</span></td></tr>
+        </tbody>
+      </table></div>
+      <h3 class="sub">Candidate database entities</h3>
+      <ul class="plain">
+        <li><code>DB-001</code> request</li>
+        <li><code>DB-002</code> passenger_profile</li>
+        <li><code>DB-003</code> booking_reference</li>
+        <li><code>DB-004</code> validation_result</li>
+        <li><code>DB-005</code> missing_item</li>
+        <li><code>DB-006</code> policy_reference</li>
+        <li><code>DB-007</code> eligibility_assessment</li>
+        <li><code>DB-008</code> summary_record</li>
+        <li><code>DB-009</code> reminder_draft</li>
+        <li><code>DB-010</code> assignment_record</li>
+        <li><code>DB-011</code> lifecycle_event</li>
+        <li><code>DB-012</code> audit_event</li>
+      </ul>
+    </section>
+
+    <!-- 25 -->
+    <section class="doc-section" id="s25">
+      <div class="sec-head"><span class="sec-num">25</span><h2>API Architecture</h2></div>
+      <div class="table-wrap"><table class="grid">
+        <thead><tr><th>API ID</th><th>Endpoint Intent</th><th>Method</th><th>Related Modules</th><th>Related Requirements</th><th>Related Screens</th></tr></thead>
+        <tbody>
+          <tr><td><strong>API-001</strong></td><td>Create refund request</td><td>POST</td><td>MOD-001, MOD-010</td><td><span class="reqs">REQ-001, REQ-002, REQ-003</span></td><td>SCR-002</td></tr>
+          <tr><td><strong>API-002</strong></td><td>Retrieve request details</td><td>GET</td><td>MOD-001, MOD-010</td><td><span class="reqs">REQ-003, REQ-017</span></td><td>SCR-001, SCR-007</td></tr>
+          <tr><td><strong>API-003</strong></td><td>Validate request</td><td>POST</td><td>MOD-002, MOD-010</td><td><span class="reqs">REQ-004 to REQ-009</span></td><td>SCR-003</td></tr>
+          <tr><td><strong>API-004</strong></td><td>Retrieve policy context</td><td>POST</td><td>MOD-003, MOD-010</td><td><span class="reqs">REQ-010, REQ-011</span></td><td>SCR-004, SCR-009</td></tr>
+          <tr><td><strong>API-005</strong></td><td>Evaluate eligibility readiness</td><td>POST</td><td>MOD-004, MOD-010</td><td><span class="reqs">REQ-012, REQ-013</span></td><td>SCR-004</td></tr>
+          <tr><td><strong>API-006</strong></td><td>Generate AI summary</td><td>POST</td><td>MOD-005, MOD-010</td><td><span class="reqs">REQ-014</span></td><td>SCR-005, SCR-009</td></tr>
+          <tr><td><strong>API-007</strong></td><td>Generate reminder draft</td><td>POST</td><td>MOD-006, MOD-010</td><td><span class="reqs">REQ-015</span></td><td>SCR-005, SCR-009</td></tr>
+          <tr><td><strong>API-008</strong></td><td>Assign case</td><td>POST</td><td>MOD-007, MOD-010</td><td><span class="reqs">REQ-016</span></td><td>SCR-006</td></tr>
+          <tr><td><strong>API-009</strong></td><td>Update and view tracking</td><td>GET and POST</td><td>MOD-008, MOD-010</td><td><span class="reqs">REQ-017, REQ-019</span></td><td>SCR-007</td></tr>
+          <tr><td><strong>API-010</strong></td><td>Retrieve reports and AI review data</td><td>GET</td><td>MOD-009, MOD-010</td><td><span class="reqs">REQ-018, REQ-019, REQ-020</span></td><td>SCR-008, SCR-009</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- 26 -->
+    <section class="doc-section" id="s26">
+      <div class="sec-head"><span class="sec-num">26</span><h2>Folder Structure</h2></div>
+      <div class="table-wrap"><table class="grid">
+        <thead><tr><th>Folder</th><th>Architectural Role</th></tr></thead>
+        <tbody>
+          <tr><td><code>src/backend/app/api</code></td><td>Controllers, request handlers, API contracts</td></tr>
+          <tr><td><code>src/backend/app/application</code></td><td>Use cases, orchestration services, transaction boundaries</td></tr>
+          <tr><td><code>src/backend/app/domain</code></td><td>Entities, value objects, business policies</td></tr>
+          <tr><td><code>src/backend/app/infrastructure</code></td><td>Repositories, adapters, gateways, persistence</td></tr>
+          <tr><td><code>src/backend/app/agents</code></td><td>AI agent implementations and orchestrators</td></tr>
+          <tr><td><code>src/backend/app/core</code></td><td>Cross-cutting concerns such as config, logging, and security helpers</td></tr>
+          <tr><td><code>src/backend/app/schemas</code></td><td>API and internal DTO schemas</td></tr>
+          <tr><td><code>src/frontend</code></td><td>User experience assets and page-level interactions</td></tr>
+          <tr><td><code>tests</code></td><td>QA-aligned validation across unit, integration, system, and UAT levels</td></tr>
+          <tr><td><code>knowledge-base</code></td><td>Policy, prompt, and case study knowledge assets</td></tr>
+          <tr><td><code>traceability</code></td><td>Cross-artifact mappings and evidence</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- 27 -->
+    <section class="doc-section" id="s27">
+      <div class="sec-head"><span class="sec-num">27</span><h2>Design Patterns</h2></div>
+      <div class="table-wrap"><table class="grid">
+        <thead><tr><th>Pattern</th><th>Architectural Use</th><th>Related Requirements</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Repository</strong></td><td>Abstract database persistence from application services</td><td><span class="reqs">REQ-003, REQ-019</span></td></tr>
+          <tr><td><strong>Service</strong></td><td>Encapsulate use case orchestration and domain coordination</td><td><span class="reqs">REQ-001 to REQ-018</span></td></tr>
+          <tr><td><strong>Dependency Injection</strong></td><td>Improve testability and replaceable adapters</td><td><span class="reqs">REQ-020</span></td></tr>
+          <tr><td><strong>Factory</strong></td><td>Create agent invocations, prompt builders, and assessment objects consistently</td><td><span class="reqs">REQ-012, REQ-014, REQ-015</span></td></tr>
+          <tr><td><strong>Strategy</strong></td><td>Support alternate validation, assignment, and policy retrieval behaviors</td><td><span class="reqs">REQ-005, REQ-010, REQ-016</span></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- 28 -->
+    <section class="doc-section" id="s28">
+      <div class="sec-head"><span class="sec-num">28</span><h2>Scalability Considerations</h2></div>
+      <div class="table-wrap"><table class="grid">
+        <thead><tr><th>Area</th><th>Consideration</th><th>Related Requirements</th></tr></thead>
+        <tbody>
+          <tr><td><strong>AI Processing</strong></td><td>Keep agent responsibilities separate so heavier flows can be distributed later</td><td><span class="reqs">REQ-012, REQ-014, REQ-015</span></td></tr>
+          <tr><td><strong>Persistence</strong></td><td>Replace SQLite with managed relational storage when case volume grows</td><td><span class="reqs">REQ-003, REQ-017</span></td></tr>
+          <tr><td><strong>Integration</strong></td><td>Maintain adapter abstractions so mock services can be replaced by enterprise systems</td><td><span class="reqs">REQ-010, REQ-020</span></td></tr>
+          <tr><td><strong>Frontend</strong></td><td>Separate page modules for future richer client frameworks if needed</td><td><span class="reqs">REQ-018</span></td></tr>
+          <tr><td><strong>Reporting</strong></td><td>Move aggregated metrics into dedicated reporting services if operational scale expands</td><td><span class="reqs">REQ-018, REQ-019</span></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- 29 -->
+    <section class="doc-section" id="s29">
+      <div class="sec-head"><span class="sec-num">29</span><h2>Performance Considerations</h2></div>
+      <div class="table-wrap"><table class="grid">
+        <thead><tr><th>Area</th><th>Consideration</th><th>Related Requirements</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Validation</strong></td><td>Perform deterministic validation before invoking AI to minimize unnecessary LLM calls</td><td><span class="reqs">REQ-004 to REQ-009</span></td></tr>
+          <tr><td><strong>Policy Retrieval</strong></td><td>Cache repository lookups where appropriate for repetitive policy access</td><td><span class="reqs">REQ-010, REQ-011</span></td></tr>
+          <tr><td><strong>Summary Generation</strong></td><td>Generate summaries only after key validation and policy steps complete</td><td><span class="reqs">REQ-014</span></td></tr>
+          <tr><td><strong>Reporting</strong></td><td>Derive dashboard summaries from indexed or pre-aggregated request state where possible</td><td><span class="reqs">REQ-018</span></td></tr>
+          <tr><td><strong>Logging</strong></td><td>Use structured but bounded logging payloads with correlation IDs</td><td><span class="reqs">REQ-019</span></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- 30 -->
+    <section class="doc-section" id="s30">
+      <div class="sec-head"><span class="sec-num">30</span><h2>Responsible AI Architecture</h2></div>
+      <div class="table-wrap"><table class="grid">
+        <thead><tr><th>AI Control Area</th><th>Architectural Control</th><th>Related Requirements</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Explainability</strong></td><td>Attach policy references and rationale summaries to AI outputs</td><td><span class="reqs">REQ-011, REQ-014</span></td></tr>
+          <tr><td><strong>Confidence</strong></td><td>Represent output certainty as advisory metadata rather than decision authority</td><td><span class="reqs">REQ-012, REQ-013</span></td></tr>
+          <tr><td><strong>Auditability</strong></td><td>Log prompt references, source context, output type, and request correlation</td><td><span class="reqs">REQ-019</span></td></tr>
+          <tr><td><strong>Human Override</strong></td><td>Require explicit human review for workflow progression and approval-relevant actions</td><td><span class="reqs">REQ-013</span></td></tr>
+          <tr><td><strong>Scope Control</strong></td><td>Limit each agent to a bounded, business-specific task</td><td><span class="reqs">REQ-013, REQ-020</span></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- 31 -->
+    <section class="doc-section" id="s31">
+      <div class="sec-head"><span class="sec-num">31</span><h2>Architecture Decisions (ADR)</h2></div>
+      <div class="table-wrap"><table class="grid">
+        <thead><tr><th>ADR ID</th><th>Decision</th><th>Rationale</th><th>Related Requirements</th></tr></thead>
+        <tbody>
+          <tr><td><strong>ADR-001</strong></td><td>Use Clean Architecture</td><td>Improves maintainability, testability, and dependency control</td><td><span class="reqs">REQ-020</span></td></tr>
+          <tr><td><strong>ADR-002</strong></td><td>Use layered separation between UI, application, domain, infrastructure, and AI</td><td>Makes implementation responsibilities explicit for developers and QA</td><td><span class="reqs">REQ-001 to REQ-020</span></td></tr>
+          <tr><td><strong>ADR-003</strong></td><td>Keep frontend lightweight using repository-aligned web assets</td><td>Fits hackathon scope and accelerates screen delivery</td><td><span class="reqs">REQ-001, REQ-018</span></td></tr>
+          <tr><td><strong>ADR-004</strong></td><td>Use Python backend orchestration</td><td>Supports rapid service development and AI integration patterns</td><td><span class="reqs">REQ-004, REQ-010, REQ-019</span></td></tr>
+          <tr><td><strong>ADR-005</strong></td><td>Expose RESTful APIs</td><td colspan="2" style="color:var(--muted); font-style:italic;">— source document ends here —</td></tr>
+        </tbody>
+      </table></div>
+      <div class="incomplete-note">
+        <strong>Note:</strong> The source markdown file ends mid-row at <code>ADR-005</code> ("Expose RESTful APIs"), with no rationale or requirement reference recorded. This has been preserved as delivered rather than invented, consistent with how truncated source content was handled elsewhere in this document set.
+      </div>
+    </section>
+
+    <footer>
+      <div class="line-sep"></div>
+      Source: 02_APPLICATION_AND_TECHNICAL_ARCHITECTURE.md &nbsp;·&nbsp; Dependencies: 00_PROJECT_CHARTER.md, 01_FUNCTIONAL_REQUIREMENTS_DOCUMENT.md &nbsp;·&nbsp; Rendered v1.0.0
+    </footer>
+
+  </main>
+</div>
+
+<script>
+mermaid.initialize({
+  startOnLoad:true,
+  theme:'base',
+  themeVariables:{
+    primaryColor:'#eef7f6',
+    primaryTextColor:'#0b2a4a',
+    primaryBorderColor:'#0ea5a0',
+    lineColor:'#0ea5a0',
+    secondaryColor:'#fdf6ec',
+    tertiaryColor:'#ffffff',
+    fontFamily:'IBM Plex Sans, sans-serif',
+    fontSize:'13px'
+  },
+  flowchart:{curve:'basis', padding:10},
+  sequence:{actorMargin:70, messageFontSize:12}
+});
+
+/* ---------- sidebar nav ---------- */
+const sections = [
+  ["01","Executive Summary","s1"],["02","Architecture Goals","s2"],["03","Architecture Principles","s3"],
+  ["04","Architectural Drivers","s4"],["05","Quality Attributes","s5"],["06","Technology Stack","s6"],
+  ["07","Logical Architecture","s7"],["08","Physical Architecture","s8"],["09","Layered Architecture","s9"],
+  ["10","Clean Architecture","s10"],["11","Component Diagram","s11"],["12","Module Diagram","s12"],
+  ["13","AI Agent Architecture","s13"],["14","Sequence Diagram","s14"],["15","Data Flow Diagram","s15"],
+  ["16","Integration Architecture","s16"],["17","Security Architecture","s17"],["18","Deployment Architecture","s18"],
+  ["19","Error Handling","s19"],["20","Logging Architecture","s20"],["21","Configuration Architecture","s21"],
+  ["22","AI Architecture","s22"],["23","Knowledge Base Architecture","s23"],["24","Database Interaction","s24"],
+  ["25","API Architecture","s25"],["26","Folder Structure","s26"],["27","Design Patterns","s27"],
+  ["28","Scalability Considerations","s28"],["29","Performance Considerations","s29"],
+  ["30","Responsible AI Architecture","s30"],["31","Architecture Decisions (ADR)","s31"],
+];
+document.getElementById('navGroup').innerHTML = sections.map(s=>
+  `<a class="nav-link" href="#${s[2]}" data-target="${s[2]}"><span class="n">${s[0]}</span>${s[1]}</a>`
+).join('');
+
+/* ---------- scrollspy ---------- */
+const links = Array.from(document.querySelectorAll('.nav-link'));
+const secEls = sections.map(s=>document.getElementById(s[2]));
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      links.forEach(l=>l.classList.remove('active'));
+      const active = links.find(l=>l.dataset.target===e.target.id);
+      if(active) active.classList.add('active');
+    }
+  });
+},{rootMargin:'-10% 0px -70% 0px'});
+secEls.forEach(el=>el && io.observe(el));
+</script>
+</body>
+</html>

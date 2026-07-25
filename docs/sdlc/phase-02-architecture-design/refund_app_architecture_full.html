@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AeroAssist AI &mdash; Full Architecture Views</title>
+<style>
+  :root{
+    --bg:#0b1220;
+    --card:#111a2b;
+    --border:#22304a;
+    --text:#e8ecf5;
+    --text-secondary:#9aa7c2;
+    --blue-600:#185FA5; --blue-800:#0C447C; --blue-50:#E6F1FB;
+    --purple-600:#534AB7; --purple-800:#3C3489; --purple-50:#EEEDFE;
+    --teal-600:#0F6E56; --teal-800:#085041; --teal-50:#E1F5EE;
+    --coral-600:#993C1D; --coral-800:#712B13; --coral-50:#FAECE7;
+    --gray-600:#5F5E5A; --gray-800:#444441; --gray-50:#F1EFE8;
+    --amber-600:#854F0B; --amber-800:#633806; --amber-50:#FAEEDA;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; padding:40px 20px 80px; background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  .page{ max-width:780px; margin:0 auto; }
+  h1{ font-size:24px; font-weight:600; margin:0 0 6px; }
+  .subtitle{ color:var(--text-secondary); font-size:14px; margin:0 0 8px; }
+  .toc{ font-size:13px; color:var(--text-secondary); margin:0 0 40px; line-height:1.9; }
+  .toc a{ color:var(--text); text-decoration:none; border-bottom:1px dashed var(--border); }
+  .toc a:hover{ color:#fff; }
+  h2{ font-size:18px; font-weight:600; margin:0 0 4px; }
+  .view-tag{ display:inline-block; font-size:11px; letter-spacing:.04em; text-transform:uppercase; color:var(--text-secondary); background:#0e1524; border:1px solid var(--border); border-radius:20px; padding:3px 10px; margin-bottom:10px; }
+  .section-desc{ color:var(--text-secondary); font-size:13px; margin:0 0 16px; line-height:1.6; }
+  .card{ background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; margin-bottom:44px; scroll-margin-top:20px; }
+  svg{ width:100%; height:auto; display:block; }
+  .t{ font-size:14px; fill:var(--text); font-weight:400; }
+  .ts{ font-size:12px; fill:var(--text-secondary); font-weight:400; }
+  .th{ font-size:14px; fill:var(--text); font-weight:600; }
+
+  .c-blue rect{ fill:var(--blue-50); stroke:var(--blue-600); }
+  .c-blue .th{ fill:var(--blue-800); } .c-blue .ts{ fill:var(--blue-600); }
+  .c-purple rect{ fill:var(--purple-50); stroke:var(--purple-600); }
+  .c-purple .th{ fill:var(--purple-800); } .c-purple .ts{ fill:var(--purple-600); }
+  .c-teal rect{ fill:var(--teal-50); stroke:var(--teal-600); }
+  .c-teal .th{ fill:var(--teal-800); } .c-teal .ts{ fill:var(--teal-600); }
+  .c-coral rect{ fill:var(--coral-50); stroke:var(--coral-600); }
+  .c-coral .th{ fill:var(--coral-800); } .c-coral .ts{ fill:var(--coral-600); }
+  .c-gray rect{ fill:var(--gray-50); stroke:var(--gray-600); }
+  .c-gray .th{ fill:var(--gray-800); } .c-gray .ts{ fill:var(--gray-600); }
+  .c-amber rect{ fill:var(--amber-50); stroke:var(--amber-600); }
+  .c-amber .th{ fill:var(--amber-800); } .c-amber .ts{ fill:var(--amber-600); }
+
+  .c-blue g.box rect, .c-purple g.box rect, .c-teal g.box rect,
+  .c-coral g.box rect, .c-gray g.box rect, .c-amber g.box rect{ fill:var(--card); stroke:var(--border); }
+  .c-blue g.box .th,.c-blue g.box .ts,.c-purple g.box .th,.c-purple g.box .ts,
+  .c-teal g.box .th,.c-teal g.box .ts,.c-coral g.box .th,.c-coral g.box .ts,
+  .c-gray g.box .th,.c-gray g.box .ts,.c-amber g.box .th,.c-amber g.box .ts{ fill:var(--text); }
+
+  .arr{ stroke:var(--text-secondary); stroke-width:1.5; fill:none; }
+  .legend-row{ display:flex; flex-wrap:wrap; gap:20px; margin-top:16px; font-size:13px; color:var(--text-secondary); }
+  .legend-item{ display:flex; align-items:center; gap:8px; }
+  .swatch{ width:14px; height:14px; border-radius:3px; flex:none; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>AeroAssist AI &mdash; end-to-end architecture views</h1>
+  <p class="subtitle">Backend: Python + GenAI &middot; LLM: GPT-4 &middot; DB: SQLite &middot; Frontend: HTML / CSS / JavaScript</p>
+  <p class="toc">
+    <a href="#logical">1. Application architecture (logical view)</a> &middot;
+    <a href="#technical">2. Technical architecture (deployment view)</a> &middot;
+    <a href="#integration">3. Integration architecture</a> &middot;
+    <a href="#dataflow">4. Data flow view</a> &middot;
+    <a href="#security">5. Security architecture</a> &middot;
+    <a href="#ai">6. AI-assist architecture (RAG + LLM)</a>
+  </p>
+
+  <!-- 1. LOGICAL / APPLICATION ARCHITECTURE -->
+  <div class="card" id="logical">
+    <span class="view-tag">Logical view</span>
+    <h2>Application architecture</h2>
+    <p class="section-desc">Component view mapped to the agentic functional flow: presentation, agent orchestration, RAG knowledge &amp; retrieval, AI reasoning, data, and mocked integrations.</p>
+    <svg viewBox="0 0 680 830" role="img" aria-label="Application architecture diagram">
+      <defs><marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="var(--text-secondary)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+      <g class="c-blue"><rect x="40" y="40" width="600" height="100" rx="14" stroke-width="0.5"/>
+      <text class="th" x="60" y="62">Presentation layer</text>
+      <g class="box"><rect x="257" y="86" width="167" height="34" rx="6" stroke-width="0.5"/><text class="ts" x="340" y="103" text-anchor="middle" dominant-baseline="central">Web UI (HTML, CSS, JS)</text></g></g>
+      <line x1="340" y1="142" x2="340" y2="164" class="arr" marker-end="url(#a1)"/>
+
+      <g class="c-purple"><rect x="40" y="166" width="600" height="100" rx="14" stroke-width="0.5"/>
+      <text class="th" x="60" y="188">Agent orchestration layer (Python + GenAI)</text>
+      <g class="box"><rect x="56" y="212" width="104" height="34" rx="6" stroke-width="0.5"/><text class="ts" x="108" y="229" text-anchor="middle" dominant-baseline="central">Intake</text></g>
+      <g class="box"><rect x="172" y="212" width="104" height="34" rx="6" stroke-width="0.5"/><text class="ts" x="224" y="229" text-anchor="middle" dominant-baseline="central">Validation</text></g>
+      <g class="box"><rect x="288" y="212" width="104" height="34" rx="6" stroke-width="0.5"/><text class="ts" x="340" y="229" text-anchor="middle" dominant-baseline="central">Eligibility</text></g>
+      <g class="box"><rect x="404" y="212" width="104" height="34" rx="6" stroke-width="0.5"/><text class="ts" x="456" y="229" text-anchor="middle" dominant-baseline="central">Summary</text></g>
+      <g class="box"><rect x="520" y="212" width="104" height="34" rx="6" stroke-width="0.5"/><text class="ts" x="572" y="229" text-anchor="middle" dominant-baseline="central">Routing</text></g></g>
+      <line x1="340" y1="268" x2="340" y2="290" class="arr" marker-end="url(#a1)"/>
+
+      <g class="c-teal"><rect x="40" y="292" width="600" height="100" rx="14" stroke-width="0.5"/>
+      <text class="th" x="60" y="314">Knowledge &amp; retrieval layer (RAG)</text>
+      <g class="box"><rect x="150" y="338" width="180" height="34" rx="6" stroke-width="0.5"/><text class="ts" x="240" y="355" text-anchor="middle" dominant-baseline="central">Policy knowledge base</text></g>
+      <g class="box"><rect x="350" y="338" width="180" height="34" rx="6" stroke-width="0.5"/><text class="ts" x="440" y="355" text-anchor="middle" dominant-baseline="central">Vector embeddings index</text></g></g>
+      <line x1="340" y1="394" x2="340" y2="416" class="arr" marker-end="url(#a1)"/>
+
+      <g class="c-coral"><rect x="40" y="418" width="600" height="100" rx="14" stroke-width="0.5"/>
+      <text class="th" x="60" y="440">AI reasoning layer</text>
+      <g class="box"><rect x="253" y="464" width="174" height="34" rx="6" stroke-width="0.5"/><text class="ts" x="340" y="481" text-anchor="middle" dominant-baseline="central">GPT-4 (LLM reasoning)</text></g></g>
+      <line x1="340" y1="520" x2="340" y2="542" class="arr" marker-end="url(#a1)"/>
+
+      <g class="c-gray"><rect x="40" y="544" width="600" height="100" rx="14" stroke-width="0.5"/>
+      <text class="th" x="60" y="566">Data layer</text>
+      <g class="box"><rect x="235" y="590" width="209" height="34" rx="6" stroke-width="0.5"/><text class="ts" x="340" y="607" text-anchor="middle" dominant-baseline="central">SQLite (case &amp; audit data)</text></g></g>
+      <line x1="340" y1="646" x2="340" y2="668" class="arr" marker-end="url(#a1)"/>
+
+      <g class="c-gray"><rect x="40" y="670" width="600" height="100" rx="14" stroke-width="0.5" stroke-dasharray="5 4"/>
+      <text class="th" x="60" y="692">Integration layer (mocked for hackathon)</text>
+      <g class="box"><rect x="62" y="716" width="130" height="34" rx="6" stroke-width="0.5"/><text class="ts" x="127" y="733" text-anchor="middle" dominant-baseline="central">PNR</text></g>
+      <g class="box"><rect x="204" y="716" width="130" height="34" rx="6" stroke-width="0.5"/><text class="ts" x="269" y="733" text-anchor="middle" dominant-baseline="central">Payment gateway</text></g>
+      <g class="box"><rect x="346" y="716" width="130" height="34" rx="6" stroke-width="0.5"/><text class="ts" x="411" y="733" text-anchor="middle" dominant-baseline="central">Email / SMS</text></g>
+      <g class="box"><rect x="488" y="716" width="130" height="34" rx="6" stroke-width="0.5"/><text class="ts" x="553" y="733" text-anchor="middle" dominant-baseline="central">CRM</text></g></g>
+    </svg>
+    <div class="legend-row">
+      <div class="legend-item"><span class="swatch" style="background:var(--blue-600)"></span>UI</div>
+      <div class="legend-item"><span class="swatch" style="background:var(--purple-600)"></span>Agents</div>
+      <div class="legend-item"><span class="swatch" style="background:var(--teal-600)"></span>RAG</div>
+      <div class="legend-item"><span class="swatch" style="background:var(--coral-600)"></span>LLM</div>
+      <div class="legend-item"><span class="swatch" style="background:var(--gray-600)"></span>Data / mocked integrations</div>
+    </div>
+  </div>
+
+  <!-- 2. TECHNICAL ARCHITECTURE -->
+  <div class="card" id="technical">
+    <span class="view-tag">Technical view</span>
+    <h2>Technical architecture</h2>
+    <p class="section-desc">Deployment / runtime view: which technology handles each hop, from the browser through the Python backend to SQLite, the RAG vector index, GPT-4, and mocked external systems.</p>
+    <svg viewBox="0 0 680 460" role="img" aria-label="Technical architecture diagram">
+      <defs><marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="var(--text-secondary)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+      <g class="c-blue"><rect x="240" y="40" width="200" height="60" rx="10" stroke-width="0.5"/>
+      <text class="th" x="340" y="64" text-anchor="middle" dominant-baseline="central">Browser</text>
+      <text class="ts" x="340" y="82" text-anchor="middle" dominant-baseline="central">HTML, CSS, JavaScript</text></g>
+      <line x1="340" y1="100" x2="340" y2="138" class="arr" marker-end="url(#a2)"/>
+      <text class="ts" x="350" y="122" fill="var(--text-secondary)">HTTPS / REST JSON</text>
+
+      <g class="c-gray"><rect x="40" y="140" width="600" height="170" rx="14" stroke-width="0.5"/>
+      <text class="th" x="60" y="166">Python backend (GenAI orchestration)</text></g>
+
+      <g class="c-blue"><rect x="70" y="192" width="260" height="76" rx="10" stroke-width="0.5"/>
+      <text class="th" x="200" y="218" text-anchor="middle" dominant-baseline="central">REST API layer</text>
+      <text class="ts" x="200" y="238" text-anchor="middle" dominant-baseline="central">Flask / FastAPI endpoints</text></g>
+
+      <g class="c-purple"><rect x="350" y="192" width="260" height="76" rx="10" stroke-width="0.5"/>
+      <text class="th" x="480" y="218" text-anchor="middle" dominant-baseline="central">Agent orchestration</text>
+      <text class="ts" x="480" y="238" text-anchor="middle" dominant-baseline="central">Validation, RAG, eligibility, summary</text></g>
+
+      <line x1="123" y1="310" x2="123" y2="338" class="arr" marker-end="url(#a2)"/>
+      <line x1="268" y1="310" x2="268" y2="338" class="arr" marker-end="url(#a2)"/>
+      <line x1="413" y1="310" x2="413" y2="338" class="arr" marker-end="url(#a2)"/>
+      <line x1="558" y1="310" x2="558" y2="338" class="arr" marker-end="url(#a2)"/>
+
+      <g class="c-gray"><rect x="58" y="340" width="130" height="76" rx="10" stroke-width="0.5"/>
+      <text class="th" x="123" y="366" text-anchor="middle" dominant-baseline="central">SQLite DB</text>
+      <text class="ts" x="123" y="386" text-anchor="middle" dominant-baseline="central">Case &amp; audit data</text></g>
+
+      <g class="c-teal"><rect x="203" y="340" width="130" height="76" rx="10" stroke-width="0.5"/>
+      <text class="th" x="268" y="366" text-anchor="middle" dominant-baseline="central">RAG vector index</text>
+      <text class="ts" x="268" y="386" text-anchor="middle" dominant-baseline="central">Policy embeddings</text></g>
+
+      <g class="c-coral"><rect x="348" y="340" width="130" height="76" rx="10" stroke-width="0.5" stroke-dasharray="4 3"/>
+      <text class="th" x="413" y="366" text-anchor="middle" dominant-baseline="central">GPT-4 API</text>
+      <text class="ts" x="413" y="386" text-anchor="middle" dominant-baseline="central">LLM reasoning</text></g>
+
+      <g class="c-gray"><rect x="493" y="340" width="130" height="76" rx="10" stroke-width="0.5" stroke-dasharray="4 3"/>
+      <text class="th" x="558" y="360" text-anchor="middle" dominant-baseline="central">Mocked integrations</text>
+      <text class="ts" x="558" y="382" text-anchor="middle" dominant-baseline="central">PNR, payment, CRM</text></g>
+    </svg>
+    <div class="legend-row">
+      <div class="legend-item"><span class="swatch" style="background:var(--blue-600)"></span>Interface</div>
+      <div class="legend-item"><span class="swatch" style="background:var(--purple-600)"></span>Orchestration</div>
+      <div class="legend-item"><span class="swatch" style="background:var(--teal-600)"></span>RAG store</div>
+      <div class="legend-item"><span class="swatch" style="background:var(--coral-600)"></span>External LLM</div>
+      <div class="legend-item"><span class="swatch" style="background:var(--gray-600)"></span>Data / mocked</div>
+    </div>
+  </div>
+
+  <!-- 3. INTEGRATION ARCHITECTURE -->
+  <div class="card" id="integration">
+    <span class="view-tag">Integration view</span>
+    <h2>Integration architecture</h2>
+    <p class="section-desc">All external system calls are mocked for the hackathon build, but modeled as REST integrations so real endpoints can be swapped in later without changing the orchestration layer.</p>
+    <svg viewBox="0 0 680 260" role="img" aria-label="Integration architecture diagram">
+      <defs><marker id="a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="var(--text-secondary)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+      <g class="c-purple"><rect x="240" y="30" width="200" height="60" rx="10" stroke-width="0.5"/>
+      <text class="th" x="340" y="54" text-anchor="middle" dominant-baseline="central">Agent orchestration</text>
+      <text class="ts" x="340" y="72" text-anchor="middle" dominant-baseline="central">Python backend</text></g>
+
+      <line x1="340" y1="90" x2="123" y2="148" class="arr" marker-end="url(#a3)"/>
+      <line x1="340" y1="90" x2="268" y2="148" class="arr" marker-end="url(#a3)"/>
+      <line x1="340" y1="90" x2="413" y2="148" class="arr" marker-end="url(#a3)"/>
+      <line x1="340" y1="90" x2="558" y2="148" class="arr" marker-end="url(#a3)"/>
+
+      <g class="c-amber"><rect x="58" y="150" width="130" height="90" rx="10" stroke-width="0.5" stroke-dasharray="4 3"/>
+      <text class="th" x="123" y="176" text-anchor="middle" dominant-baseline="central">PNR system</text>
+      <text class="ts" x="123" y="196" text-anchor="middle" dominant-baseline="central">Mocked</text>
+      <text class="ts" x="123" y="212" text-anchor="middle" dominant-baseline="central">REST / JSON</text></g>
+
+      <g class="c-amber"><rect x="203" y="150" width="130" height="90" rx="10" stroke-width="0.5" stroke-dasharray="4 3"/>
+      <text class="th" x="268" y="176" text-anchor="middle" dominant-baseline="central">Payment gateway</text>
+      <text class="ts" x="268" y="196" text-anchor="middle" dominant-baseline="central">Mocked</text>
+      <text class="ts" x="268" y="212" text-anchor="middle" dominant-baseline="central">REST / HTTPS</text></g>
+
+      <g class="c-amber"><rect x="348" y="150" width="130" height="90" rx="10" stroke-width="0.5" stroke-dasharray="4 3"/>
+      <text class="th" x="413" y="176" text-anchor="middle" dominant-baseline="central">Email / SMS</text>
+      <text class="ts" x="413" y="196" text-anchor="middle" dominant-baseline="central">Mocked</text>
+      <text class="ts" x="413" y="212" text-anchor="middle" dominant-baseline="central">SMTP / API</text></g>
+
+      <g class="c-amber"><rect x="493" y="150" width="130" height="90" rx="10" stroke-width="0.5" stroke-dasharray="4 3"/>
+      <text class="th" x="558" y="176" text-anchor="middle" dominant-baseline="central">CRM system</text>
+      <text class="ts" x="558" y="196" text-anchor="middle" dominant-baseline="central">Mocked</text>
+      <text class="ts" x="558" y="212" text-anchor="middle" dominant-baseline="central">REST / JSON</text></g>
+    </svg>
+    <div class="legend-row">
+      <div class="legend-item"><span class="swatch" style="background:var(--purple-600)"></span>Orchestration</div>
+      <div class="legend-item"><span class="swatch" style="background:var(--amber-600)"></span>Mocked external system</div>
+    </div>
+  </div>
+
+  <!-- 4. DATA FLOW VIEW -->
+  <div class="card" id="dataflow">
+    <span class="view-tag">Data flow view</span>
+    <h2>End-to-end data flow</h2>
+    <p class="section-desc">Nine-step flow from passenger intake to approval-ready case, showing which store or service is touched at each step. Step 3 loops back to the passenger through the web UI whenever required information is missing.</p>
+    <svg viewBox="0 0 680 400" role="img" aria-label="Data flow diagram">
+      <defs><marker id="a4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="var(--text-secondary)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+
+      <g class="c-blue"><rect x="50" y="40" width="180" height="80" rx="10" stroke-width="0.5"/>
+      <text class="th" x="140" y="70" text-anchor="middle" dominant-baseline="central">1. Passenger request</text>
+      <text class="ts" x="140" y="94" text-anchor="middle" dominant-baseline="central">Web UI intake form</text></g>
+      <line x1="230" y1="80" x2="248" y2="80" class="arr" marker-end="url(#a4)"/>
+      <g class="c-gray"><rect x="250" y="40" width="180" height="80" rx="10" stroke-width="0.5"/>
+      <text class="th" x="340" y="70" text-anchor="middle" dominant-baseline="central">2. Create service req.</text>
+      <text class="ts" x="340" y="94" text-anchor="middle" dominant-baseline="central">Write to SQLite</text></g>
+      <line x1="430" y1="80" x2="448" y2="80" class="arr" marker-end="url(#a4)"/>
+      <g class="c-purple"><rect x="450" y="40" width="180" height="80" rx="10" stroke-width="0.5"/>
+      <text class="th" x="540" y="70" text-anchor="middle" dominant-baseline="central">3. Validation &amp; check</text>
+      <text class="ts" x="540" y="94" text-anchor="middle" dominant-baseline="central">Python validation agent</text></g>
+
+      <line x1="540" y1="120" x2="540" y2="135" class="arr" marker-end="url(#a4)"/>
+      <line x1="540" y1="135" x2="140" y2="135" class="arr"/>
+      <line x1="140" y1="135" x2="140" y2="158" class="arr" marker-end="url(#a4)"/>
+
+      <g class="c-teal"><rect x="50" y="160" width="180" height="80" rx="10" stroke-width="0.5"/>
+      <text class="th" x="140" y="190" text-anchor="middle" dominant-baseline="central">4. Retrieve policies</text>
+      <text class="ts" x="140" y="214" text-anchor="middle" dominant-baseline="central">Vector index search (RAG)</text></g>
+      <line x1="230" y1="200" x2="248" y2="200" class="arr" marker-end="url(#a4)"/>
+      <g class="c-teal"><rect x="250" y="160" width="180" height="80" rx="10" stroke-width="0.5"/>
+      <text class="th" x="340" y="190" text-anchor="middle" dominant-baseline="central">5. Check eligibility</text>
+      <text class="ts" x="340" y="214" text-anchor="middle" dominant-baseline="central">Policy rules + LLM</text></g>
+      <line x1="430" y1="200" x2="448" y2="200" class="arr" marker-end="url(#a4)"/>
+      <g class="c-coral"><rect x="450" y="160" width="180" height="80" rx="10" stroke-width="0.5"/>
+      <text class="th" x="540" y="190" text-anchor="middle" dominant-baseline="central">6. LLM reasoning</text>
+      <text class="ts" x="540" y="214" text-anchor="middle" dominant-baseline="central">GPT-4 synthesis</text></g>
+
+      <line x1="540" y1="240" x2="540" y2="255" class="arr" marker-end="url(#a4)"/>
+      <line x1="540" y1="255" x2="140" y2="255" class="arr"/>
+      <line x1="140" y1="255" x2="140" y2="278" class="arr" marker-end="url(#a4)"/>
+
+      <g class="c-coral"><rect x="50" y="280" width="180" height="80" rx="10" stroke-width="0.5"/>
+      <text class="th" x="140" y="310" text-anchor="middle" dominant-baseline="central">7. Generate summary</text>
+      <text class="ts" x="140" y="334" text-anchor="middle" dominant-baseline="central">AI-authored case summary</text></g>
+      <line x1="230" y1="320" x2="248" y2="320" class="arr" marker-end="url(#a4)"/>
+      <g class="c-gray"><rect x="250" y="280" width="180" height="80" rx="10" stroke-width="0.5"/>
+      <text class="th" x="340" y="310" text-anchor="middle" dominant-baseline="central">8. Assign to team</text>
+      <text class="ts" x="340" y="334" text-anchor="middle" dominant-baseline="central">Routing agent</text></g>
+      <line x1="430" y1="320" x2="448" y2="320" class="arr" marker-end="url(#a4)"/>
+      <g class="c-gray"><rect x="450" y="280" width="180" height="80" rx="10" stroke-width="0.5"/>
+      <text class="th" x="540" y="310" text-anchor="middle" dominant-baseline="central">9. Ready for approval</text>
+      <text class="ts" x="540" y="334" text-anchor="middle" dominant-baseline="central">SQLite status update</text></g>
+    </svg>
+    <div class="legend-row">
+      <div class="legend-item"><span class="swatch" style="background:var(--blue-600)"></span>UI</div>
+      <div class="legend-item"><span class="swatch" style="background:var(--purple-600)"></span>Validation agent</div>
+      <div class="legend-item"><span class="swatch" style="background:var(--teal-600)"></span>RAG retrieval</div>
+      <div class="legend-item"><span class="swatch" style="background:var(--coral-600)"></span>LLM step</div>
+      <div class="legend-item"><span class="swatch" style="background:var(--gray-600)"></span>Data / routing</div>
+    </div>
+  </div>
+
+  <!-- 5. SECURITY ARCHITECTURE -->
+  <div class="card" id="security">
+    <span class="view-tag">Security view</span>
+    <h2>Security architecture</h2>
+    <p class="section-desc">Controls applied at each hop the request passes through, from the browser to the LLM call, keeping AI output as decision support rather than an automatic approval.</p>
+    <svg viewBox="0 0 680 560" role="img" aria-label="Security architecture diagram">
+      <defs><marker id="a5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="var(--text-secondary)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+
+      <g class="c-blue"><rect x="40" y="40" width="600" height="100" rx="14" stroke-width="0.5"/>
+      <text class="th" x="60" y="62">Transport &amp; client security</text>
+      <g class="box"><rect x="175" y="86" width="150" height="34" rx="6" stroke-width="0.5"/><text class="ts" x="250" y="103" text-anchor="middle" dominant-baseline="central">TLS / HTTPS</text></g>
+      <g class="box"><rect x="345" y="86" width="160" height="34" rx="6" stroke-width="0.5"/><text class="ts" x="425" y="103" text-anchor="middle" dominant-baseline="central">CORS restriction</text></g></g>
+      <line x1="340" y1="142" x2="340" y2="164" class="arr" marker-end="url(#a5)"/>
+
+      <g class="c-purple"><rect x="40" y="166" width="600" height="100" rx="14" stroke-width="0.5"/>
+      <text class="th" x="60" y="188">API &amp; access security</text>
+      <g class="box"><rect x="165" y="212" width="170" height="34" rx="6" stroke-width="0.5"/><text class="ts" x="250" y="229" text-anchor="middle" dominant-baseline="central">Schema validation</text></g>
+      <g class="box"><rect x="355" y="212" width="160" height="34" rx="6" stroke-width="0.5"/><text class="ts" x="435" y="229" text-anchor="middle" dominant-baseline="central">Access control</text></g></g>
+      <line x1="340" y1="268" x2="340" y2="290" class="arr" marker-end="url(#a5)"/>
+
+      <g class="c-teal"><rect x="40" y="292" width="600" height="100" rx="14" stroke-width="0.5"/>
+      <text class="th" x="60" y="314">Data security</text>
+      <g class="box"><rect x="85" y="338" width="180" height="34" rx="6" stroke-width="0.5"/><text class="ts" x="175" y="355" text-anchor="middle" dominant-baseline="central">PII minimized in logs</text></g>
+      <g class="box"><rect x="265" y="338" width="160" height="34" rx="6" stroke-width="0.5"/><text class="ts" x="345" y="355" text-anchor="middle" dominant-baseline="central">Encrypted at rest</text></g>
+      <g class="box"><rect x="425" y="338" width="140" height="34" rx="6" stroke-width="0.5"/><text class="ts" x="495" y="355" text-anchor="middle" dominant-baseline="central">Audit logging</text></g></g>
+      <line x1="340" y1="394" x2="340" y2="416" class="arr" marker-end="url(#a5)"/>
+
+      <g class="c-coral"><rect x="40" y="418" width="600" height="100" rx="14" stroke-width="0.5"/>
+      <text class="th" x="60" y="440">AI governance</text>
+      <g class="box"><rect x="140" y="464" width="190" height="34" rx="6" stroke-width="0.5"/><text class="ts" x="235" y="481" text-anchor="middle" dominant-baseline="central">Decision support only</text></g>
+      <g class="box"><rect x="350" y="464" width="190" height="34" rx="6" stroke-width="0.5"/><text class="ts" x="445" y="481" text-anchor="middle" dominant-baseline="central">PII redaction pre-LLM</text></g></g>
+
+      <g class="c-gray"><rect x="150" y="524" width="380" height="26" rx="8" stroke-width="0.5"/>
+      <text class="ts" x="340" y="537" text-anchor="middle" dominant-baseline="central">Applies to every step in the data flow above</text></g>
+    </svg>
+    <div class="legend-row">
+      <div class="legend-item"><span class="swatch" style="background:var(--blue-600)"></span>Transport</div>
+      <div class="legend-item"><span class="swatch" style="background:var(--purple-600)"></span>API / access</div>
+      <div class="legend-item"><span class="swatch" style="background:var(--teal-600)"></span>Data</div>
+      <div class="legend-item"><span class="swatch" style="background:var(--coral-600)"></span>AI governance</div>
+    </div>
+  </div>
+
+  <!-- 6. AI-ASSIST ARCHITECTURE -->
+  <div class="card" id="ai">
+    <span class="view-tag">AI-assist view</span>
+    <h2>AI-assist architecture (RAG + LLM reasoning)</h2>
+    <p class="section-desc">Offline pipeline builds the searchable policy knowledge base; the online path retrieves relevant policy context per request and asks GPT-4 to reason over it.</p>
+    <svg viewBox="0 0 680 400" role="img" aria-label="AI-assist architecture diagram">
+      <defs><marker id="a6" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="var(--text-secondary)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+
+      <text class="ts" x="57" y="86">Offline: knowledge base build (RAG)</text>
+      <g class="c-teal"><rect x="57" y="100" width="130" height="80" rx="10" stroke-width="0.5"/>
+      <text class="th" x="122" y="128" text-anchor="middle" dominant-baseline="central">Ingest sources</text>
+      <text class="ts" x="122" y="150" text-anchor="middle" dominant-baseline="central">Policy docs, fare rules</text></g>
+      <line x1="187" y1="140" x2="200" y2="140" class="arr" marker-end="url(#a6)"/>
+      <g class="c-teal"><rect x="202" y="100" width="130" height="80" rx="10" stroke-width="0.5"/>
+      <text class="th" x="267" y="128" text-anchor="middle" dominant-baseline="central">Clean &amp; process</text>
+      <text class="ts" x="267" y="150" text-anchor="middle" dominant-baseline="central">Remove PII, normalize</text></g>
+      <line x1="332" y1="140" x2="345" y2="140" class="arr" marker-end="url(#a6)"/>
+      <g class="c-teal"><rect x="347" y="100" width="130" height="80" rx="10" stroke-width="0.5"/>
+      <text class="th" x="412" y="128" text-anchor="middle" dominant-baseline="central">Chunk</text>
+      <text class="ts" x="412" y="150" text-anchor="middle" dominant-baseline="central">With source metadata</text></g>
+      <line x1="477" y1="140" x2="490" y2="140" class="arr" marker-end="url(#a6)"/>
+      <g class="c-teal"><rect x="492" y="100" width="130" height="80" rx="10" stroke-width="0.5"/>
+      <text class="th" x="557" y="128" text-anchor="middle" dominant-baseline="central">Embed &amp; index</text>
+      <text class="ts" x="557" y="150" text-anchor="middle" dominant-baseline="central">Vector store</text></g>
+
+      <line x1="557" y1="180" x2="557" y2="195" class="arr" marker-end="url(#a6)"/>
+      <line x1="557" y1="195" x2="122" y2="195" class="arr"/>
+      <line x1="122" y1="195" x2="122" y2="218" class="arr" marker-end="url(#a6)"/>
+
+      <text class="ts" x="57" y="266">Online: retrieval &amp; reasoning (per request)</text>
+      <g class="c-purple"><rect x="57" y="280" width="130" height="80" rx="10" stroke-width="0.5"/>
+      <text class="th" x="122" y="308" text-anchor="middle" dominant-baseline="central">Retrieve policy</text>
+      <text class="ts" x="122" y="330" text-anchor="middle" dominant-baseline="central">Semantic search</text></g>
+      <line x1="187" y1="320" x2="200" y2="320" class="arr" marker-end="url(#a6)"/>
+      <g class="c-purple"><rect x="202" y="280" width="130" height="80" rx="10" stroke-width="0.5"/>
+      <text class="th" x="267" y="308" text-anchor="middle" dominant-baseline="central">Augment prompt</text>
+      <text class="ts" x="267" y="330" text-anchor="middle" dominant-baseline="central">Context + booking data</text></g>
+      <line x1="332" y1="320" x2="345" y2="320" class="arr" marker-end="url(#a6)"/>
+      <g class="c-coral"><rect x="347" y="280" width="130" height="80" rx="10" stroke-width="0.5" stroke-dasharray="4 3"/>
+      <text class="th" x="412" y="308" text-anchor="middle" dominant-baseline="central">GPT-4 reasoning</text>
+      <text class="ts" x="412" y="330" text-anchor="middle" dominant-baseline="central">Eligibility + synthesis</text></g>
+      <line x1="477" y1="320" x2="490" y2="320" class="arr" marker-end="url(#a6)"/>
+      <g class="c-coral"><rect x="492" y="280" width="130" height="80" rx="10" stroke-width="0.5"/>
+      <text class="th" x="557" y="308" text-anchor="middle" dominant-baseline="central">AI summary</text>
+      <text class="ts" x="557" y="330" text-anchor="middle" dominant-baseline="central">Case-ready output</text></g>
+    </svg>
+    <div class="legend-row">
+      <div class="legend-item"><span class="swatch" style="background:var(--teal-600)"></span>Offline knowledge build</div>
+      <div class="legend-item"><span class="swatch" style="background:var(--purple-600)"></span>Retrieval</div>
+      <div class="legend-item"><span class="swatch" style="background:var(--coral-600)"></span>LLM reasoning</div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

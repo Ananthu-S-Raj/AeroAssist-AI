@@ -1,0 +1,1299 @@
+spec_version: 1.0.0
+schema_id: ENT-SPEC-001
+metadata:
+  document_id: SPEC-001
+  version: 1.0.0
+  prompt_id: PRM-006
+  ai_agent: AGT-005
+  generated_date: 2026-07-24
+  dependencies:
+    - docs/sdlc/phase-00-project-initiation/00_PROJECT_CHARTER.md
+    - docs/sdlc/phase-01-requirement-engineering/01_FUNCTIONAL_REQUIREMENTS_DOCUMENT.md
+    - docs/sdlc/phase-03-architecture-design/02_APPLICATION_AND_TECHNICAL_ARCHITECTURE.md
+    - docs/sdlc/phase-04-database-design/03_DATABASE_DESIGN_AND_DATA_MODEL.md
+    - docs/sdlc/phase-05-story-to-spec/04_STORY_TO_SPEC_DECOMPOSITION.md
+  review_status: Draft
+
+project:
+  id: PROJ-001
+  name: AeroAssist AI
+  tagline: AI-Powered Airline Refund Eligibility and Case Readiness Platform
+  description: Enterprise AI-first refund eligibility and case readiness workflow platform for airline customer service operations.
+  canonical_case_study: CASE-001
+  traceability:
+    REQ: [REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006, REQ-007, REQ-008, REQ-009, REQ-010, REQ-011, REQ-012, REQ-013, REQ-014, REQ-015, REQ-016, REQ-017, REQ-018, REQ-019, REQ-020]
+    BR: [BR-001, BR-002, BR-003, BR-004, BR-005, BR-006, BR-007, BR-008, BR-009, BR-010, BR-011]
+    US: [US-001, US-002, US-003, US-004, US-005, US-006, US-007, US-008]
+    SCR: [SCR-001, SCR-002, SCR-003, SCR-004, SCR-005, SCR-006, SCR-007, SCR-008, SCR-009]
+    API: [API-001, API-002, API-003, API-004, API-005, API-006, API-007, API-008, API-009, API-010]
+    DB: [DB-001, DB-002, DB-003, DB-004, DB-005, DB-006, DB-007, DB-008, DB-009, DB-010, DB-011, DB-012, DB-013, DB-014, DB-015, DB-016, DB-017, DB-018, DB-019]
+    MOD: [MOD-001, MOD-002, MOD-003, MOD-004, MOD-005, MOD-006, MOD-007, MOD-008, MOD-009, MOD-010]
+    AGT: [AGT-004, AGT-005, AGT-006, AGT-007, AGT-008, AGT-009, AGT-010, AGT-011, AGT-012]
+    TC: [TC-FUT-001, TC-FUT-002, TC-FUT-003, TC-FUT-004, TC-FUT-005, TC-FUT-006, TC-FUT-007, TC-FUT-008, TC-FUT-009, TC-FUT-010]
+
+application:
+  id: APP-001
+  type: web_application
+  architectural_style: clean_architecture
+  backend_framework: fastapi
+  orm_framework: sqlalchemy
+  validation_framework: pydantic
+  database_primary: sqlite
+  database_future: postgresql
+  frontend_stack:
+    html: standard_html
+    css: vanilla_css
+    javascript: vanilla_javascript
+  backend_package_specification:
+    api: src/backend/app/api
+    application: src/backend/app/application
+    domain: src/backend/app/domain
+    infrastructure: src/backend/app/infrastructure
+    agents: src/backend/app/agents
+    core: src/backend/app/core
+    schemas: src/backend/app/schemas
+  code_generation_mode: full_stack_generation
+  traceability:
+    REQ: [REQ-001, REQ-003, REQ-017, REQ-019, REQ-020]
+    BR: [BR-004, BR-008, BR-011]
+    US: [US-001, US-006, US-008]
+    SCR: [SCR-001, SCR-007, SCR-009]
+    API: [API-001, API-002, API-009, API-010]
+    DB: [DB-003, DB-012, DB-013, DB-019]
+    MOD: [MOD-001, MOD-008, MOD-009, MOD-010]
+    AGT: [AGT-011, AGT-012]
+    TC: [TC-FUT-001]
+
+business_context:
+  id: BCTX-001
+  business_problem: Manual refund handling causes delays, rework, inconsistency, and low case readiness.
+  business_value: Improve refund intake, validation, policy-aware assessment, summary generation, assignment, tracking, and auditability.
+  case_studies:
+    - case_id: CASE-001
+      passenger_name: Sarah Johnson
+      route: Chennai-London
+      refund_scenario: voluntary_cancellation
+      available_information: [passenger_details, pnr, ticket_number]
+      missing_information: [original_payment_method]
+      expected_processing_path: [request_creation, validation, policy_retrieval, eligibility_assessment, summary_generation, assignment, tracking]
+      traceability:
+        REQ: [REQ-001, REQ-007, REQ-010, REQ-012, REQ-014, REQ-016, REQ-017]
+        BR: [BR-005, BR-007, BR-010]
+        US: [US-001, US-003, US-004, US-006]
+        SCR: [SCR-002, SCR-003, SCR-004, SCR-005, SCR-006, SCR-007]
+        API: [API-001, API-003, API-004, API-005, API-006, API-008, API-009]
+        DB: [DB-003, DB-005, DB-006, DB-007, DB-008, DB-009, DB-011, DB-012]
+        MOD: [MOD-001, MOD-002, MOD-003, MOD-004, MOD-005, MOD-007, MOD-008]
+        AGT: [AGT-004, AGT-005, AGT-006, AGT-007, AGT-008]
+        TC: [TC-FUT-002]
+
+personas:
+  PER-001:
+    name: Passenger
+    goals: [submit_accurate_information, respond_to_reminders]
+    traceability:
+      REQ: [REQ-001, REQ-002, REQ-015]
+      BR: [BR-001, BR-009]
+      US: [US-001, US-005]
+      SCR: [SCR-002, SCR-007]
+      API: [API-001, API-007]
+      DB: [DB-001, DB-003, DB-010]
+      MOD: [MOD-001, MOD-006]
+      AGT: [AGT-009]
+      TC: [TC-FUT-003]
+  PER-002:
+    name: Customer Service Agent
+    goals: [capture_request, validate_case, send_reminder, monitor_progress]
+    traceability:
+      REQ: [REQ-001, REQ-004, REQ-009, REQ-015, REQ-018]
+      BR: [BR-001, BR-005, BR-006, BR-009]
+      US: [US-001, US-002, US-005, US-007]
+      SCR: [SCR-001, SCR-002, SCR-003, SCR-005, SCR-008]
+      API: [API-001, API-003, API-006, API-007, API-010]
+      DB: [DB-003, DB-004, DB-005, DB-009, DB-010, DB-013]
+      MOD: [MOD-001, MOD-002, MOD-005, MOD-006, MOD-010]
+      AGT: [AGT-004, AGT-007, AGT-009]
+      TC: [TC-FUT-004]
+  PER-003:
+    name: Refund Reviewer
+    goals: [review_policy_evidence, inspect_advisory_outcome, review_ai_summary]
+    traceability:
+      REQ: [REQ-010, REQ-011, REQ-012, REQ-013, REQ-014]
+      BR: [BR-003, BR-007, BR-008]
+      US: [US-003, US-004]
+      SCR: [SCR-004, SCR-005, SCR-009]
+      API: [API-004, API-005, API-006, API-010]
+      DB: [DB-006, DB-007, DB-008, DB-009, DB-017, DB-018, DB-019]
+      MOD: [MOD-003, MOD-004, MOD-005, MOD-009]
+      AGT: [AGT-005, AGT-006, AGT-007, AGT-012]
+      TC: [TC-FUT-005]
+  PER-004:
+    name: Refund Team Lead
+    goals: [monitor_assignments, track_status_distribution]
+    traceability:
+      REQ: [REQ-016, REQ-017, REQ-018]
+      BR: [BR-004, BR-010]
+      US: [US-006, US-007]
+      SCR: [SCR-006, SCR-007, SCR-008]
+      API: [API-008, API-009, API-010]
+      DB: [DB-011, DB-012, DB-013]
+      MOD: [MOD-007, MOD-008, MOD-010]
+      AGT: [AGT-008, AGT-011]
+      TC: [TC-FUT-006]
+
+stakeholders:
+  STK-001:
+    name: Business Sponsor
+    concern: business_outcomes
+  STK-002:
+    name: Product Owner
+    concern: scope_and_prioritization
+  STK-003:
+    name: Solution Architect
+    concern: implementation_readiness
+  STK-004:
+    name: QA Lead
+    concern: testability_and_traceability
+  STK-005:
+    name: Data and AI Governance Reviewer
+    concern: explainability_and_auditability
+  STK-006:
+    name: Hackathon Evaluator
+    concern: innovation_and_enterprise_quality
+
+requirements:
+  REQ-001: {name: Structured Refund Request Creation}
+  REQ-002: {name: Passenger and Booking Data Capture}
+  REQ-003: {name: Request Persistence and Reference Generation}
+  REQ-004: {name: Mandatory Field Validation}
+  REQ-005: {name: Booking Identifier Format Validation}
+  REQ-006: {name: Passenger Data Consistency Validation}
+  REQ-007: {name: Missing Booking Detail Detection}
+  REQ-008: {name: Missing Supporting Document Detection}
+  REQ-009: {name: Validation Feedback Presentation}
+  REQ-010: {name: Airline Policy Retrieval}
+  REQ-011: {name: Policy Reference Traceability}
+  REQ-012: {name: Eligibility Readiness Evaluation}
+  REQ-013: {name: Human Review Decision Support Controls}
+  REQ-014: {name: AI Readiness Summary Generation}
+  REQ-015: {name: Personalized Reminder Draft Generation}
+  REQ-016: {name: Automated Case Assignment}
+  REQ-017: {name: Request Lifecycle Status Tracking}
+  REQ-018: {name: Operational Dashboard and Reporting Visibility}
+  REQ-019: {name: Audit Trail and Activity Logging}
+  REQ-020: {name: End to End Traceability Support}
+
+business_rules:
+  BR-001: {logic: Mandatory passenger and booking identifiers are required for progression.}
+  BR-002: {logic: PNR and ticket number must satisfy format constraints before readiness evaluation.}
+  BR-003: {logic: Eligibility outputs are advisory and not auto-approval decisions.}
+  BR-004: {logic: Status transitions must follow controlled lifecycle rules.}
+  BR-005: {logic: Missing booking or document information creates incomplete readiness state.}
+  BR-006: {logic: Blocking validation issues prevent ready-for-review transition.}
+  BR-007: {logic: Policy retrieval must be traceable to source evidence.}
+  BR-008: {logic: AI outputs must be explainable, auditable, and reviewable.}
+  BR-009: {logic: Reminder drafts must reference only unresolved missing items.}
+  BR-010: {logic: Assignment must match routing logic and lifecycle state.}
+  BR-011: {logic: Every object must maintain forward and backward traceability.}
+
+common_definitions:
+  user_roles:
+    ROLE-001: passenger
+    ROLE-002: customer_service_agent
+    ROLE-003: refund_reviewer
+    ROLE-004: refund_team_lead
+    ROLE-005: administrator
+  status_enums:
+    request_lifecycle_states: [Draft, Submitted, Validation Pending, Waiting for Passenger, Ready for Review, Assigned, Under Review, Approved, Rejected, Refund Processed, Closed]
+    confidence_levels: [low, medium, high]
+    severity_levels: [info, warning, blocking]
+    assignment_states: [pending, assigned, reassigned, completed]
+    reminder_statuses: [draft, approved, sent, failed]
+  reusable_validation_rules:
+    VAL-MAND-001: {type: mandatory, description: passenger_name_pnr_ticket_number_refund_reason_required}
+    VAL-DUP-001: {type: business, description: duplicate_request_check_on_passenger_pnr_ticket}
+    VAL-REGEX-001: {type: regex, description: pnr_must_be_six_character_alphanumeric, pattern: '^[A-Z0-9]{6}$'}
+    VAL-REGEX-002: {type: regex, description: ticket_number_must_be_10_to_14_numeric_characters, pattern: '^[0-9]{10,14}$'}
+    VAL-CROSS-001: {type: cross_field, description: route_origin_and_destination_must_not_match}
+    VAL-BIZ-001: {type: business, description: unresolved_blockers_prevent_ready_for_review}
+    VAL-BIZ-002: {type: business, description: policy_reference_must_exist_for_eligibility}
+    VAL-BIZ-003: {type: business, description: advisory_assessment_requires_validation_and_policy_evidence}
+    VAL-BIZ-004: {type: business, description: reminder_generation_requires_unresolved_missing_items}
+    VAL-BIZ-005: {type: business, description: assignment_must_match_routing_rules_and_state}
+    VAL-BIZ-006: {type: business, description: lifecycle_transition_must_be_allowed_by_state_machine}
+    VAL-BIZ-007: {type: business, description: ai_review_requires_provenance_and_audit_context}
+    VAL-BIZ-008: {type: business, description: dashboard_filters_must_be_valid_and_supported}
+    VAL-AI-001: {type: ai, description: validation_agent_may_enrich_missing_information_detection}
+    VAL-AI-002: {type: ai, description: policy_agent_may_rank_policy_matches_by_context_relevance}
+    VAL-AI-003: {type: ai, description: eligibility_agent_must_return_advisory_output_with_confidence}
+    VAL-AI-004: {type: ai, description: summary_agent_must_generate_structured_summary_with_context_links}
+    VAL-AI-005: {type: ai, description: reminder_agent_must_generate_context_specific_reminder_text}
+  reusable_error_responses:
+    ERR-001: {code: VALIDATION_ERROR, http_status: 400, schema: ErrorResponse}
+    ERR-002: {code: NOT_FOUND, http_status: 404, schema: ErrorResponse}
+    ERR-003: {code: CONFLICT, http_status: 409, schema: ErrorResponse}
+    ERR-004: {code: AI_PROCESSING_FAILURE, http_status: 502, schema: ErrorResponse}
+    ERR-005: {code: POLICY_RETRIEVAL_FAILURE, http_status: 424, schema: ErrorResponse}
+    ERR-006: {code: DATABASE_FAILURE, http_status: 500, schema: ErrorResponse}
+
+screens:
+  SCR-001:
+    screen_id: SCR-001
+    name: Dashboard
+    frontend_component_mapping:
+      html_page: src/frontend/index.html
+      javascript_module: src/frontend/assets/js/dashboard.js
+      css_file: src/frontend/assets/css/styles.css
+    fields: [request_id, passenger_name, pnr, current_status, readiness_state, assigned_team, issue_count, last_updated]
+    buttons: [create_request, view_request, filter, refresh, export_summary]
+    validations:
+      frontend: [dashboard_filter_must_use_supported_status_values]
+      backend: [VAL-BIZ-008]
+    actions: [list_requests, open_request, navigate_to_tracking, navigate_to_reports]
+    navigation:
+      enter_from: [system_start]
+      exit_to: [SCR-002, SCR-007, SCR-008]
+    apis: [API-002, API-009, API-010]
+    database_entities: [DB-003, DB-011, DB-012, DB-013]
+    linked_requirements: [REQ-003, REQ-017, REQ-018]
+    traceability:
+      REQ: [REQ-003, REQ-017, REQ-018]
+      BR: [BR-004, BR-010, BR-011]
+      US: [US-006, US-007, US-008]
+      SCR: [SCR-001]
+      API: [API-002, API-009, API-010]
+      DB: [DB-003, DB-011, DB-012, DB-013]
+      MOD: [MOD-001, MOD-008, MOD-010]
+      AGT: [AGT-011, AGT-012]
+      TC: [TC-FUT-011]
+  SCR-002:
+    screen_id: SCR-002
+    name: New Request
+    frontend_component_mapping:
+      html_page: src/frontend/pages/new-request.html
+      javascript_module: src/frontend/assets/js/request-form.js
+      css_file: src/frontend/assets/css/styles.css
+    fields: [passenger_name, email, phone, pnr, ticket_number, route_origin, route_destination, cancellation_reason, payment_method_status, payment_method_value, comments]
+    buttons: [save_draft, validate, submit, cancel]
+    validations:
+      frontend: [VAL-MAND-001, VAL-REGEX-001, VAL-REGEX-002]
+      backend: [VAL-DUP-001]
+    actions: [save_request, save_draft, submit_for_validation]
+    navigation:
+      enter_from: [SCR-001]
+      exit_to: [SCR-001, SCR-003]
+    apis: [API-001, API-003]
+    database_entities: [DB-001, DB-002, DB-003]
+    linked_requirements: [REQ-001, REQ-002, REQ-003]
+    traceability:
+      REQ: [REQ-001, REQ-002, REQ-003]
+      BR: [BR-001, BR-004]
+      US: [US-001]
+      SCR: [SCR-002]
+      API: [API-001, API-003]
+      DB: [DB-001, DB-002, DB-003]
+      MOD: [MOD-001, MOD-002]
+      AGT: []
+      TC: [TC-FUT-012]
+  SCR-003:
+    screen_id: SCR-003
+    name: Validation
+    frontend_component_mapping:
+      html_page: src/frontend/pages/validation.html
+      javascript_module: src/frontend/assets/js/validation.js
+      css_file: src/frontend/assets/css/styles.css
+    fields: [validation_category, missing_field_list, missing_document_list, severity, recommendation, resolution_status]
+    buttons: [revalidate, edit_request, generate_reminder, continue_review]
+    validations:
+      frontend: [VAL-MAND-001]
+      backend: [VAL-BIZ-001, VAL-AI-001]
+    actions: [run_validation, show_blockers, generate_reminder, continue_if_allowed]
+    navigation:
+      enter_from: [SCR-002]
+      exit_to: [SCR-002, SCR-004, SCR-005]
+    apis: [API-003, API-007]
+    database_entities: [DB-004, DB-005, DB-013]
+    linked_requirements: [REQ-004, REQ-005, REQ-006, REQ-007, REQ-008, REQ-009]
+    traceability:
+      REQ: [REQ-004, REQ-005, REQ-006, REQ-007, REQ-008, REQ-009]
+      BR: [BR-001, BR-002, BR-005, BR-006]
+      US: [US-002]
+      SCR: [SCR-003]
+      API: [API-003, API-007]
+      DB: [DB-004, DB-005, DB-013]
+      MOD: [MOD-002, MOD-006]
+      AGT: [AGT-004, AGT-009]
+      TC: [TC-FUT-013]
+  SCR-004:
+    screen_id: SCR-004
+    name: Eligibility
+    frontend_component_mapping:
+      html_page: src/frontend/pages/eligibility.html
+      javascript_module: src/frontend/assets/js/eligibility.js
+      css_file: src/frontend/assets/css/styles.css
+    fields: [eligibility_status, rationale_summary, policy_references, missing_items, disclaimer]
+    buttons: [view_policy, view_summary, mark_for_human_review, back]
+    validations:
+      frontend: [eligibility_screen_requires_validation_completion]
+      backend: [VAL-BIZ-002, VAL-BIZ-003]
+    actions: [view_policy, inspect_advisory_outcome, navigate_to_summary]
+    navigation:
+      enter_from: [SCR-003]
+      exit_to: [SCR-005, SCR-009]
+    apis: [API-004, API-005]
+    database_entities: [DB-006, DB-007, DB-008, DB-017, DB-018, DB-019]
+    linked_requirements: [REQ-010, REQ-011, REQ-012, REQ-013]
+    traceability:
+      REQ: [REQ-010, REQ-011, REQ-012, REQ-013]
+      BR: [BR-003, BR-007, BR-008]
+      US: [US-003]
+      SCR: [SCR-004]
+      API: [API-004, API-005]
+      DB: [DB-006, DB-007, DB-008, DB-017, DB-018, DB-019]
+      MOD: [MOD-003, MOD-004]
+      AGT: [AGT-005, AGT-006]
+      TC: [TC-FUT-014]
+  SCR-005:
+    screen_id: SCR-005
+    name: AI Summary
+    frontend_component_mapping:
+      html_page: src/frontend/pages/summary.html
+      javascript_module: src/frontend/assets/js/summary.js
+      css_file: src/frontend/assets/css/styles.css
+    fields: [case_summary, missing_items, policy_context, next_step_recommendation, reminder_draft_preview]
+    buttons: [regenerate_summary, view_eligibility, generate_reminder, proceed_to_assignment]
+    validations:
+      frontend: [summary_requires_request_context]
+      backend: [VAL-AI-004, VAL-BIZ-004]
+    actions: [generate_summary, show_reminder_preview, navigate_to_assignment]
+    navigation:
+      enter_from: [SCR-004, SCR-003]
+      exit_to: [SCR-004, SCR-006, SCR-009]
+    apis: [API-006, API-007]
+    database_entities: [DB-007, DB-009, DB-010, DB-014, DB-015, DB-016, DB-017, DB-018]
+    linked_requirements: [REQ-007, REQ-011, REQ-014, REQ-015]
+    traceability:
+      REQ: [REQ-007, REQ-011, REQ-014, REQ-015]
+      BR: [BR-005, BR-007, BR-008, BR-009]
+      US: [US-004, US-005]
+      SCR: [SCR-005]
+      API: [API-006, API-007]
+      DB: [DB-007, DB-009, DB-010, DB-014, DB-015, DB-016, DB-017, DB-018]
+      MOD: [MOD-005, MOD-006]
+      AGT: [AGT-007, AGT-009]
+      TC: [TC-FUT-015]
+  SCR-006:
+    screen_id: SCR-006
+    name: Assignment
+    frontend_component_mapping:
+      html_page: src/frontend/pages/assignment.html
+      javascript_module: src/frontend/assets/js/assignment.js
+      css_file: src/frontend/assets/css/styles.css
+    fields: [request_id, readiness_state, recommended_team, assignment_rationale, owner, queue_status]
+    buttons: [confirm_assignment, reassign, back_to_summary, view_tracking]
+    validations:
+      frontend: [assignment_selection_must_be_present]
+      backend: [VAL-BIZ-005, VAL-BIZ-006]
+    actions: [confirm_assignment, reassign_case, navigate_to_tracking]
+    navigation:
+      enter_from: [SCR-005]
+      exit_to: [SCR-005, SCR-007]
+    apis: [API-008]
+    database_entities: [DB-011, DB-012, DB-013, DB-018, DB-019]
+    linked_requirements: [REQ-016, REQ-017]
+    traceability:
+      REQ: [REQ-016, REQ-017]
+      BR: [BR-004, BR-010]
+      US: [US-006]
+      SCR: [SCR-006]
+      API: [API-008]
+      DB: [DB-011, DB-012, DB-013, DB-018, DB-019]
+      MOD: [MOD-007]
+      AGT: [AGT-008]
+      TC: [TC-FUT-016]
+  SCR-007:
+    screen_id: SCR-007
+    name: Tracking
+    frontend_component_mapping:
+      html_page: src/frontend/pages/tracking.html
+      javascript_module: src/frontend/assets/js/tracking.js
+      css_file: src/frontend/assets/css/styles.css
+    fields: [request_id, current_status, status_history, assignment_history, last_action, audit_log_summary]
+    buttons: [refresh_status, view_audit, back_to_dashboard, open_reports]
+    validations:
+      frontend: [request_id_must_be_present]
+      backend: [VAL-BIZ-006, VAL-BIZ-007]
+    actions: [load_timeline, load_audit, open_reports]
+    navigation:
+      enter_from: [SCR-001, SCR-006]
+      exit_to: [SCR-001, SCR-008, SCR-009]
+    apis: [API-002, API-009, API-010]
+    database_entities: [DB-003, DB-011, DB-012, DB-013, DB-019]
+    linked_requirements: [REQ-003, REQ-016, REQ-017, REQ-019]
+    traceability:
+      REQ: [REQ-003, REQ-016, REQ-017, REQ-019]
+      BR: [BR-004, BR-010, BR-011]
+      US: [US-006, US-007, US-008]
+      SCR: [SCR-007]
+      API: [API-002, API-009, API-010]
+      DB: [DB-003, DB-011, DB-012, DB-013, DB-019]
+      MOD: [MOD-007, MOD-008, MOD-009]
+      AGT: [AGT-011, AGT-012]
+      TC: [TC-FUT-017]
+  SCR-008:
+    screen_id: SCR-008
+    name: Reports
+    frontend_component_mapping:
+      html_page: src/frontend/pages/reports.html
+      javascript_module: src/frontend/assets/js/reports.js
+      css_file: src/frontend/assets/css/styles.css
+    fields: [total_requests, incomplete_cases, ready_cases, assigned_cases, reminder_count, queue_distribution, status_trend]
+    buttons: [filter, export, view_dashboard, view_ai_review]
+    validations:
+      frontend: [filter_values_must_be_supported]
+      backend: [VAL-BIZ-008]
+    actions: [load_operational_metrics, export_report, navigate_to_ai_review]
+    navigation:
+      enter_from: [SCR-001, SCR-007]
+      exit_to: [SCR-001, SCR-009]
+    apis: [API-010]
+    database_entities: [DB-003, DB-011, DB-012, DB-013]
+    linked_requirements: [REQ-018, REQ-019]
+    traceability:
+      REQ: [REQ-018, REQ-019]
+      BR: [BR-010, BR-011]
+      US: [US-007, US-008]
+      SCR: [SCR-008]
+      API: [API-010]
+      DB: [DB-003, DB-011, DB-012, DB-013]
+      MOD: [MOD-008, MOD-010]
+      AGT: [AGT-011, AGT-012]
+      TC: [TC-FUT-018]
+  SCR-009:
+    screen_id: SCR-009
+    name: AI Review
+    frontend_component_mapping:
+      html_page: src/frontend/pages/ai-review.html
+      javascript_module: src/frontend/assets/js/ai-review.js
+      css_file: src/frontend/assets/css/styles.css
+    fields: [ai_output_type, generated_content, source_references, disclaimer, audit_timestamp, linked_request, confidence, review_decision]
+    buttons: [view_source_context, back_to_eligibility, back_to_summary, back_to_tracking]
+    validations:
+      frontend: [linked_request_required]
+      backend: [VAL-BIZ-007]
+    actions: [load_ai_provenance, load_review_decision, navigate_back]
+    navigation:
+      enter_from: [SCR-004, SCR-005, SCR-007, SCR-008]
+      exit_to: [SCR-004, SCR-005, SCR-007]
+    apis: [API-010]
+    database_entities: [DB-006, DB-007, DB-008, DB-009, DB-013, DB-014, DB-015, DB-016, DB-017, DB-018, DB-019]
+    linked_requirements: [REQ-009, REQ-010, REQ-011, REQ-013, REQ-014, REQ-015, REQ-019, REQ-020]
+    traceability:
+      REQ: [REQ-009, REQ-010, REQ-011, REQ-013, REQ-014, REQ-015, REQ-019, REQ-020]
+      BR: [BR-007, BR-008, BR-009, BR-011]
+      US: [US-003, US-004, US-005, US-008]
+      SCR: [SCR-009]
+      API: [API-010]
+      DB: [DB-006, DB-007, DB-008, DB-009, DB-013, DB-014, DB-015, DB-016, DB-017, DB-018, DB-019]
+      MOD: [MOD-003, MOD-004, MOD-005, MOD-006, MOD-009, MOD-010]
+      AGT: [AGT-005, AGT-006, AGT-007, AGT-009, AGT-011, AGT-012]
+      TC: [TC-FUT-019]
+
+navigation:
+  routes:
+    - {route_id: FE-ROUTE-001, path: '/', screen: SCR-001}
+    - {route_id: FE-ROUTE-002, path: '/requests/new', screen: SCR-002}
+    - {route_id: FE-ROUTE-003, path: '/requests/validation', screen: SCR-003}
+    - {route_id: FE-ROUTE-004, path: '/requests/eligibility', screen: SCR-004}
+    - {route_id: FE-ROUTE-005, path: '/requests/summary', screen: SCR-005}
+    - {route_id: FE-ROUTE-006, path: '/requests/assignment', screen: SCR-006}
+    - {route_id: FE-ROUTE-007, path: '/requests/tracking', screen: SCR-007}
+    - {route_id: FE-ROUTE-008, path: '/reports', screen: SCR-008}
+    - {route_id: FE-ROUTE-009, path: '/ai-review', screen: SCR-009}
+
+workflows:
+  WF-001:
+    name: new_refund_request
+    module_owner: MOD-001
+    steps: [capture_passenger_data, capture_booking_data, save_request, generate_request_number, display_dashboard_entry]
+    events: [EVT-001]
+    traceability:
+      REQ: [REQ-001, REQ-002, REQ-003]
+      BR: [BR-001, BR-004]
+      US: [US-001]
+      SCR: [SCR-001, SCR-002]
+      API: [API-001, API-002]
+      DB: [DB-001, DB-002, DB-003]
+      MOD: [MOD-001]
+      AGT: []
+      TC: [TC-FUT-011]
+  WF-002:
+    name: validation_workflow
+    module_owner: MOD-002
+    steps: [run_mandatory_validation, run_format_validation, run_cross_field_validation, detect_missing_information, persist_validation_results]
+    events: [EVT-002]
+    traceability:
+      REQ: [REQ-004, REQ-005, REQ-006, REQ-007, REQ-008, REQ-009]
+      BR: [BR-001, BR-002, BR-005, BR-006]
+      US: [US-002]
+      SCR: [SCR-003, SCR-009]
+      API: [API-003]
+      DB: [DB-004, DB-005, DB-013]
+      MOD: [MOD-002]
+      AGT: [AGT-004]
+      TC: [TC-FUT-012]
+  WF-003:
+    name: policy_retrieval_workflow
+    module_owner: MOD-003
+    steps: [load_policy_context, retrieve_policy_reference, persist_policy_evidence, expose_review_context]
+    events: [EVT-003]
+    traceability:
+      REQ: [REQ-010, REQ-011]
+      BR: [BR-007, BR-008]
+      US: [US-003]
+      SCR: [SCR-004, SCR-009]
+      API: [API-004]
+      DB: [DB-006, DB-007, DB-014, DB-017]
+      MOD: [MOD-003]
+      AGT: [AGT-005]
+      TC: [TC-FUT-013]
+  WF-004:
+    name: eligibility_assessment_workflow
+    module_owner: MOD-004
+    steps: [load_validation_results, load_policy_evidence, execute_advisory_assessment, persist_confidence_and_recommendation, expose_human_review_context]
+    events: [EVT-004]
+    traceability:
+      REQ: [REQ-012, REQ-013]
+      BR: [BR-003, BR-008]
+      US: [US-003]
+      SCR: [SCR-004, SCR-009]
+      API: [API-005]
+      DB: [DB-008, DB-015, DB-016, DB-017, DB-018]
+      MOD: [MOD-004]
+      AGT: [AGT-006]
+      TC: [TC-FUT-014]
+  WF-005:
+    name: ai_summary_workflow
+    module_owner: MOD-005
+    steps: [load_case_context, assemble_summary_context, generate_summary, persist_summary_output, expose_summary_to_reviewers]
+    events: [EVT-005]
+    traceability:
+      REQ: [REQ-014]
+      BR: [BR-008]
+      US: [US-004]
+      SCR: [SCR-005, SCR-009]
+      API: [API-006]
+      DB: [DB-009, DB-014, DB-017]
+      MOD: [MOD-005]
+      AGT: [AGT-007]
+      TC: [TC-FUT-015]
+  WF-006:
+    name: reminder_workflow
+    module_owner: MOD-006
+    steps: [identify_unresolved_items, generate_reminder_draft, persist_reminder, support_human_send_action]
+    events: [EVT-006]
+    traceability:
+      REQ: [REQ-015]
+      BR: [BR-009]
+      US: [US-005]
+      SCR: [SCR-003, SCR-005, SCR-009]
+      API: [API-007]
+      DB: [DB-010, DB-014, DB-017]
+      MOD: [MOD-006]
+      AGT: [AGT-009]
+      TC: [TC-FUT-016]
+  WF-007:
+    name: assignment_workflow
+    module_owner: MOD-007
+    steps: [inspect_readiness_state, compute_assignment_recommendation, persist_assignment, update_request_status]
+    events: [EVT-007]
+    traceability:
+      REQ: [REQ-016, REQ-017]
+      BR: [BR-004, BR-010]
+      US: [US-006]
+      SCR: [SCR-006, SCR-007]
+      API: [API-008]
+      DB: [DB-011, DB-012, DB-013, DB-018]
+      MOD: [MOD-007]
+      AGT: [AGT-008]
+      TC: [TC-FUT-017]
+  WF-008:
+    name: status_tracking_workflow
+    module_owner: MOD-008
+    steps: [read_status_timeline, expose_tracking_view, support_operational_monitoring]
+    events: [EVT-008]
+    traceability:
+      REQ: [REQ-017, REQ-018]
+      BR: [BR-004, BR-010]
+      US: [US-007]
+      SCR: [SCR-007, SCR-008]
+      API: [API-009, API-010]
+      DB: [DB-003, DB-012, DB-013]
+      MOD: [MOD-008]
+      AGT: [AGT-011]
+      TC: [TC-FUT-018]
+  WF-009:
+    name: audit_and_review_workflow
+    module_owner: MOD-009
+    steps: [collect_ai_provenance, expose_audit_context, support_human_review_decision, persist_review_outcome]
+    events: [EVT-009]
+    traceability:
+      REQ: [REQ-019, REQ-020]
+      BR: [BR-008, BR-011]
+      US: [US-008]
+      SCR: [SCR-007, SCR-009]
+      API: [API-010]
+      DB: [DB-014, DB-015, DB-016, DB-017, DB-018, DB-019]
+      MOD: [MOD-009]
+      AGT: [AGT-012]
+      TC: [TC-FUT-019]
+
+state_machine:
+  entity: RefundRequest
+  states: [Draft, Submitted, Validation Pending, Waiting for Passenger, Ready for Review, Assigned, Under Review, Approved, Rejected, Refund Processed, Closed]
+  transitions:
+    - {from: Draft, to: Submitted, trigger: submit_request, rules: [BR-001]}
+    - {from: Submitted, to: Validation Pending, trigger: run_validation, rules: [BR-006]}
+    - {from: Validation Pending, to: Waiting for Passenger, trigger: detect_missing_information, rules: [BR-005]}
+    - {from: Validation Pending, to: Ready for Review, trigger: validation_passed, rules: [BR-006]}
+    - {from: Waiting for Passenger, to: Validation Pending, trigger: passenger_updates_request, rules: [BR-009]}
+    - {from: Ready for Review, to: Assigned, trigger: assign_case, rules: [BR-010]}
+    - {from: Assigned, to: Under Review, trigger: reviewer_opens_case, rules: [BR-004]}
+    - {from: Under Review, to: Approved, trigger: reviewer_approves, rules: [BR-003]}
+    - {from: Under Review, to: Rejected, trigger: reviewer_rejects, rules: [BR-003]}
+    - {from: Approved, to: Refund Processed, trigger: refund_processed, rules: [BR-004]}
+    - {from: Refund Processed, to: Closed, trigger: close_case, rules: [BR-004]}
+
+modules:
+  MOD-001:
+    name: Request Intake Module
+    ownership:
+      apis: [API-001, API-002]
+      screens: [SCR-001, SCR-002]
+      database_entities: [DB-001, DB-002, DB-003]
+      services: [request_service]
+      repositories: [passenger_repository, booking_repository, refund_request_repository]
+      dto_models: [PassengerCreateDTO, BookingCreateDTO, RefundRequestCreateDTO, RefundRequestListDTO]
+  MOD-002:
+    name: Validation Module
+    ownership:
+      apis: [API-003]
+      screens: [SCR-003]
+      database_entities: [DB-004, DB-005, DB-013]
+      services: [validation_service]
+      repositories: [validation_result_repository, missing_item_repository, audit_log_repository]
+      dto_models: [ValidationResponseDTO, MissingItemDTO]
+  MOD-003:
+    name: Policy Retrieval Module
+    ownership:
+      apis: [API-004]
+      screens: [SCR-004, SCR-009]
+      database_entities: [DB-006, DB-007, DB-014, DB-017]
+      services: [policy_service]
+      repositories: [policy_reference_repository, policy_evidence_repository, prompt_history_repository, ai_execution_log_repository]
+      dto_models: [PolicyReferenceDTO, PolicyEvidenceDTO]
+  MOD-004:
+    name: Eligibility Assessment Module
+    ownership:
+      apis: [API-005]
+      screens: [SCR-004, SCR-009]
+      database_entities: [DB-008, DB-015, DB-016, DB-017, DB-018]
+      services: [eligibility_service]
+      repositories: [eligibility_assessment_repository, ai_confidence_repository, ai_recommendation_repository, ai_execution_log_repository, review_decision_repository]
+      dto_models: [EligibilityAssessmentDTO, AIConfidenceDTO, AIRecommendationDTO]
+  MOD-005:
+    name: Summary Module
+    ownership:
+      apis: [API-006]
+      screens: [SCR-005, SCR-009]
+      database_entities: [DB-009, DB-014, DB-017]
+      services: [summary_service]
+      repositories: [summary_repository, prompt_history_repository, ai_execution_log_repository]
+      dto_models: [SummaryDTO]
+  MOD-006:
+    name: Reminder Module
+    ownership:
+      apis: [API-007]
+      screens: [SCR-003, SCR-005, SCR-009]
+      database_entities: [DB-010, DB-014, DB-017]
+      services: [reminder_service]
+      repositories: [reminder_repository, prompt_history_repository, ai_execution_log_repository]
+      dto_models: [ReminderDraftDTO]
+  MOD-007:
+    name: Assignment Module
+    ownership:
+      apis: [API-008]
+      screens: [SCR-006, SCR-007]
+      database_entities: [DB-011, DB-012, DB-013, DB-018]
+      services: [assignment_service]
+      repositories: [assignment_rule_repository, assignment_repository, audit_log_repository, review_decision_repository]
+      dto_models: [AssignmentRecommendationDTO, AssignmentResultDTO]
+  MOD-008:
+    name: Tracking Module
+    ownership:
+      apis: [API-009]
+      screens: [SCR-001, SCR-007, SCR-008]
+      database_entities: [DB-003, DB-012, DB-013]
+      services: [tracking_service]
+      repositories: [refund_request_repository, assignment_repository, audit_log_repository]
+      dto_models: [TrackingTimelineDTO, StatusHistoryDTO]
+  MOD-009:
+    name: Audit and Review Module
+    ownership:
+      apis: [API-010]
+      screens: [SCR-007, SCR-008, SCR-009]
+      database_entities: [DB-014, DB-015, DB-016, DB-017, DB-018, DB-019]
+      services: [audit_review_service]
+      repositories: [prompt_history_repository, ai_confidence_repository, ai_recommendation_repository, ai_execution_log_repository, review_decision_repository]
+      dto_models: [AuditRecordDTO, ReviewDecisionDTO]
+  MOD-010:
+    name: Reporting and Traceability Module
+    ownership:
+      apis: [API-010]
+      screens: [SCR-001, SCR-008, SCR-009]
+      database_entities: [DB-013, DB-019]
+      services: [reporting_service, traceability_service]
+      repositories: [audit_log_repository, review_decision_repository]
+      dto_models: [ReportMetricsDTO, TraceabilityRecordDTO]
+
+database:
+  engine:
+    primary: sqlite
+    future: postgresql
+  naming:
+    tables: snake_case_plural
+    columns: snake_case
+    primary_keys: id
+    foreign_keys: fk_<table>_<referenced_table>
+    indexes: ix_<table>_<column>
+  entities:
+    DB-001:
+      name: Passenger
+      table_name: passengers
+      sqlalchemy_model: PassengerModel
+      fields:
+        - {name: id, type: integer, pk: true, nullable: false}
+        - {name: passenger_name, type: string(120), nullable: false}
+        - {name: email, type: string(255), nullable: true}
+        - {name: phone, type: string(30), nullable: true}
+        - {name: created_at, type: datetime, nullable: false}
+        - {name: updated_at, type: datetime, nullable: false}
+      traceability:
+        REQ: [REQ-002]
+        BR: [BR-001]
+        US: [US-001]
+        SCR: [SCR-002]
+        API: [API-001]
+        DB: [DB-001]
+        MOD: [MOD-001]
+        AGT: []
+        TC: [TC-FUT-020]
+    DB-002:
+      name: Booking
+      table_name: bookings
+      sqlalchemy_model: BookingModel
+      fields:
+        - {name: id, type: integer, pk: true, nullable: false}
+        - {name: pnr, type: string(6), nullable: false, unique: true}
+        - {name: ticket_number, type: string(14), nullable: false}
+        - {name: route_origin, type: string(10), nullable: false}
+        - {name: route_destination, type: string(10), nullable: false}
+        - {name: cancellation_reason, type: string(255), nullable: false}
+        - {name: created_at, type: datetime, nullable: false}
+        - {name: updated_at, type: datetime, nullable: false}
+      traceability:
+        REQ: [REQ-002, REQ-005]
+        BR: [BR-001, BR-002]
+        US: [US-001, US-002]
+        SCR: [SCR-002, SCR-003]
+        API: [API-001, API-003]
+        DB: [DB-002]
+        MOD: [MOD-001, MOD-002]
+        AGT: []
+        TC: [TC-FUT-021]
+    DB-003:
+      name: RefundRequest
+      table_name: refund_requests
+      sqlalchemy_model: RefundRequestModel
+      fields:
+        - {name: id, type: integer, pk: true, nullable: false}
+        - {name: request_id, type: string(30), nullable: false, unique: true}
+        - {name: passenger_id, type: integer, nullable: false, fk: DB-001}
+        - {name: booking_id, type: integer, nullable: false, fk: DB-002}
+        - {name: status, type: string(40), nullable: false}
+        - {name: readiness_state, type: string(40), nullable: false}
+        - {name: payment_method_status, type: string(40), nullable: true}
+        - {name: payment_method_value, type: string(120), nullable: true}
+        - {name: comments, type: text, nullable: true}
+        - {name: created_at, type: datetime, nullable: false}
+        - {name: updated_at, type: datetime, nullable: false}
+      traceability:
+        REQ: [REQ-001, REQ-003, REQ-017]
+        BR: [BR-004, BR-011]
+        US: [US-001, US-006, US-007]
+        SCR: [SCR-001, SCR-002, SCR-007]
+        API: [API-001, API-002, API-009]
+        DB: [DB-003]
+        MOD: [MOD-001, MOD-008]
+        AGT: [AGT-011]
+        TC: [TC-FUT-022]
+    DB-004:
+      name: ValidationResult
+      table_name: validation_results
+      sqlalchemy_model: ValidationResultModel
+      fields:
+        - {name: id, type: integer, pk: true, nullable: false}
+        - {name: refund_request_id, type: integer, nullable: false, fk: DB-003}
+        - {name: validation_status, type: string(40), nullable: false}
+        - {name: blocker_count, type: integer, nullable: false}
+        - {name: warning_count, type: integer, nullable: false}
+        - {name: validated_at, type: datetime, nullable: false}
+      traceability:
+        REQ: [REQ-004, REQ-009]
+        BR: [BR-006]
+        US: [US-002]
+        SCR: [SCR-003]
+        API: [API-003]
+        DB: [DB-004]
+        MOD: [MOD-002]
+        AGT: [AGT-004]
+        TC: [TC-FUT-023]
+    DB-005:
+      name: MissingItem
+      table_name: missing_items
+      sqlalchemy_model: MissingItemModel
+      fields:
+        - {name: id, type: integer, pk: true, nullable: false}
+        - {name: refund_request_id, type: integer, nullable: false, fk: DB-003}
+        - {name: item_type, type: string(40), nullable: false}
+        - {name: item_name, type: string(120), nullable: false}
+        - {name: severity, type: string(20), nullable: false}
+        - {name: resolved, type: boolean, nullable: false}
+        - {name: detected_at, type: datetime, nullable: false}
+      traceability:
+        REQ: [REQ-007, REQ-008, REQ-009]
+        BR: [BR-005, BR-006]
+        US: [US-002, US-005]
+        SCR: [SCR-003, SCR-005]
+        API: [API-003, API-007]
+        DB: [DB-005]
+        MOD: [MOD-002, MOD-006]
+        AGT: [AGT-004, AGT-009]
+        TC: [TC-FUT-024]
+    DB-006:
+      name: PolicyReference
+      table_name: policy_references
+      sqlalchemy_model: PolicyReferenceModel
+      fields:
+        - {name: id, type: integer, pk: true, nullable: false}
+        - {name: refund_request_id, type: integer, nullable: false, fk: DB-003}
+        - {name: policy_code, type: string(50), nullable: false}
+        - {name: policy_title, type: string(255), nullable: false}
+        - {name: source_uri, type: string(255), nullable: false}
+        - {name: retrieved_at, type: datetime, nullable: false}
+      traceability:
+        REQ: [REQ-010, REQ-011]
+        BR: [BR-007]
+        US: [US-003]
+        SCR: [SCR-004, SCR-009]
+        API: [API-004]
+        DB: [DB-006]
+        MOD: [MOD-003]
+        AGT: [AGT-005]
+        TC: [TC-FUT-025]
+    DB-007:
+      name: PolicyEvidence
+      table_name: policy_evidence
+      sqlalchemy_model: PolicyEvidenceModel
+      fields:
+        - {name: id, type: integer, pk: true, nullable: false}
+        - {name: policy_reference_id, type: integer, nullable: false, fk: DB-006}
+        - {name: refund_request_id, type: integer, nullable: false, fk: DB-003}
+        - {name: evidence_excerpt, type: text, nullable: false}
+        - {name: evidence_rank, type: integer, nullable: false}
+        - {name: created_at, type: datetime, nullable: false}
+      traceability:
+        REQ: [REQ-011, REQ-014]
+        BR: [BR-007, BR-008]
+        US: [US-003, US-004]
+        SCR: [SCR-004, SCR-005, SCR-009]
+        API: [API-004, API-006]
+        DB: [DB-007]
+        MOD: [MOD-003, MOD-005]
+        AGT: [AGT-005, AGT-007]
+        TC: [TC-FUT-026]
+    DB-008:
+      name: EligibilityAssessment
+      table_name: eligibility_assessments
+      sqlalchemy_model: EligibilityAssessmentModel
+      fields:
+        - {name: id, type: integer, pk: true, nullable: false}
+        - {name: refund_request_id, type: integer, nullable: false, fk: DB-003}
+        - {name: assessment_outcome, type: string(40), nullable: false}
+        - {name: rationale_summary, type: text, nullable: false}
+        - {name: advisory_only, type: boolean, nullable: false}
+        - {name: assessed_at, type: datetime, nullable: false}
+      traceability:
+        REQ: [REQ-012, REQ-013]
+        BR: [BR-003, BR-008]
+        US: [US-003]
+        SCR: [SCR-004, SCR-009]
+        API: [API-005]
+        DB: [DB-008]
+        MOD: [MOD-004]
+        AGT: [AGT-006]
+        TC: [TC-FUT-027]
+    DB-009:
+      name: Summary
+      table_name: summaries
+      sqlalchemy_model: SummaryModel
+      fields:
+        - {name: id, type: integer, pk: true, nullable: false}
+        - {name: refund_request_id, type: integer, nullable: false, fk: DB-003}
+        - {name: summary_text, type: text, nullable: false}
+        - {name: generated_at, type: datetime, nullable: false}
+      traceability:
+        REQ: [REQ-014]
+        BR: [BR-008]
+        US: [US-004]
+        SCR: [SCR-005, SCR-009]
+        API: [API-006]
+        DB: [DB-009]
+        MOD: [MOD-005]
+        AGT: [AGT-007]
+        TC: [TC-FUT-028]
+    DB-010:
+      name: Reminder
+      table_name: reminders
+      sqlalchemy_model: ReminderModel
+      fields:
+        - {name: id, type: integer, pk: true, nullable: false}
+        - {name: refund_request_id, type: integer, nullable: false, fk: DB-003}
+        - {name: reminder_text, type: text, nullable: false}
+        - {name: reminder_status, type: string(20), nullable: false}
+        - {name: created_at, type: datetime, nullable: false}
+      traceability:
+        REQ: [REQ-015]
+        BR: [BR-009]
+        US: [US-005]
+        SCR: [SCR-005]
+        API: [API-007]
+        DB: [DB-010]
+        MOD: [MOD-006]
+        AGT: [AGT-009]
+        TC: [TC-FUT-029]
+    DB-011:
+      name: AssignmentRule
+      table_name: assignment_rules
+      sqlalchemy_model: AssignmentRuleModel
+      fields:
+        - {name: id, type: integer, pk: true, nullable: false}
+        - {name: route_key, type: string(80), nullable: false}
+        - {name: readiness_state, type: string(40), nullable: false}
+        - {name: target_team, type: string(80), nullable: false}
+        - {name: active, type: boolean, nullable: false}
+      traceability:
+        REQ: [REQ-016]
+        BR: [BR-010]
+        US: [US-006]
+        SCR: [SCR-006]
+        API: [API-008]
+        DB: [DB-011]
+        MOD: [MOD-007]
+        AGT: [AGT-008]
+        TC: [TC-FUT-030]
+    DB-012:
+      name: Assignment
+      table_name: assignments
+      sqlalchemy_model: AssignmentModel
+      fields:
+        - {name: id, type: integer, pk: true, nullable: false}
+        - {name: refund_request_id, type: integer, nullable: false, fk: DB-003}
+        - {name: target_team, type: string(80), nullable: false}
+        - {name: assigned_to, type: string(120), nullable: true}
+        - {name: assignment_state, type: string(20), nullable: false}
+        - {name: assigned_at, type: datetime, nullable: false}
+      traceability:
+        REQ: [REQ-016, REQ-017]
+        BR: [BR-004, BR-010]
+        US: [US-006, US-007]
+        SCR: [SCR-006, SCR-007, SCR-008]
+        API: [API-008, API-009, API-010]
+        DB: [DB-012]
+        MOD: [MOD-007, MOD-008]
+        AGT: [AGT-008, AGT-011]
+        TC: [TC-FUT-031]
+    DB-013:
+      name: AuditLog
+      table_name: audit_logs
+      sqlalchemy_model: AuditLogModel
+      fields:
+        - {name: id, type: integer, pk: true, nullable: false}
+        - {name: refund_request_id, type: integer, nullable: true, fk: DB-003}
+        - {name: event_type, type: string(80), nullable: false}
+        - {name: event_payload, type: text, nullable: false}
+        - {name: created_at, type: datetime, nullable: false}
+      traceability:
+        REQ: [REQ-017, REQ-019, REQ-020]
+        BR: [BR-004, BR-011]
+        US: [US-007, US-008]
+        SCR: [SCR-003, SCR-007, SCR-008, SCR-009]
+        API: [API-003, API-009, API-010]
+        DB: [DB-013]
+        MOD: [MOD-002, MOD-007, MOD-008, MOD-010]
+        AGT: [AGT-011, AGT-012]
+        TC: [TC-FUT-032]
+    DB-014:
+      name: PromptHistory
+      table_name: prompt_history
+      sqlalchemy_model: PromptHistoryModel
+      fields:
+        - {name: id, type: integer, pk: true, nullable: false}
+        - {name: refund_request_id, type: integer, nullable: true, fk: DB-003}
+        - {name: agent_id, type: string(20), nullable: false}
+        - {name: prompt_id, type: string(20), nullable: false}
+        - {name: prompt_text, type: text, nullable: false}
+        - {name: created_at, type: datetime, nullable: false}
+      traceability:
+        REQ: [REQ-014, REQ-015, REQ-019, REQ-020]
+        BR: [BR-008, BR-011]
+        US: [US-004, US-005, US-008]
+        SCR: [SCR-005, SCR-009]
+        API: [API-006, API-007, API-010]
+        DB: [DB-014]
+        MOD: [MOD-003, MOD-005, MOD-006, MOD-009]
+        AGT: [AGT-005, AGT-007, AGT-009, AGT-012]
+        TC: [TC-FUT-033]
+    DB-015:
+      name: AIConfidenceScore
+      table_name: ai_confidence_scores
+      sqlalchemy_model: AIConfidenceScoreModel
+      fields:
+        - {name: id, type: integer, pk: true, nullable: false}
+        - {name: refund_request_id, type: integer, nullable: false, fk: DB-003}
+        - {name: agent_id, type: string(20), nullable: false}
+        - {name: confidence_level, type: string(20), nullable: false}
+        - {name: score_value, type: decimal(5,2), nullable: false}
+        - {name: recorded_at, type: datetime, nullable: false}
+      traceability:
+        REQ: [REQ-012, REQ-013, REQ-019]
+        BR: [BR-003, BR-008]
+        US: [US-003, US-008]
+        SCR: [SCR-004, SCR-009]
+        API: [API-005, API-010]
+        DB: [DB-015]
+        MOD: [MOD-004, MOD-009]
+        AGT: [AGT-006, AGT-012]
+        TC: [TC-FUT-034]
+    DB-016:
+      name: AIRecommendation
+      table_name: ai_recommendations
+      sqlalchemy_model: AIRecommendationModel
+      fields:
+        - {name: id, type: integer, pk: true, nullable: false}
+        - {name: refund_request_id, type: integer, nullable: false, fk: DB-003}
+        - {name: agent_id, type: string(20), nullable: false}
+        - {name: recommendation_text, type: text, nullable: false}
+        - {name: recommendation_type, type: string(40), nullable: false}
+        - {name: created_at, type: datetime, nullable: false}
+      traceability:
+        REQ: [REQ-012, REQ-013, REQ-014, REQ-015]
+        BR: [BR-003, BR-008, BR-009]
+        US: [US-003, US-004, US-005]
+        SCR: [SCR-004, SCR-005, SCR-009]
+        API: [API-005, API-006, API-007, API-010]
+        DB: [DB-016]
+        MOD: [MOD-004, MOD-009]
+        AGT: [AGT-006, AGT-007, AGT-009, AGT-012]
+        TC: [TC-FUT-035]
+    DB-017:
+      name: AIAgentExecution
+      table_name: ai_agent_executions
+      sqlalchemy_model: AIAgentExecutionModel
+      fields:
+        - {name: id, type: integer, pk: true, nullable: false}
+        - {name: refund_request_id, type: integer, nullable: true, fk: DB-003}
+        - {name: agent_id, type: string(20), nullable: false}
+        - {name: execution_status, type: string(40), nullable: false}
+        - {name: execution_started_at, type: datetime, nullable: false}
+        - {name: execution_completed_at, type: datetime, nullable: true}
+      traceability:
+        REQ: [REQ-010, REQ-012, REQ-014, REQ-015, REQ-019, REQ-020]
+        BR: [BR-007, BR-008, BR-011]
+        US: [US-003, US-004, US-005, US-008]
+        SCR: [SCR-004, SCR-005, SCR-009]
+        API: [API-004, API-005, API-006, API-007, API-010]
+        DB: [DB-017]
+        MOD: [MOD-003, MOD-004, MOD-005, MOD-006, MOD-009]
+        AGT: [AGT-005, AGT-006, AGT-007, AGT-009, AGT-012]
+        TC: [TC-FUT-036]
+    DB-018:
+      name: ReviewDecision
+      table_name: review_decisions
+      sqlalchemy_model: ReviewDecisionModel
+      fields:
+        - {name: id, type: integer, pk: true, nullable: false}
+        - {name: refund_request_id, type: integer, nullable: false, fk: DB-003}
+        - {name: reviewer_name, type: string(120), nullable: false}
+        - {name: decision, type: string(40), nullable: false}
+        - {name: decision_notes, type: text, nullable: true}
+        - {name: decided_at, type: datetime, nullable: false}
+      traceability:
+        REQ: [REQ-013, REQ-019, REQ-020]
+        BR: [BR-003, BR-008, BR-011]
+        US: [US-003, US-008]
+        SCR: [SCR-004, SCR-006, SCR-009]
+        API: [API-005, API-008, API-010]
+        DB: [DB-018]
+        MOD: [MOD-004, MOD-007, MOD-009]
+        AGT: [AGT-006, AGT-008, AGT-012]
+        TC: [TC-FUT-037]
+    DB-019:
+      name: TraceabilityRecord
+      table_name: traceability_records
+      sqlalchemy_model: TraceabilityRecordModel
+      fields:
+        - {name: id, type: integer, pk: true, nullable: false}
+        - {name: artifact_type, type: string(40), nullable: false}
+        - {name: artifact_id, type: string(40), nullable: false}
+        - {name: linked_artifact_type, type: string(40), nullable: false}
+        - {name: linked_artifact_id, type: string(40), nullable: false}
+        - {name: created_at, type: datetime, nullable: false}
+      traceability:
+        REQ: [REQ-020]
+        BR: [BR-011]
+        US: [US-008]
+        SCR: [SCR-009]
+        API: [API-010]
+        DB: [DB-019]
+        MOD: [MOD-009, MOD-010]
+        AGT: [AGT-012]
+        TC: [TC-FUT-038]
+  relationships:
+    - {from: DB-003, to: DB-001, type: many_to_one}
+    - {from: DB-003, to: DB-002, type: many_to_one}
+    - {from: DB-004, to: DB-003, type: many_to_one}
+    - {from: DB-005, to: DB-003, type: many_to_one}
+    - {from: DB-006, to: DB-003, type: many_to_one}
+    - {from: DB-007, to: DB-006, type: many_to_one}
+    - {from: DB-007, to: DB-003, type: many_to_one}
+    - {from: DB-008, to: DB-003, type: many_to_one}
+    - {from: DB-009, to: DB-003, type: many_to_one}
+    - {from: DB-010, to: DB-003, type: many_to_one}
+    - {from: DB-012, to: DB-003, type: many_to_one}
+    - {from: DB-013, to: DB-003, type: many_to_one}
+    - {from: DB-014, to: DB-003, type: many_to_one}
+    - {from: DB-015, to: DB-003, type: many_to_one}
+    - {from: DB-016, to: DB-003, type: many_to_one}
+    - {from: DB-017, to: DB-003, type: many_to_one}
+    - {from: DB-018, to: DB-003, type: many_to_one}
+  indexes:
+    - {id: IDX-001, table: refund_requests, columns: [request_id], unique: true}
+    - {id: IDX-002, table: bookings, columns: [pnr], unique: true}
+    - {id: IDX-003, table: validation_results, columns: [refund_request_id], unique: false}
+    - {id: IDX-004, table: missing_items, columns: [refund_request_id, resolved], unique: false}
+    - {id: IDX-005, table: policy_references, columns: [refund_request_id], unique: false}
+    - {id: IDX-006, table: eligibility_assessments, columns: [refund_request_id], unique: false}
+    - {id: IDX-007, table: assignments, columns: [refund_request_id, assignment_state], unique: false}
+    - {id: IDX-008, table: audit_logs, columns: [refund_request_id, created_at], unique: false}
+    - {id: IDX-009, table: ai_agent_executions, columns: [refund_request_id, agent_id], unique: false}
+    - {id: IDX-010, table: traceability_records, columns: [artifact_type, artifact_id], unique: false}
+  constraints:
+    - {id: CST-001, rule: pnr_format_must_match_VAL-REGEX-001}
+    - {id: CST-002, rule: ticket_number_format_must_match_VAL-REGEX-002}
+    - {id: CST-003, rule: refund_request_status_must_follow_state_machine}
+    - {id: CST-004, rule: eligibility_assessment_is_advisory_only}
+    - {id: CST-005, rule: traceability_record_links_must_be_bidirectional_at_spec_level}
+
+validation:
+  input_rules:
+    refund_request_create: [VAL-MAND-001, VAL-REGEX-001, VAL-REGEX-002, VAL-CROSS-001, VAL-DUP-001]
+    validation_execution: [VAL-BIZ-001]
+    policy_retrieval: [VAL-BIZ-002]
+    eligibility_assessment: [VAL-BIZ-003, VAL-AI-003]
+    reminder_generation: [VAL-BIZ-004, VAL-AI-005]
+    assignment_execution: [VAL-BIZ-005, VAL-BIZ-006]
+    reporting_filters: [VAL-BIZ-008]
+
+api:
+  routers:
+    API-001:
+      path: /api/refund-requests
+      method: POST
+      fastapi_router: refund_requests_router.create_refund_request
+      service: request_service.create_request
+      request_model: RefundRequestCreateDTO
+      response_model: RefundRequestCreatedDTO
+      errors: [ERR-001, ERR-003, ERR-006]
+    API-002:
+      path: /api/refund-requests
+      method: GET
+      fastapi_router: refund_requests_router.list_refund_requests
+      service: request_service.list_requests
+      request_model: RefundRequestListQueryDTO
+      response_model: RefundRequestListDTO
+      errors: [ERR-006]
+    API-003:
+      path: /api/refund-requests/{request_id}/validate
+      method: POST
+      fastapi_router: validation_router.validate_request
+      service: validation_service.validate_request
+      request_model: ValidationRequestDTO
+      response_model: ValidationResponseDTO
+      errors: [ERR-001, ERR-006]
+    API-004:
+      path: /api/refund-requests/{request_id}/policy
+      method: GET
+      fastapi_router: policy_router.get_policy_context
+      service: policy_service.retrieve_policy
+      request_model: PolicyRequestDTO
+      response_model: PolicyResponseDTO
+      errors: [ERR-002, ERR-005, ERR-006]
+    API-005:
+      path: /api/refund-requests/{request_id}/eligibility
+      method: POST
+      fastapi_router: eligibility_router.assess_eligibility
+      service: eligibility_service.assess
+      request_model: EligibilityRequestDTO
+      response_model: EligibilityAssessmentDTO
+      errors: [ERR-001, ERR-002, ERR-004, ERR-006]
+    API-006:
+      path: /api/refund-requests/{request_id}/summary
+      method: POST
+      fastapi_router: summary_router.generate_summary
+      service: summary_service.generate
+      request_model: SummaryRequestDTO
+      response_model: SummaryDTO
+      errors: [ERR-002, ERR-004, ERR-006]
+    API-007:
+      path: /api/refund-requests/{request_id}/reminder
+      method: POST
+      fastapi_router: reminder_router.generate_reminder
+      service: reminder_service.generate
+      request_model: ReminderRequestDTO
+      response_model: ReminderDraftDTO
+      errors: [ERR-001, ERR-002, ERR-004, ERR-006]
+    API-008:
+      path: /api/refund-requests/{request_id}/assignment
+      method: POST
+      fastapi_router: assignment_router.assign_request
+      service: assignment_service.assign
+      request_model: AssignmentRequestDTO
+      response_model: AssignmentResultDTO
+      errors: [ERR-001, ERR-002, ERR-006]
+    API-009:
+      path: /api/refund-requests/{request_id}/tracking
+      method: GET
+      fastapi_router: tracking_router.get_tracking
+      service: tracking_service.get_tracking
+      request_model: TrackingRequestDTO
+      response_model: TrackingTimelineDTO
+      errors: [ERR-002, ERR-006]
+    API-010:
+      path: /api/reports/operational
+      method: GET
+      fastapi_router: reporting_router.get_operational_report
+      service: reporting_service.get_operational_report
+      request_model: ReportQueryDTO
+      response_model: ReportMetricsDTO
+      errors: [ERR-001, ERR-006]

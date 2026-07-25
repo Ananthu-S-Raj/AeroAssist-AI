@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Database Design and Data Model | DBD-001</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+<style>
+  :root{
+    --navy:#0F2942;
+    --blue:#1B5E8C;
+    --blue-light:#2E86C1;
+    --accent:#0E7C7B;
+    --bg:#F5F7FA;
+    --paper:#FFFFFF;
+    --text:#1D2733;
+    --text-muted:#5A6B7B;
+    --border:#DCE3EA;
+    --table-head:#1B5E8C;
+    --code-bg:#0F2233;
+    --success:#1E8449;
+    --pk:#B7472A;
+    --fk:#7D6608;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    font-family:"Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    line-height:1.6;
+  }
+  /* ---------- Layout ---------- */
+  .wrapper{display:flex; max-width:1400px; margin:0 auto;}
+  nav.toc{
+    width:280px;
+    flex-shrink:0;
+    position:sticky;
+    top:0;
+    height:100vh;
+    overflow-y:auto;
+    background:var(--navy);
+    color:#DCE7F0;
+    padding:28px 20px 60px 20px;
+  }
+  nav.toc h3{
+    color:#fff;
+    font-size:13px;
+    text-transform:uppercase;
+    letter-spacing:1.5px;
+    margin:0 0 16px 0;
+    opacity:0.7;
+  }
+  nav.toc a{
+    display:block;
+    color:#B8CADB;
+    text-decoration:none;
+    font-size:13.5px;
+    padding:6px 0 6px 10px;
+    border-left:2px solid transparent;
+    transition:all .15s ease;
+  }
+  nav.toc a:hover, nav.toc a.active{
+    color:#fff;
+    border-left:2px solid var(--blue-light);
+    background:rgba(255,255,255,0.04);
+  }
+  nav.toc .toc-sub a{ font-size:12.5px; padding-left:22px; opacity:0.85;}
+  main{flex:1; min-width:0; padding:0;}
+
+  /* ---------- Header / Hero ---------- */
+  header.hero{
+    background:linear-gradient(135deg, var(--navy) 0%, #163A56 60%, var(--blue) 100%);
+    color:#fff;
+    padding:56px 60px 48px 60px;
+    position:relative;
+    overflow:hidden;
+  }
+  header.hero::after{
+    content:"";
+    position:absolute;
+    right:-80px; top:-80px;
+    width:320px; height:320px;
+    border-radius:50%;
+    background:radial-gradient(circle, rgba(46,134,193,0.35), transparent 70%);
+  }
+  header.hero .doc-id{
+    display:inline-block;
+    background:rgba(255,255,255,0.12);
+    border:1px solid rgba(255,255,255,0.25);
+    padding:4px 12px;
+    border-radius:4px;
+    font-size:12px;
+    letter-spacing:1px;
+    font-family:"Consolas","Monaco",monospace;
+    margin-bottom:18px;
+  }
+  header.hero h1{
+    margin:0 0 10px 0;
+    font-size:38px;
+    font-weight:700;
+    letter-spacing:-0.5px;
+  }
+  header.hero p.subtitle{
+    margin:0;
+    font-size:16px;
+    color:#C7DBEA;
+    max-width:720px;
+  }
+  .meta-grid{
+    margin-top:32px;
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(200px,1fr));
+    gap:14px;
+    max-width:900px;
+    position:relative;
+    z-index:1;
+  }
+  .meta-item{
+    background:rgba(255,255,255,0.08);
+    border:1px solid rgba(255,255,255,0.15);
+    border-radius:6px;
+    padding:10px 14px;
+  }
+  .meta-item .label{
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    color:#9FC0DA;
+    display:block;
+    margin-bottom:3px;
+  }
+  .meta-item .value{font-size:13.5px; color:#fff; font-weight:500;}
+  .meta-item .value a{color:#9FDFE0; text-decoration:none; border-bottom:1px dotted #9FDFE0;}
+
+  /* ---------- Content sections ---------- */
+  .content{padding:44px 60px 80px 60px;}
+  section{margin-bottom:52px; scroll-margin-top:20px;}
+  h2{
+    font-size:24px;
+    color:var(--navy);
+    border-bottom:3px solid var(--blue-light);
+    padding-bottom:10px;
+    margin:0 0 20px 0;
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+  }
+  h2 .num{
+    color:var(--blue-light);
+    font-family:"Consolas","Monaco",monospace;
+    font-size:18px;
+  }
+  h3.table-title{
+    font-size:19px;
+    color:var(--blue);
+    margin:36px 0 14px 0;
+    padding:10px 16px;
+    background:#EAF3FA;
+    border-left:4px solid var(--blue-light);
+    border-radius:4px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  h3.table-title .badge{
+    font-family:"Consolas","Monaco",monospace;
+    font-size:12px;
+    background:var(--table-head);
+    color:#fff;
+    padding:2px 8px;
+    border-radius:3px;
+  }
+  p{color:var(--text); margin:0 0 14px 0;}
+  .section-intro{color:var(--text-muted); font-size:15px; max-width:900px;}
+
+  ul.domain-list{margin:0 0 20px 0; padding-left:20px;}
+  ul.domain-list li{margin-bottom:6px;}
+
+  /* ---------- Tables ---------- */
+  .table-scroll{overflow-x:auto; margin-bottom:22px; border-radius:8px; box-shadow:0 1px 3px rgba(15,41,66,0.08);}
+  table{
+    border-collapse:collapse;
+    width:100%;
+    background:var(--paper);
+    font-size:13.5px;
+  }
+  table.attr-table{font-size:13.5px;}
+  th, td{
+    padding:9px 14px;
+    text-align:left;
+    border-bottom:1px solid var(--border);
+    vertical-align:top;
+  }
+  thead th{
+    background:var(--table-head);
+    color:#fff;
+    font-weight:600;
+    font-size:12.5px;
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+    position:sticky; top:0;
+  }
+  tbody tr:nth-child(even){background:#F7FAFC;}
+  tbody tr:hover{background:#EEF5FB;}
+  td code, th code{
+    font-family:"Consolas","Monaco",monospace;
+    background:#EEF1F4;
+    padding:1px 5px;
+    border-radius:3px;
+    font-size:12.5px;
+    color:#B7472A;
+  }
+  /* attribute-definition tables: first col label style */
+  table.attr-table td:first-child{
+    font-weight:600;
+    color:var(--navy);
+    width:210px;
+    background:#F2F6FA;
+  }
+
+  /* ---------- Code blocks ---------- */
+  .code-wrap{
+    position:relative;
+    margin:0 0 26px 0;
+    border-radius:8px;
+    overflow:hidden;
+    box-shadow:0 2px 6px rgba(15,41,66,0.15);
+  }
+  .code-label{
+    background:#0A1826;
+    color:#7FB8DE;
+    font-family:"Consolas","Monaco",monospace;
+    font-size:11px;
+    letter-spacing:1px;
+    padding:8px 16px;
+    text-transform:uppercase;
+    border-bottom:1px solid #1c3247;
+  }
+  pre{
+    margin:0;
+    padding:18px 20px;
+    background:var(--code-bg) !important;
+    overflow-x:auto;
+    font-size:13px;
+    line-height:1.55;
+  }
+  code{font-family:"Consolas","Monaco","Courier New",monospace;}
+
+  /* ---------- Mermaid diagram cards ---------- */
+  .diagram-card{
+    background:var(--paper);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:26px;
+    margin:20px 0 30px 0;
+    box-shadow:0 1px 4px rgba(15,41,66,0.08);
+    overflow-x:auto;
+  }
+  .diagram-caption{
+    font-size:12.5px;
+    color:var(--text-muted);
+    text-align:center;
+    margin-top:12px;
+    font-style:italic;
+  }
+
+  /* ---------- Goal / Principle chips ---------- */
+  .chip{
+    display:inline-block;
+    font-family:"Consolas","Monaco",monospace;
+    font-size:11.5px;
+    background:var(--navy);
+    color:#fff;
+    padding:2px 8px;
+    border-radius:3px;
+    margin:1px 3px 1px 0;
+  }
+
+  /* ---------- schema overview grid icons ---------- */
+  .schema-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(230px,1fr));
+    gap:12px;
+    margin:24px 0 10px 0;
+  }
+  .schema-card{
+    background:var(--paper);
+    border:1px solid var(--border);
+    border-left:4px solid var(--accent);
+    border-radius:6px;
+    padding:12px 14px;
+    box-shadow:0 1px 3px rgba(15,41,66,0.06);
+  }
+  .schema-card .sid{
+    font-family:"Consolas","Monaco",monospace;
+    font-size:11px;
+    color:#fff;
+    background:var(--accent);
+    padding:1px 7px;
+    border-radius:3px;
+    display:inline-block;
+    margin-bottom:6px;
+  }
+  .schema-card .tname{font-weight:700; color:var(--navy); font-size:14px;}
+  .schema-card .orm{font-size:12px; color:var(--text-muted); font-family:"Consolas","Monaco",monospace;}
+  .schema-card .purpose{font-size:12.5px; color:var(--text); margin-top:6px;}
+
+  .note-callout{
+    background:#FFF7E6;
+    border:1px solid #F0D28A;
+    border-left:4px solid #D9A62E;
+    border-radius:6px;
+    padding:14px 18px;
+    font-size:13.5px;
+    color:#6B5013;
+    margin:18px 0;
+  }
+
+  footer{
+    text-align:center;
+    padding:30px;
+    color:var(--text-muted);
+    font-size:12.5px;
+    border-top:1px solid var(--border);
+    background:var(--paper);
+  }
+
+  @media (max-width: 980px){
+    nav.toc{display:none;}
+    header.hero{padding:36px 24px;}
+    .content{padding:28px 24px 60px 24px;}
+    header.hero h1{font-size:28px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrapper">
+  <nav class="toc" id="tocNav">
+    <h3>Contents</h3>
+    <a href="#exec-summary">1. Executive Summary</a>
+    <a href="#goals">2. Design Goals</a>
+    <a href="#principles">3. Design Principles</a>
+    <a href="#architecture">4. Data Architecture</a>
+    <a href="#logical-model">5. Logical Data Model</a>
+    <a href="#physical-model">6. Physical Data Model</a>
+    <a href="#er-diagram">7. ER Diagram</a>
+    <a href="#schema-overview">8. Schema Overview</a>
+    <a href="#table-defs">9. Complete Table Definitions</a>
+    <div class="toc-sub">
+      <a href="#db-001">DB-001 Passenger</a>
+      <a href="#db-002">DB-002 Booking</a>
+      <a href="#db-003">DB-003 RefundRequest</a>
+      <a href="#db-004">DB-004 ValidationResult</a>
+      <a href="#db-005">DB-005 MissingInformation</a>
+      <a href="#db-006">DB-006 PolicyReference</a>
+      <a href="#db-007">DB-007 PolicyEvidence</a>
+      <a href="#db-008">DB-008 EligibilityAssessment</a>
+    </div>
+  </nav>
+
+  <main>
+    <header class="hero">
+      <span class="doc-id">DBD-001 &nbsp;·&nbsp; v1.0.0 &nbsp;·&nbsp; Draft</span>
+      <h1>Database Design and Data Model</h1>
+      <p class="subtitle">Implementation-ready schema for AeroAssist AI — from SQLite baseline to PostgreSQL migration target, covering the full refund workflow from intake to review.</p>
+      <div class="meta-grid">
+        <div class="meta-item"><span class="label">AI Agent</span><span class="value">Enterprise Database Architect AGT-003</span></div>
+        <div class="meta-item"><span class="label">Prompt ID</span><span class="value">PRM-004</span></div>
+        <div class="meta-item"><span class="label">Generated</span><span class="value">2026-07-24</span></div>
+        <div class="meta-item"><span class="label">Review Status</span><span class="value">Draft</span></div>
+        <div class="meta-item"><span class="label">Dependencies</span><span class="value">00_PROJECT_CHARTER · 01_FRD · 02_APP_ARCHITECTURE</span></div>
+        <div class="meta-item"><span class="label">Referenced By</span><span class="value">README (Phase 04 · Database Design)</span></div>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <section id="exec-summary">
+        <h2><span class="num">1.</span> Executive Summary</h2>
+        <p>This document defines the implementation-ready database design for AeroAssist AI using SQLite as the primary persistence engine and PostgreSQL as the future migration target. The design is derived exclusively from the approved charter, FRD, and application architecture and provides the authoritative baseline for backend models, SQLAlchemy ORM entities, migration planning, APIs, tests, and traceability.</p>
+        <p>The schema is structured to support the end-to-end refund workflow defined by <code>REQ-001</code> through <code>REQ-020</code>, including structured request intake, booking and passenger validation, missing information detection, policy evidence storage, eligibility assessment, AI-generated summary and reminder persistence, assignment, lifecycle management, prompt and AI execution auditability, review decision tracking, and enterprise-grade traceability.</p>
+      </section>
+
+      <section id="goals">
+        <h2><span class="num">2.</span> Database Design Goals</h2>
+        <div class="table-scroll">
+        <table>
+          <thead><tr><th>Goal ID</th><th>Goal</th><th>Related Requirements</th></tr></thead>
+          <tbody>
+            <tr><td><code>DG-01</code></td><td>Persist all operational refund workflow data in a normalized and implementation-ready schema</td><td>REQ-001 to REQ-019</td></tr>
+            <tr><td><code>DG-02</code></td><td>Support SQLAlchemy ORM implementation with SQLite compatibility and PostgreSQL migration readiness</td><td>REQ-003, REQ-017, REQ-020</td></tr>
+            <tr><td><code>DG-03</code></td><td>Preserve complete auditability for user actions, AI prompts, AI outputs, assignments, and status transitions</td><td>REQ-011, REQ-019</td></tr>
+            <tr><td><code>DG-04</code></td><td>Maintain end-to-end traceability across database entities, APIs, modules, screens, agents, and future tests</td><td>REQ-020</td></tr>
+            <tr><td><code>DG-05</code></td><td>Support QA validation through explicit constraints, referential integrity, and testable field definitions</td><td>REQ-004, REQ-005, REQ-009, REQ-019</td></tr>
+            <tr><td><code>DG-06</code></td><td>Enable responsible AI storage patterns including prompt provenance, evidence, confidence, recommendations, and review decisions</td><td>REQ-010 to REQ-015, REQ-019</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <section id="principles">
+        <h2><span class="num">3.</span> Database Design Principles</h2>
+        <div class="table-scroll">
+        <table>
+          <thead><tr><th>Principle ID</th><th>Principle</th><th>Rationale</th><th>Related Requirements</th></tr></thead>
+          <tbody>
+            <tr><td><code>DP-01</code></td><td>Normalize to at least third normal form</td><td>Reduce redundancy and improve integrity</td><td>REQ-003, REQ-020</td></tr>
+            <tr><td><code>DP-02</code></td><td>Use surrogate primary keys with stable business identifiers</td><td>Simplify joins and ORM mapping while preserving business traceability</td><td>REQ-003, REQ-017</td></tr>
+            <tr><td><code>DP-03</code></td><td>Separate transactional, audit, and AI evidence data</td><td>Improve maintainability and governance</td><td>REQ-011, REQ-019</td></tr>
+            <tr><td><code>DP-04</code></td><td>Store AI outputs with provenance and review linkage</td><td>Support explainability and human-in-the-loop control</td><td>REQ-013, REQ-014, REQ-015, REQ-019</td></tr>
+            <tr><td><code>DP-05</code></td><td>Design SQLite-compatible DDL and naming conventions aligned with SQLAlchemy and Alembic</td><td>Enable immediate implementation readiness</td><td>REQ-020</td></tr>
+            <tr><td><code>DP-06</code></td><td>Prefer explicit foreign keys, checks, defaults, and indexes</td><td>Improve reliability, testability, and performance</td><td>REQ-004, REQ-017, REQ-019</td></tr>
+            <tr><td><code>DP-07</code></td><td>Model lifecycle as auditable status events rather than a single opaque field history</td><td>Support tracking and governance review</td><td>REQ-017, REQ-019</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <section id="architecture">
+        <h2><span class="num">4.</span> Data Architecture</h2>
+        <p class="section-intro">The data architecture is divided into six major domains:</p>
+        <ul class="domain-list">
+          <li>Party and booking data for passenger and reservation context</li>
+          <li>Refund workflow data for requests, missing information, assignments, and status history</li>
+          <li>Validation and assessment data for structured rule outcomes</li>
+          <li>AI evidence and explainability data for prompts, executions, confidence, recommendations, and summaries</li>
+          <li>Review governance data for human decisions and overrides</li>
+          <li>Audit and traceability data for compliance, QA, and operational review</li>
+        </ul>
+        <div class="diagram-card">
+          <div class="mermaid" id="diagram-domain">
+erDiagram
+    PASSENGER ||--o{ BOOKING : owns
+    PASSENGER ||--o{ REFUND_REQUEST : submits
+    BOOKING ||--o{ REFUND_REQUEST : supports
+    REFUND_REQUEST ||--o{ VALIDATION_RESULT : has
+    REFUND_REQUEST ||--o{ MISSING_INFORMATION : has
+    REFUND_REQUEST ||--o{ POLICY_REFERENCE : references
+    REFUND_REQUEST ||--o{ POLICY_EVIDENCE : contains
+    REFUND_REQUEST ||--o{ ELIGIBILITY_ASSESSMENT : produces
+    REFUND_REQUEST ||--o{ AI_SUMMARY : produces
+    REFUND_REQUEST ||--o{ REMINDER : generates
+    REFUND_REQUEST ||--o{ ASSIGNMENT : routes
+    REFUND_REQUEST ||--o{ STATUS_HISTORY : changes
+    REFUND_REQUEST ||--o{ AUDIT_LOG : logs
+    REFUND_REQUEST ||--o{ PROMPT_HISTORY : uses
+    REFUND_REQUEST ||--o{ AI_AGENT_EXECUTION : invokes
+    REFUND_REQUEST ||--o{ AI_EXECUTION_LOG : traces
+    REFUND_REQUEST ||--o{ AI_CONFIDENCE_SCORE : scores
+    REFUND_REQUEST ||--o{ AI_RECOMMENDATION : recommends
+    REFUND_REQUEST ||--o{ REVIEW_DECISION : reviewed_by
+    PROMPT_HISTORY ||--o{ AI_AGENT_EXECUTION : drives
+    AI_AGENT_EXECUTION ||--o{ AI_EXECUTION_LOG : emits
+    AI_AGENT_EXECUTION ||--o{ AI_CONFIDENCE_SCORE : records
+    POLICY_REFERENCE ||--o{ POLICY_EVIDENCE : supports
+    AI_RECOMMENDATION ||--o{ REVIEW_DECISION : evaluated_by
+          </div>
+          <div class="diagram-caption">Figure 1 — Conceptual domain relationship diagram</div>
+        </div>
+      </section>
+
+      <section id="logical-model">
+        <h2><span class="num">5.</span> Logical Data Model</h2>
+        <div class="table-scroll">
+        <table>
+          <thead><tr><th>Logical Entity</th><th>Description</th><th>Related Requirements</th><th>Related Modules</th></tr></thead>
+          <tbody>
+            <tr><td><b>Passenger</b></td><td>Passenger master for refund request ownership and contact context</td><td>REQ-001, REQ-002</td><td>MOD-001</td></tr>
+            <tr><td><b>Booking</b></td><td>Booking and itinerary reference context</td><td>REQ-002, REQ-005, REQ-006</td><td>MOD-001, MOD-002</td></tr>
+            <tr><td><b>RefundRequest</b></td><td>Core case record and lifecycle anchor</td><td>REQ-001, REQ-003, REQ-017</td><td>MOD-001, MOD-008</td></tr>
+            <tr><td><b>ValidationResult</b></td><td>Validation findings and blockers</td><td>REQ-004 to REQ-009</td><td>MOD-002</td></tr>
+            <tr><td><b>MissingInformation</b></td><td>Explicit missing fields or required documents</td><td>REQ-007, REQ-008, REQ-015</td><td>MOD-002, MOD-006</td></tr>
+            <tr><td><b>PolicyReference</b></td><td>Policy source metadata used during evaluation</td><td>REQ-010, REQ-011</td><td>MOD-003</td></tr>
+            <tr><td><b>PolicyEvidence</b></td><td>Detailed policy evidence snippets and retrieval context</td><td>REQ-010, REQ-011</td><td>MOD-003</td></tr>
+            <tr><td><b>EligibilityAssessment</b></td><td>Advisory readiness and eligibility support result</td><td>REQ-012, REQ-013</td><td>MOD-004</td></tr>
+            <tr><td><b>AISummary</b></td><td>Reviewer-facing AI summary persistence</td><td>REQ-014</td><td>MOD-005</td></tr>
+            <tr><td><b>Reminder</b></td><td>Passenger reminder draft and delivery state</td><td>REQ-015</td><td>MOD-006</td></tr>
+            <tr><td><b>Assignment</b></td><td>Routing and ownership decision</td><td>REQ-016</td><td>MOD-007</td></tr>
+            <tr><td><b>StatusHistory</b></td><td>Lifecycle change history</td><td>REQ-017, REQ-019</td><td>MOD-008</td></tr>
+            <tr><td><b>AuditLog</b></td><td>User and system action evidence</td><td>REQ-019</td><td>MOD-009</td></tr>
+            <tr><td><b>PromptHistory</b></td><td>Prompt template and invocation context</td><td>REQ-013, REQ-014, REQ-015, REQ-019</td><td>MOD-005, MOD-006, MOD-009</td></tr>
+            <tr><td><b>AIAgentExecution</b></td><td>Agent run metadata and outcome</td><td>REQ-010 to REQ-015, REQ-019</td><td>MOD-003 to MOD-009</td></tr>
+            <tr><td><b>AIExecutionLog</b></td><td>Step-level AI execution events</td><td>REQ-019</td><td>MOD-009</td></tr>
+            <tr><td><b>AIConfidenceScore</b></td><td>Confidence and explainability metrics</td><td>REQ-012, REQ-013, REQ-014</td><td>MOD-004, MOD-005</td></tr>
+            <tr><td><b>AIRecommendation</b></td><td>Structured recommendation output</td><td>REQ-012, REQ-014, REQ-016</td><td>MOD-004, MOD-005, MOD-007</td></tr>
+            <tr><td><b>ReviewDecision</b></td><td>Human acceptance, adjustment, or rejection of AI-supported output</td><td>REQ-013, REQ-019</td><td>MOD-004, MOD-009</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <section id="physical-model">
+        <h2><span class="num">6.</span> Physical Data Model</h2>
+        <p class="section-intro">Physical design assumptions:</p>
+        <ul class="domain-list">
+          <li>Use SQLite-compatible types such as <code>INTEGER</code>, <code>TEXT</code>, <code>REAL</code>, <code>NUMERIC</code>, and ISO timestamp text values.</li>
+          <li>Use snake_case table and column names for SQLAlchemy and Alembic compatibility.</li>
+          <li>Use surrogate integer primary keys named <code>&lt;table&gt;_id</code>.</li>
+          <li>Preserve business identifiers such as <code>request_number</code> and <code>execution_reference</code> with unique constraints.</li>
+          <li>Enforce enumerated values through <code>CHECK</code> constraints in SQLite and plan conversion to native enums in PostgreSQL.</li>
+        </ul>
+      </section>
+
+      <section id="er-diagram">
+        <h2><span class="num">7.</span> ER Diagram</h2>
+        <div class="diagram-card">
+          <div class="mermaid" id="diagram-full-er">
+erDiagram
+    PASSENGER {
+        INTEGER passenger_id PK
+        TEXT passenger_code UK
+        TEXT full_name
+        TEXT email
+        TEXT phone
+        TEXT data_classification
+    }
+    BOOKING {
+        INTEGER booking_id PK
+        INTEGER passenger_id FK
+        TEXT pnr UK
+        TEXT ticket_number UK
+        TEXT route_origin
+        TEXT route_destination
+    }
+    REFUND_REQUEST {
+        INTEGER refund_request_id PK
+        INTEGER passenger_id FK
+        INTEGER booking_id FK
+        TEXT request_number UK
+        TEXT current_status
+        TEXT refund_reason
+        TEXT payment_method_status
+    }
+    VALIDATION_RESULT {
+        INTEGER validation_result_id PK
+        INTEGER refund_request_id FK
+        TEXT validation_type
+        TEXT validation_status
+        TEXT severity
+    }
+    MISSING_INFORMATION {
+        INTEGER missing_information_id PK
+        INTEGER refund_request_id FK
+        TEXT item_type
+        TEXT item_name
+        INTEGER is_resolved
+    }
+    POLICY_REFERENCE {
+        INTEGER policy_reference_id PK
+        INTEGER refund_request_id FK
+        TEXT policy_code
+        TEXT policy_source
+        TEXT policy_version
+    }
+    POLICY_EVIDENCE {
+        INTEGER policy_evidence_id PK
+        INTEGER refund_request_id FK
+        INTEGER policy_reference_id FK
+        TEXT evidence_excerpt
+        TEXT evidence_type
+    }
+    ELIGIBILITY_ASSESSMENT {
+        INTEGER eligibility_assessment_id PK
+        INTEGER refund_request_id FK
+        TEXT readiness_status
+        TEXT eligibility_outcome
+        TEXT rationale_summary
+    }
+    AI_SUMMARY {
+        INTEGER ai_summary_id PK
+        INTEGER refund_request_id FK
+        TEXT summary_type
+        TEXT summary_text
+    }
+    REMINDER {
+        INTEGER reminder_id PK
+        INTEGER refund_request_id FK
+        TEXT reminder_channel
+        TEXT reminder_text
+        TEXT reminder_status
+    }
+    ASSIGNMENT {
+        INTEGER assignment_id PK
+        INTEGER refund_request_id FK
+        TEXT assigned_team
+        TEXT assigned_queue
+        TEXT assignment_status
+    }
+    STATUS_HISTORY {
+        INTEGER status_history_id PK
+        INTEGER refund_request_id FK
+        TEXT from_status
+        TEXT to_status
+        TEXT changed_at
+    }
+    AUDIT_LOG {
+        INTEGER audit_log_id PK
+        INTEGER refund_request_id FK
+        TEXT event_type
+        TEXT actor_type
+        TEXT event_timestamp
+    }
+    PROMPT_HISTORY {
+        INTEGER prompt_history_id PK
+        INTEGER refund_request_id FK
+        TEXT prompt_id
+        TEXT agent_code
+        TEXT prompt_hash
+    }
+    AI_AGENT_EXECUTION {
+        INTEGER ai_agent_execution_id PK
+        INTEGER refund_request_id FK
+        INTEGER prompt_history_id FK
+        TEXT agent_code
+        TEXT execution_reference UK
+        TEXT execution_status
+    }
+    AI_EXECUTION_LOG {
+        INTEGER ai_execution_log_id PK
+        INTEGER refund_request_id FK
+        INTEGER ai_agent_execution_id FK
+        TEXT log_stage
+        TEXT log_message
+    }
+    AI_CONFIDENCE_SCORE {
+        INTEGER ai_confidence_score_id PK
+        INTEGER refund_request_id FK
+        INTEGER ai_agent_execution_id FK
+        TEXT score_type
+        REAL confidence_score
+    }
+    AI_RECOMMENDATION {
+        INTEGER ai_recommendation_id PK
+        INTEGER refund_request_id FK
+        INTEGER ai_agent_execution_id FK
+        TEXT recommendation_type
+        TEXT recommendation_text
+    }
+    REVIEW_DECISION {
+        INTEGER review_decision_id PK
+        INTEGER refund_request_id FK
+        INTEGER ai_recommendation_id FK
+        TEXT reviewer_decision
+        TEXT decision_reason
+    }
+
+    PASSENGER ||--o{ BOOKING : owns
+    PASSENGER ||--o{ REFUND_REQUEST : submits
+    BOOKING ||--o{ REFUND_REQUEST : supports
+    REFUND_REQUEST ||--o{ VALIDATION_RESULT : has
+    REFUND_REQUEST ||--o{ MISSING_INFORMATION : tracks
+    REFUND_REQUEST ||--o{ POLICY_REFERENCE : uses
+    REFUND_REQUEST ||--o{ POLICY_EVIDENCE : stores
+    REFUND_REQUEST ||--o{ ELIGIBILITY_ASSESSMENT : generates
+    REFUND_REQUEST ||--o{ AI_SUMMARY : has
+    REFUND_REQUEST ||--o{ REMINDER : sends
+    REFUND_REQUEST ||--o{ ASSIGNMENT : routes
+    REFUND_REQUEST ||--o{ STATUS_HISTORY : records
+    REFUND_REQUEST ||--o{ AUDIT_LOG : audits
+    REFUND_REQUEST ||--o{ PROMPT_HISTORY : invokes
+    REFUND_REQUEST ||--o{ AI_AGENT_EXECUTION : executes
+    REFUND_REQUEST ||--o{ AI_EXECUTION_LOG : traces
+    REFUND_REQUEST ||--o{ AI_CONFIDENCE_SCORE : scores
+    REFUND_REQUEST ||--o{ AI_RECOMMENDATION : recommends
+    REFUND_REQUEST ||--o{ REVIEW_DECISION : reviews
+    POLICY_REFERENCE ||--o{ POLICY_EVIDENCE : substantiates
+    PROMPT_HISTORY ||--o{ AI_AGENT_EXECUTION : drives
+    AI_AGENT_EXECUTION ||--o{ AI_EXECUTION_LOG : emits
+    AI_AGENT_EXECUTION ||--o{ AI_CONFIDENCE_SCORE : measures
+    AI_AGENT_EXECUTION ||--o{ AI_RECOMMENDATION : produces
+    AI_RECOMMENDATION ||--o{ REVIEW_DECISION : evaluated_by
+          </div>
+          <div class="diagram-caption">Figure 2 — Full entity-relationship diagram with attributes and keys</div>
+        </div>
+      </section>
+
+      <section id="schema-overview">
+        <h2><span class="num">8.</span> Database Schema Overview</h2>
+        <div class="schema-grid">
+          <div class="schema-card"><span class="sid">DB-001</span><br><span class="tname">passenger</span><br><span class="orm">Passenger</span><div class="purpose">Store passenger identity and contact context</div></div>
+          <div class="schema-card"><span class="sid">DB-002</span><br><span class="tname">booking</span><br><span class="orm">Booking</span><div class="purpose">Store booking and itinerary references</div></div>
+          <div class="schema-card"><span class="sid">DB-003</span><br><span class="tname">refund_request</span><br><span class="orm">RefundRequest</span><div class="purpose">Store core refund request and lifecycle state</div></div>
+          <div class="schema-card"><span class="sid">DB-004</span><br><span class="tname">validation_result</span><br><span class="orm">ValidationResult</span><div class="purpose">Store field and rule validation outcomes</div></div>
+          <div class="schema-card"><span class="sid">DB-005</span><br><span class="tname">missing_information</span><br><span class="orm">MissingInformation</span><div class="purpose">Store unresolved and resolved missing items</div></div>
+          <div class="schema-card"><span class="sid">DB-006</span><br><span class="tname">policy_reference</span><br><span class="orm">PolicyReference</span><div class="purpose">Store policy source references</div></div>
+          <div class="schema-card"><span class="sid">DB-007</span><br><span class="tname">policy_evidence</span><br><span class="orm">PolicyEvidence</span><div class="purpose">Store policy excerpts and supporting evidence</div></div>
+          <div class="schema-card"><span class="sid">DB-008</span><br><span class="tname">eligibility_assessment</span><br><span class="orm">EligibilityAssessment</span><div class="purpose">Store readiness and eligibility support result</div></div>
+          <div class="schema-card"><span class="sid">DB-009</span><br><span class="tname">ai_summary</span><br><span class="orm">AISummary</span><div class="purpose">Store AI-generated reviewer summary</div></div>
+          <div class="schema-card"><span class="sid">DB-010</span><br><span class="tname">reminder</span><br><span class="orm">Reminder</span><div class="purpose">Store reminder draft and communication state</div></div>
+          <div class="schema-card"><span class="sid">DB-011</span><br><span class="tname">assignment</span><br><span class="orm">Assignment</span><div class="purpose">Store team routing and queue ownership</div></div>
+          <div class="schema-card"><span class="sid">DB-012</span><br><span class="tname">status_history</span><br><span class="orm">StatusHistory</span><div class="purpose">Store request lifecycle transitions</div></div>
+          <div class="schema-card"><span class="sid">DB-013</span><br><span class="tname">audit_log</span><br><span class="orm">AuditLog</span><div class="purpose">Store user and system audit events</div></div>
+          <div class="schema-card"><span class="sid">DB-014</span><br><span class="tname">prompt_history</span><br><span class="orm">PromptHistory</span><div class="purpose">Store prompt invocation context</div></div>
+          <div class="schema-card"><span class="sid">DB-015</span><br><span class="tname">ai_agent_execution</span><br><span class="orm">AIAgentExecution</span><div class="purpose">Store AI agent execution metadata</div></div>
+          <div class="schema-card"><span class="sid">DB-016</span><br><span class="tname">ai_execution_log</span><br><span class="orm">AIExecutionLog</span><div class="purpose">Store AI execution step logs</div></div>
+          <div class="schema-card"><span class="sid">DB-017</span><br><span class="tname">ai_confidence_score</span><br><span class="orm">AIConfidenceScore</span><div class="purpose">Store confidence and explainability metrics</div></div>
+          <div class="schema-card"><span class="sid">DB-018</span><br><span class="tname">ai_recommendation</span><br><span class="orm">AIRecommendation</span><div class="purpose">Store AI recommendations</div></div>
+          <div class="schema-card"><span class="sid">DB-019</span><br><span class="tname">review_decision</span><br><span class="orm">ReviewDecision</span><div class="purpose">Store human review and override outcomes</div></div>
+        </div>
+      </section>
+
+      <section id="table-defs">
+        <h2><span class="num">9.</span> Complete Table Definitions</h2>
+
+        <!-- DB-001 -->
+        <h3 class="table-title" id="db-001"><span class="badge">DB-001</span> Passenger</h3>
+        <div class="table-scroll">
+        <table class="attr-table">
+          <tbody>
+            <tr><td>Table Name</td><td><code>passenger</code></td></tr>
+            <tr><td>ORM Class</td><td><code>Passenger</code></td></tr>
+            <tr><td>Purpose</td><td>Store passenger identity and contact information supporting refund intake and reminder workflows</td></tr>
+            <tr><td>Primary Key</td><td><code>passenger_id</code></td></tr>
+            <tr><td>Foreign Keys</td><td>None</td></tr>
+            <tr><td>Unique Constraints</td><td><code>uq_passenger_code</code>, <code>uq_passenger_email</code></td></tr>
+            <tr><td>Check Constraints</td><td><code>ck_passenger_classification</code></td></tr>
+            <tr><td>Default Values</td><td>passenger_code generated by application, data_classification default Internal</td></tr>
+            <tr><td>Indexes</td><td><code>idx_passenger_email</code>, <code>idx_passenger_full_name</code></td></tr>
+            <tr><td>Expected Record Volume</td><td>Low to medium in hackathon scale, moderate in future production</td></tr>
+            <tr><td>Related REQ IDs</td><td>REQ-001, REQ-002, REQ-015</td></tr>
+            <tr><td>Related BR IDs</td><td>BR-001, BR-009</td></tr>
+            <tr><td>Related US IDs</td><td>US-001, US-005</td></tr>
+            <tr><td>Related SCR IDs</td><td>SCR-002, SCR-005</td></tr>
+            <tr><td>Related API IDs</td><td>API-001, API-007</td></tr>
+            <tr><td>Related MOD IDs</td><td>MOD-001, MOD-006</td></tr>
+            <tr><td>Related AGT IDs</td><td>AGT-009</td></tr>
+            <tr><td>Future TC IDs</td><td>TC-DB-001, TC-DB-002</td></tr>
+            <tr><td>SQLAlchemy Mapping Guidance</td><td>Map as <code>Passenger</code> with one-to-many relationships to <code>Booking</code> and <code>RefundRequest</code>; repository owned by <code>MOD-001</code>; validation ownership in <code>MOD-001</code></td></tr>
+            <tr><td>Columns</td><td><code>passenger_id INTEGER PK</code>, <code>passenger_code TEXT NOT NULL</code>, <code>full_name TEXT NOT NULL</code>, <code>email TEXT NOT NULL</code>, <code>phone TEXT</code>, <code>preferred_contact_channel TEXT NOT NULL DEFAULT 'Email'</code>, <code>data_classification TEXT NOT NULL DEFAULT 'Internal'</code>, <code>created_at TEXT NOT NULL</code>, <code>updated_at TEXT NOT NULL</code></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="code-wrap">
+          <div class="code-label">SQL &middot; DDL</div>
+          <pre><code class="language-sql">CREATE TABLE passenger (
+    passenger_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    passenger_code TEXT NOT NULL,
+    full_name TEXT NOT NULL,
+    email TEXT NOT NULL,
+    phone TEXT,
+    preferred_contact_channel TEXT NOT NULL DEFAULT 'Email',
+    data_classification TEXT NOT NULL DEFAULT 'Internal',
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    CONSTRAINT uq_passenger_code UNIQUE (passenger_code),
+    CONSTRAINT uq_passenger_email UNIQUE (email),
+    CONSTRAINT ck_passenger_classification CHECK (data_classification IN ('Public','Internal','Confidential','Sensitive'))
+);
+CREATE INDEX idx_passenger_email ON passenger(email);
+CREATE INDEX idx_passenger_full_name ON passenger(full_name);</code></pre>
+        </div>
+
+        <!-- DB-002 -->
+        <h3 class="table-title" id="db-002"><span class="badge">DB-002</span> Booking</h3>
+        <div class="table-scroll">
+        <table class="attr-table">
+          <tbody>
+            <tr><td>Table Name</td><td><code>booking</code></td></tr>
+            <tr><td>ORM Class</td><td><code>Booking</code></td></tr>
+            <tr><td>Purpose</td><td>Store booking identifiers, itinerary, cancellation reason, and payment method status</td></tr>
+            <tr><td>Primary Key</td><td><code>booking_id</code></td></tr>
+            <tr><td>Foreign Keys</td><td><code>passenger_id</code> references <code>passenger.passenger_id</code></td></tr>
+            <tr><td>Unique Constraints</td><td><code>uq_booking_pnr</code>, <code>uq_booking_ticket_number</code></td></tr>
+            <tr><td>Check Constraints</td><td><code>ck_booking_payment_method_status</code></td></tr>
+            <tr><td>Default Values</td><td>payment_method_status default Missing</td></tr>
+            <tr><td>Indexes</td><td><code>idx_booking_passenger_id</code>, <code>idx_booking_route</code>, <code>idx_booking_pnr</code></td></tr>
+            <tr><td>Expected Record Volume</td><td>Low to medium</td></tr>
+            <tr><td>Related REQ IDs</td><td>REQ-002, REQ-005, REQ-006, REQ-007</td></tr>
+            <tr><td>Related BR IDs</td><td>BR-001, BR-002, BR-005</td></tr>
+            <tr><td>Related US IDs</td><td>US-001, US-002</td></tr>
+            <tr><td>Related SCR IDs</td><td>SCR-002, SCR-003</td></tr>
+            <tr><td>Related API IDs</td><td>API-001, API-003</td></tr>
+            <tr><td>Related MOD IDs</td><td>MOD-001, MOD-002</td></tr>
+            <tr><td>Related AGT IDs</td><td>AGT-004</td></tr>
+            <tr><td>Future TC IDs</td><td>TC-DB-003, TC-DB-004</td></tr>
+            <tr><td>SQLAlchemy Mapping Guidance</td><td>Map as <code>Booking</code> with many-to-one relationship to <code>Passenger</code>; repository in <code>MOD-001</code>; validation ownership in <code>MOD-002</code></td></tr>
+            <tr><td>Columns</td><td><code>booking_id INTEGER PK</code>, <code>passenger_id INTEGER NOT NULL</code>, <code>pnr TEXT NOT NULL</code>, <code>ticket_number TEXT NOT NULL</code>, <code>route_origin TEXT NOT NULL</code>, <code>route_destination TEXT NOT NULL</code>, <code>travel_date TEXT</code>, <code>cancellation_reason TEXT NOT NULL</code>, <code>payment_method_status TEXT NOT NULL DEFAULT 'Missing'</code>, <code>payment_method_value TEXT</code>, <code>created_at TEXT NOT NULL</code>, <code>updated_at TEXT NOT NULL</code></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="code-wrap">
+          <div class="code-label">SQL &middot; DDL</div>
+          <pre><code class="language-sql">CREATE TABLE booking (
+    booking_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    passenger_id INTEGER NOT NULL,
+    pnr TEXT NOT NULL,
+    ticket_number TEXT NOT NULL,
+    route_origin TEXT NOT NULL,
+    route_destination TEXT NOT NULL,
+    travel_date TEXT,
+    cancellation_reason TEXT NOT NULL,
+    payment_method_status TEXT NOT NULL DEFAULT 'Missing',
+    payment_method_value TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    CONSTRAINT uq_booking_pnr UNIQUE (pnr),
+    CONSTRAINT uq_booking_ticket_number UNIQUE (ticket_number),
+    CONSTRAINT ck_booking_payment_method_status CHECK (payment_method_status IN ('Available','Missing','PendingValidation')),
+    FOREIGN KEY (passenger_id) REFERENCES passenger(passenger_id)
+);
+CREATE INDEX idx_booking_passenger_id ON booking(passenger_id);
+CREATE INDEX idx_booking_route ON booking(route_origin, route_destination);
+CREATE INDEX idx_booking_pnr ON booking(pnr);</code></pre>
+        </div>
+
+        <!-- DB-003 -->
+        <h3 class="table-title" id="db-003"><span class="badge">DB-003</span> RefundRequest</h3>
+        <div class="table-scroll">
+        <table class="attr-table">
+          <tbody>
+            <tr><td>Table Name</td><td><code>refund_request</code></td></tr>
+            <tr><td>ORM Class</td><td><code>RefundRequest</code></td></tr>
+            <tr><td>Purpose</td><td>Store the core refund workflow record and current lifecycle state</td></tr>
+            <tr><td>Primary Key</td><td><code>refund_request_id</code></td></tr>
+            <tr><td>Foreign Keys</td><td><code>passenger_id</code> references <code>passenger.passenger_id</code>, <code>booking_id</code> references <code>booking.booking_id</code></td></tr>
+            <tr><td>Unique Constraints</td><td><code>uq_refund_request_number</code></td></tr>
+            <tr><td>Check Constraints</td><td><code>ck_refund_request_status</code>, <code>ck_refund_request_priority</code></td></tr>
+            <tr><td>Default Values</td><td>current_status default Draft, priority_level default Medium</td></tr>
+            <tr><td>Indexes</td><td><code>idx_refund_request_status</code>, <code>idx_refund_request_booking_id</code>, <code>idx_refund_request_passenger_id</code>, <code>idx_refund_request_created_at</code></td></tr>
+            <tr><td>Expected Record Volume</td><td>Low to medium hackathon scale, high in future production</td></tr>
+            <tr><td>Related REQ IDs</td><td>REQ-001, REQ-003, REQ-017, REQ-018, REQ-019</td></tr>
+            <tr><td>Related BR IDs</td><td>BR-004, BR-010</td></tr>
+            <tr><td>Related US IDs</td><td>US-001, US-006, US-007</td></tr>
+            <tr><td>Related SCR IDs</td><td>SCR-001, SCR-002, SCR-006, SCR-007, SCR-008</td></tr>
+            <tr><td>Related API IDs</td><td>API-001, API-002, API-008, API-009, API-010</td></tr>
+            <tr><td>Related MOD IDs</td><td>MOD-001, MOD-007, MOD-008, MOD-009</td></tr>
+            <tr><td>Related AGT IDs</td><td>AGT-008, AGT-011</td></tr>
+            <tr><td>Future TC IDs</td><td>TC-DB-005, TC-DB-006, TC-DB-007</td></tr>
+            <tr><td>SQLAlchemy Mapping Guidance</td><td>Map as <code>RefundRequest</code>; this is the aggregate root for most child entities; repository ownership in <code>MOD-001</code>; lifecycle validation ownership in <code>MOD-008</code></td></tr>
+            <tr><td>Columns</td><td><code>refund_request_id INTEGER PK</code>, <code>passenger_id INTEGER NOT NULL</code>, <code>booking_id INTEGER NOT NULL</code>, <code>request_number TEXT NOT NULL</code>, <code>current_status TEXT NOT NULL DEFAULT 'Draft'</code>, <code>priority_level TEXT NOT NULL DEFAULT 'Medium'</code>, <code>readiness_state TEXT</code>, <code>refund_reason TEXT NOT NULL</code>, <code>submission_channel TEXT NOT NULL DEFAULT 'AgentAssisted'</code>, <code>assigned_team_current TEXT</code>, <code>created_at TEXT NOT NULL</code>, <code>submitted_at TEXT</code>, <code>updated_at TEXT NOT NULL</code>, <code>closed_at TEXT</code></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="code-wrap">
+          <div class="code-label">SQL &middot; DDL</div>
+          <pre><code class="language-sql">CREATE TABLE refund_request (
+    refund_request_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    passenger_id INTEGER NOT NULL,
+    booking_id INTEGER NOT NULL,
+    request_number TEXT NOT NULL,
+    current_status TEXT NOT NULL DEFAULT 'Draft',
+    priority_level TEXT NOT NULL DEFAULT 'Medium',
+    readiness_state TEXT,
+    refund_reason TEXT NOT NULL,
+    submission_channel TEXT NOT NULL DEFAULT 'AgentAssisted',
+    assigned_team_current TEXT,
+    created_at TEXT NOT NULL,
+    submitted_at TEXT,
+    updated_at TEXT NOT NULL,
+    closed_at TEXT,
+    CONSTRAINT uq_refund_request_number UNIQUE (request_number),
+    CONSTRAINT ck_refund_request_status CHECK (current_status IN ('Draft','Submitted','Validation Pending','Waiting for Passenger','Ready for Review','Assigned','Under Review','Approved','Rejected','Refund Processed','Closed')),
+    CONSTRAINT ck_refund_request_priority CHECK (priority_level IN ('Low','Medium','High','Critical')),
+    FOREIGN KEY (passenger_id) REFERENCES passenger(passenger_id),
+    FOREIGN KEY (booking_id) REFERENCES booking(booking_id)
+);
+CREATE INDEX idx_refund_request_status ON refund_request(current_status);
+CREATE INDEX idx_refund_request_booking_id ON refund_request(booking_id);
+CREATE INDEX idx_refund_request_passenger_id ON refund_request(passenger_id);
+CREATE INDEX idx_refund_request_created_at ON refund_request(created_at);</code></pre>
+        </div>
+
+        <!-- DB-004 -->
+        <h3 class="table-title" id="db-004"><span class="badge">DB-004</span> ValidationResult</h3>
+        <div class="table-scroll">
+        <table class="attr-table">
+          <tbody>
+            <tr><td>Table Name</td><td><code>validation_result</code></td></tr>
+            <tr><td>ORM Class</td><td><code>ValidationResult</code></td></tr>
+            <tr><td>Purpose</td><td>Store validation outcomes for mandatory, regex, business, and AI-assisted validations</td></tr>
+            <tr><td>Primary Key</td><td><code>validation_result_id</code></td></tr>
+            <tr><td>Foreign Keys</td><td><code>refund_request_id</code> references <code>refund_request.refund_request_id</code></td></tr>
+            <tr><td>Unique Constraints</td><td>None</td></tr>
+            <tr><td>Check Constraints</td><td><code>ck_validation_type</code>, <code>ck_validation_status</code>, <code>ck_validation_severity</code></td></tr>
+            <tr><td>Default Values</td><td>validation_status default Pending</td></tr>
+            <tr><td>Indexes</td><td><code>idx_validation_result_request_id</code>, <code>idx_validation_result_type</code>, <code>idx_validation_result_status</code></td></tr>
+            <tr><td>Expected Record Volume</td><td>Medium, multiple records per request</td></tr>
+            <tr><td>Related REQ IDs</td><td>REQ-004, REQ-005, REQ-006, REQ-007, REQ-008, REQ-009</td></tr>
+            <tr><td>Related BR IDs</td><td>BR-001, BR-002, BR-005, BR-006</td></tr>
+            <tr><td>Related US IDs</td><td>US-002</td></tr>
+            <tr><td>Related SCR IDs</td><td>SCR-003, SCR-009</td></tr>
+            <tr><td>Related API IDs</td><td>API-003</td></tr>
+            <tr><td>Related MOD IDs</td><td>MOD-002</td></tr>
+            <tr><td>Related AGT IDs</td><td>AGT-004</td></tr>
+            <tr><td>Future TC IDs</td><td>TC-DB-008, TC-DB-009</td></tr>
+            <tr><td>SQLAlchemy Mapping Guidance</td><td>Map as <code>ValidationResult</code> child of <code>RefundRequest</code>; repository ownership in <code>MOD-002</code>; validation rule ownership in <code>MOD-002</code></td></tr>
+            <tr><td>Columns</td><td><code>validation_result_id INTEGER PK</code>, <code>refund_request_id INTEGER NOT NULL</code>, <code>validation_type TEXT NOT NULL</code>, <code>field_name TEXT</code>, <code>validation_status TEXT NOT NULL DEFAULT 'Pending'</code>, <code>severity TEXT NOT NULL</code>, <code>message_text TEXT NOT NULL</code>, <code>rule_reference TEXT</code>, <code>created_at TEXT NOT NULL</code></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="code-wrap">
+          <div class="code-label">SQL &middot; DDL</div>
+          <pre><code class="language-sql">CREATE TABLE validation_result (
+    validation_result_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    refund_request_id INTEGER NOT NULL,
+    validation_type TEXT NOT NULL,
+    field_name TEXT,
+    validation_status TEXT NOT NULL DEFAULT 'Pending',
+    severity TEXT NOT NULL,
+    message_text TEXT NOT NULL,
+    rule_reference TEXT,
+    created_at TEXT NOT NULL,
+    CONSTRAINT ck_validation_type CHECK (validation_type IN ('Mandatory','Regex','Business','AI')),
+    CONSTRAINT ck_validation_status CHECK (validation_status IN ('Pending','Passed','Failed','Warning')),
+    CONSTRAINT ck_validation_severity CHECK (severity IN ('Info','Low','Medium','High')),
+    FOREIGN KEY (refund_request_id) REFERENCES refund_request(refund_request_id)
+);
+CREATE INDEX idx_validation_result_request_id ON validation_result(refund_request_id);
+CREATE INDEX idx_validation_result_type ON validation_result(validation_type);
+CREATE INDEX idx_validation_result_status ON validation_result(validation_status);</code></pre>
+        </div>
+
+        <!-- DB-005 -->
+        <h3 class="table-title" id="db-005"><span class="badge">DB-005</span> MissingInformation</h3>
+        <div class="table-scroll">
+        <table class="attr-table">
+          <tbody>
+            <tr><td>Table Name</td><td><code>missing_information</code></td></tr>
+            <tr><td>ORM Class</td><td><code>MissingInformation</code></td></tr>
+            <tr><td>Purpose</td><td>Store missing booking details and required documents</td></tr>
+            <tr><td>Primary Key</td><td><code>missing_information_id</code></td></tr>
+            <tr><td>Foreign Keys</td><td><code>refund_request_id</code> references <code>refund_request.refund_request_id</code></td></tr>
+            <tr><td>Unique Constraints</td><td>None</td></tr>
+            <tr><td>Check Constraints</td><td><code>ck_missing_information_type</code>, <code>ck_missing_information_resolution</code></td></tr>
+            <tr><td>Default Values</td><td>is_resolved default 0</td></tr>
+            <tr><td>Indexes</td><td><code>idx_missing_information_request_id</code>, <code>idx_missing_information_resolution</code></td></tr>
+            <tr><td>Expected Record Volume</td><td>Medium</td></tr>
+            <tr><td>Related REQ IDs</td><td>REQ-007, REQ-008, REQ-015</td></tr>
+            <tr><td>Related BR IDs</td><td>BR-005, BR-009</td></tr>
+            <tr><td>Related US IDs</td><td>US-002, US-005</td></tr>
+            <tr><td>Related SCR IDs</td><td>SCR-003, SCR-005</td></tr>
+            <tr><td>Related API IDs</td><td>API-003, API-007</td></tr>
+            <tr><td>Related MOD IDs</td><td>MOD-002, MOD-006</td></tr>
+            <tr><td>Related AGT IDs</td><td>AGT-004, AGT-009</td></tr>
+            <tr><td>Future TC IDs</td><td>TC-DB-010</td></tr>
+            <tr><td>SQLAlchemy Mapping Guidance</td><td>Map as <code>MissingInformation</code>; repository ownership in <code>MOD-002</code>; reminder consumption in <code>MOD-006</code></td></tr>
+            <tr><td>Columns</td><td><code>missing_information_id INTEGER PK</code>, <code>refund_request_id INTEGER NOT NULL</code>, <code>item_type TEXT NOT NULL</code>, <code>item_name TEXT NOT NULL</code>, <code>item_description TEXT</code>, <code>is_resolved INTEGER NOT NULL DEFAULT 0</code>, <code>resolved_at TEXT</code>, <code>created_at TEXT NOT NULL</code></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="code-wrap">
+          <div class="code-label">SQL &middot; DDL</div>
+          <pre><code class="language-sql">CREATE TABLE missing_information (
+    missing_information_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    refund_request_id INTEGER NOT NULL,
+    item_type TEXT NOT NULL,
+    item_name TEXT NOT NULL,
+    item_description TEXT,
+    is_resolved INTEGER NOT NULL DEFAULT 0,
+    resolved_at TEXT,
+    created_at TEXT NOT NULL,
+    CONSTRAINT ck_missing_information_type CHECK (item_type IN ('BookingDetail','SupportingDocument')),
+    CONSTRAINT ck_missing_information_resolution CHECK (is_resolved IN (0,1)),
+    FOREIGN KEY (refund_request_id) REFERENCES refund_request(refund_request_id)
+);
+CREATE INDEX idx_missing_information_request_id ON missing_information(refund_request_id);
+CREATE INDEX idx_missing_information_resolution ON missing_information(is_resolved);</code></pre>
+        </div>
+
+        <!-- DB-006 -->
+        <h3 class="table-title" id="db-006"><span class="badge">DB-006</span> PolicyReference</h3>
+        <div class="table-scroll">
+        <table class="attr-table">
+          <tbody>
+            <tr><td>Table Name</td><td><code>policy_reference</code></td></tr>
+            <tr><td>ORM Class</td><td><code>PolicyReference</code></td></tr>
+            <tr><td>Purpose</td><td>Store policy source metadata retrieved for a request</td></tr>
+            <tr><td>Primary Key</td><td><code>policy_reference_id</code></td></tr>
+            <tr><td>Foreign Keys</td><td><code>refund_request_id</code> references <code>refund_request.refund_request_id</code></td></tr>
+            <tr><td>Unique Constraints</td><td><code>uq_policy_reference_code_per_request</code></td></tr>
+            <tr><td>Check Constraints</td><td>None</td></tr>
+            <tr><td>Default Values</td><td>retrieved_at current application timestamp</td></tr>
+            <tr><td>Indexes</td><td><code>idx_policy_reference_request_id</code>, <code>idx_policy_reference_code</code></td></tr>
+            <tr><td>Expected Record Volume</td><td>Low to medium</td></tr>
+            <tr><td>Related REQ IDs</td><td>REQ-010, REQ-011</td></tr>
+            <tr><td>Related BR IDs</td><td>BR-007</td></tr>
+            <tr><td>Related US IDs</td><td>US-003</td></tr>
+            <tr><td>Related SCR IDs</td><td>SCR-004, SCR-009</td></tr>
+            <tr><td>Related API IDs</td><td>API-004</td></tr>
+            <tr><td>Related MOD IDs</td><td>MOD-003</td></tr>
+            <tr><td>Related AGT IDs</td><td>AGT-005</td></tr>
+            <tr><td>Future TC IDs</td><td>TC-DB-011</td></tr>
+            <tr><td>SQLAlchemy Mapping Guidance</td><td>Map as <code>PolicyReference</code>; repository ownership in <code>MOD-003</code>; evidence expansion in <code>DB-007</code></td></tr>
+            <tr><td>Columns</td><td><code>policy_reference_id INTEGER PK</code>, <code>refund_request_id INTEGER NOT NULL</code>, <code>policy_code TEXT NOT NULL</code>, <code>policy_source TEXT NOT NULL</code>, <code>policy_version TEXT</code>, <code>airline_code TEXT</code>, <code>retrieved_at TEXT NOT NULL</code></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="code-wrap">
+          <div class="code-label">SQL &middot; DDL</div>
+          <pre><code class="language-sql">CREATE TABLE policy_reference (
+    policy_reference_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    refund_request_id INTEGER NOT NULL,
+    policy_code TEXT NOT NULL,
+    policy_source TEXT NOT NULL,
+    policy_version TEXT,
+    airline_code TEXT,
+    retrieved_at TEXT NOT NULL,
+    CONSTRAINT uq_policy_reference_code_per_request UNIQUE (refund_request_id, policy_code),
+    FOREIGN KEY (refund_request_id) REFERENCES refund_request(refund_request_id)
+);
+CREATE INDEX idx_policy_reference_request_id ON policy_reference(refund_request_id);
+CREATE INDEX idx_policy_reference_code ON policy_reference(policy_code);</code></pre>
+        </div>
+
+        <!-- DB-007 -->
+        <h3 class="table-title" id="db-007"><span class="badge">DB-007</span> PolicyEvidence</h3>
+        <div class="table-scroll">
+        <table class="attr-table">
+          <tbody>
+            <tr><td>Table Name</td><td><code>policy_evidence</code></td></tr>
+            <tr><td>ORM Class</td><td><code>PolicyEvidence</code></td></tr>
+            <tr><td>Purpose</td><td>Store policy excerpts, rationale snippets, and evidence fragments used in AI evaluation</td></tr>
+            <tr><td>Primary Key</td><td><code>policy_evidence_id</code></td></tr>
+            <tr><td>Foreign Keys</td><td><code>refund_request_id</code> references <code>refund_request.refund_request_id</code>, <code>policy_reference_id</code> references <code>policy_reference.policy_reference_id</code></td></tr>
+            <tr><td>Unique Constraints</td><td>None</td></tr>
+            <tr><td>Check Constraints</td><td><code>ck_policy_evidence_type</code></td></tr>
+            <tr><td>Default Values</td><td>None</td></tr>
+            <tr><td>Indexes</td><td><code>idx_policy_evidence_request_id</code>, <code>idx_policy_evidence_policy_reference_id</code></td></tr>
+            <tr><td>Expected Record Volume</td><td>Medium</td></tr>
+            <tr><td>Related REQ IDs</td><td>REQ-010, REQ-011, REQ-014</td></tr>
+            <tr><td>Related BR IDs</td><td>BR-007, BR-008</td></tr>
+            <tr><td>Related US IDs</td><td>US-003, US-004</td></tr>
+            <tr><td>Related SCR IDs</td><td>SCR-004, SCR-005, SCR-009</td></tr>
+            <tr><td>Related API IDs</td><td>API-004, API-006</td></tr>
+            <tr><td>Related MOD IDs</td><td>MOD-003, MOD-005</td></tr>
+            <tr><td>Related AGT IDs</td><td>AGT-005, AGT-007</td></tr>
+            <tr><td>Future TC IDs</td><td>TC-DB-012</td></tr>
+            <tr><td>SQLAlchemy Mapping Guidance</td><td>Map as <code>PolicyEvidence</code>; owned by policy repository and AI summary flows</td></tr>
+            <tr><td>Columns</td><td><code>policy_evidence_id INTEGER PK</code>, <code>refund_request_id INTEGER NOT NULL</code>, <code>policy_reference_id INTEGER NOT NULL</code>, <code>evidence_type TEXT NOT NULL</code>, <code>evidence_excerpt TEXT NOT NULL</code>, <code>evidence_location TEXT</code>, <code>created_at TEXT NOT NULL</code></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="code-wrap">
+          <div class="code-label">SQL &middot; DDL</div>
+          <pre><code class="language-sql">CREATE TABLE policy_evidence (
+    policy_evidence_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    refund_request_id INTEGER NOT NULL,
+    policy_reference_id INTEGER NOT NULL,
+    evidence_type TEXT NOT NULL,
+    evidence_excerpt TEXT NOT NULL,
+    evidence_location TEXT,
+    created_at TEXT NOT NULL,
+    CONSTRAINT ck_policy_evidence_type CHECK (evidence_type IN ('Excerpt','Rule','Clause','SummarySupport')),
+    FOREIGN KEY (refund_request_id) REFERENCES refund_request(refund_request_id),
+    FOREIGN KEY (policy_reference_id) REFERENCES policy_reference(policy_reference_id)
+);
+CREATE INDEX idx_policy_evidence_request_id ON policy_evidence(refund_request_id);
+CREATE INDEX idx_policy_evidence_policy_reference_id ON policy_evidence(policy_reference_id);</code></pre>
+        </div>
+
+        <!-- DB-008 -->
+        <h3 class="table-title" id="db-008"><span class="badge">DB-008</span> EligibilityAssessment</h3>
+        <div class="table-scroll">
+        <table class="attr-table">
+          <tbody>
+            <tr><td>Table Name</td><td><code>eligibility_assessment</code></td></tr>
+            <tr><td>ORM Class</td><td><code>EligibilityAssessment</code></td></tr>
+            <tr><td>Purpose</td><td>Store advisory readiness and eligibility outcomes</td></tr>
+            <tr><td>Primary Key</td><td><code>eligibility_assessment_id</code></td></tr>
+            <tr><td>Foreign Keys</td><td><code>refund_request_id</code> references <code>refund_request.refund_request_id</code></td></tr>
+            <tr><td>Unique Constraints</td><td>None</td></tr>
+            <tr><td>Check Constraints</td><td><code>ck_eligibility_readiness_status</code>, <code>ck_eligibility_outcome</code></td></tr>
+            <tr><td>Default Values</td><td>created_at application timestamp</td></tr>
+            <tr><td>Indexes</td><td><code>idx_eligibility_assessment_request_id</code>, <code>idx_eligibility_assessment_outcome</code></td></tr>
+            <tr><td>Expected Record Volume</td><td>Low to medium</td></tr>
+            <tr><td>Related REQ IDs</td><td>REQ-012, REQ-013</td></tr>
+            <tr><td>Related BR IDs</td><td>BR-003, BR-006, BR-007</td></tr>
+            <tr><td>Related US IDs</td><td>US-003</td></tr>
+            <tr><td>Related SCR IDs</td><td>SCR-004, SCR-009</td></tr>
+            <tr><td>Related API IDs</td><td>API-005</td></tr>
+            <tr><td>Related MOD IDs</td><td>MOD-004</td></tr>
+            <tr><td>Related AGT IDs</td><td>AGT-006</td></tr>
+            <tr><td>Future TC IDs</td><td>TC-DB-013</td></tr>
+            <tr><td>SQLAlchemy Mapping Guidance</td><td>Map as <code>EligibilityAssessment</code>; repository ownership in <code>MOD-004</code>; review validation in <code>MOD-009</code></td></tr>
+            <tr><td>Columns</td><td><code>eligibility_assessment_id INTEGER PK</code>, <code>refund_request_id INTEGER NOT NULL</code>, <i>(remaining columns not available in source file)</i></td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="note-callout">
+          <strong>Note on source completeness:</strong> The uploaded source markdown file ends mid-definition partway through <code>DB-008 EligibilityAssessment</code> — its DDL, and the full definitions for <code>DB-009</code> through <code>DB-019</code> (plus any closing sections beyond Section 9), were not present in the file provided. Everything above this note is a complete, faithful conversion of the source content. Share the rest of the document and I'll extend this page with the remaining table definitions and diagrams.
+        </div>
+
+      </section>
+
+    </div>
+
+    <footer>
+      DBD-001 &middot; Database Design and Data Model &middot; v1.0.0 &middot; Draft &middot; AeroAssist AI
+    </footer>
+  </main>
+</div>
+
+<script>
+  mermaid.initialize({
+    startOnLoad:true,
+    theme:'base',
+    themeVariables:{
+      primaryColor:'#EAF3FA',
+      primaryBorderColor:'#1B5E8C',
+      primaryTextColor:'#0F2942',
+      lineColor:'#2E86C1',
+      secondaryColor:'#F5F7FA',
+      tertiaryColor:'#FFFFFF',
+      fontFamily:'Segoe UI, sans-serif'
+    },
+    er:{ fontSize: 13 }
+  });
+  hljs.highlightAll();
+
+  const links = document.querySelectorAll('nav.toc a');
+  const sections = Array.from(links).map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(sec => {
+      const rect = sec.getBoundingClientRect();
+      if(rect.top <= 120) current = '#' + sec.id;
+    });
+    links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === current));
+  });
+</script>
+</body>
+</html>

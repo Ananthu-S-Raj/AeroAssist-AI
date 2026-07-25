@@ -1,0 +1,1948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Story to Spec Decomposition</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<style>
+  :root {
+    --bg: #ffffff;
+    --text: #1f2430;
+    --muted: #5b6472;
+    --accent: #2f6f4f;
+    --accent-light: #eaf3ee;
+    --border: #e2e6ea;
+    --table-head: #2f6f4f;
+    --code-bg: #f5f7f6;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif;
+    background: #f7f8f9;
+    color: var(--text);
+    line-height: 1.6;
+  }
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    background: var(--bg);
+    padding: 48px 56px 80px;
+    box-shadow: 0 0 0 1px var(--border);
+  }
+  h1 {
+    font-size: 2.1rem;
+    border-bottom: 3px solid var(--accent);
+    padding-bottom: 14px;
+    margin-bottom: 6px;
+    color: #16311f;
+  }
+  h2 {
+    font-size: 1.4rem;
+    margin-top: 44px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    color: var(--accent);
+  }
+  h3 {
+    font-size: 1.1rem;
+    margin-top: 28px;
+    color: #1f2430;
+    background: var(--accent-light);
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 4px;
+  }
+  p { color: var(--text); }
+  ul, ol { padding-left: 22px; }
+  li { margin-bottom: 4px; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code {
+    background: var(--code-bg);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.9em;
+    color: #b3392f;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 18px 0 28px;
+    font-size: 0.88rem;
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  thead { display: table-header-group; }
+  tbody { display: table-row-group; }
+  tr { display: table-row; }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    text-align: left;
+    vertical-align: top;
+    white-space: normal;
+  }
+  th {
+    background: var(--table-head);
+    color: #fff;
+    position: sticky;
+    top: 0;
+  }
+  tbody tr:nth-child(even) { background: #fafbfc; }
+  pre.mermaid, .mermaid {
+    background: #fbfcfb;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    margin: 20px 0;
+    overflow-x: auto;
+    text-align: center;
+  }
+  pre.mermaid code { background: transparent; color: inherit; padding: 0; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+  .meta-badge {
+    display: inline-block;
+    background: var(--accent-light);
+    color: var(--accent);
+    font-size: 0.8rem;
+    padding: 2px 10px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+  }
+  @media (max-width: 700px) {
+    .container { padding: 24px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+<span class="meta-badge">Document ID: SSD-001 &middot; Version 1.0.0 &middot; Draft</span>
+<h1 id="story-to-spec-decomposition">Story to Spec Decomposition</h1>
+<h2 id="document-metadata">Document Metadata</h2>
+<ul>
+<li>Document ID: SSD-001</li>
+<li>Version: 1.0.0</li>
+<li>AI Agent: Story Decomposition and Specification Architect
+AGT-004</li>
+<li>Prompt ID: PRM-005</li>
+<li>Generated Date: 2026-07-24</li>
+<li>Dependencies: <a
+href="docs/sdlc/phase-00-project-initiation/00_PROJECT_CHARTER.md"><code>00_PROJECT_CHARTER.md</code></a>,
+<a
+href="docs/sdlc/phase-01-requirement-engineering/01_FUNCTIONAL_REQUIREMENTS_DOCUMENT.md"><code>01_FUNCTIONAL_REQUIREMENTS_DOCUMENT.md</code></a>,
+<a
+href="docs/sdlc/phase-03-architecture-design/02_APPLICATION_AND_TECHNICAL_ARCHITECTURE.md"><code>02_APPLICATION_AND_TECHNICAL_ARCHITECTURE.md</code></a>,
+<a
+href="docs/sdlc/phase-04-database-design/03_DATABASE_DESIGN_AND_DATA_MODEL.md"><code>03_DATABASE_DESIGN_AND_DATA_MODEL.md</code></a></li>
+<li>Review Status: Draft</li>
+</ul>
+<h2 id="executive-summary">1. Executive Summary</h2>
+<p>This Story-to-Spec Decomposition converts the approved business,
+functional, architectural, and data baselines into implementation-ready
+specification units for AeroAssist AI. The document bridges business
+analysis and software development by decomposing approved user stories,
+requirements, rules, modules, APIs, screens, database entities, AI
+agents, and workflow states into actionable units that developers,
+testers, and AI delivery agents can implement without ambiguity.</p>
+<p>The SSD is intentionally oriented toward developer handoff and
+implementation sequencing. It defines how the approved capabilities
+should be split into delivery modules, epics, workflow slices,
+validation logic, API contracts, database touchpoints, UI behaviors,
+exception handling, test scopes, and traceability structures so
+subsequent implementation and testing phases can proceed in a controlled
+manner.</p>
+<h2 id="ssd-objectives">2. SSD Objectives</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Objective ID</th>
+<th>Objective</th>
+<th>Related Artifacts</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>SSD-OBJ-01</td>
+<td>Decompose approved requirements into implementation-ready modules
+and stories</td>
+<td>REQ-001 to REQ-020</td>
+</tr>
+<tr class="even">
+<td>SSD-OBJ-02</td>
+<td>Define clear handoff boundaries between backend, frontend, AI, and
+QA teams</td>
+<td>MOD-001 to MOD-010</td>
+</tr>
+<tr class="odd">
+<td>SSD-OBJ-03</td>
+<td>Specify detailed workflows, validations, exceptions, and states for
+each business capability</td>
+<td>BR-001 to BR-011</td>
+</tr>
+<tr class="even">
+<td>SSD-OBJ-04</td>
+<td>Map implementation work to screens, APIs, database entities, and AI
+agents</td>
+<td>SCR-001 to SCR-009, API-001 to API-010, DB-001 to DB-019</td>
+</tr>
+<tr class="odd">
+<td>SSD-OBJ-05</td>
+<td>Establish a sequencing model that supports iterative development and
+verification</td>
+<td>US-001 to US-008</td>
+</tr>
+<tr class="even">
+<td>SSD-OBJ-06</td>
+<td>Preserve full SDLC traceability for implementation and QA
+readiness</td>
+<td>REQ-020</td>
+</tr>
+</tbody>
+</table>
+<h2 id="module-decomposition">3. Module Decomposition</h2>
+<table>
+<colgroup>
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Module</th>
+<th>Purpose</th>
+<th>Related REQ IDs</th>
+<th>Related BR IDs</th>
+<th>Related US IDs</th>
+<th>Related SCR IDs</th>
+<th>Related DB IDs</th>
+<th>Related AI Agents</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>MOD-001 Request Intake</td>
+<td>Capture passenger, booking, and refund request data and create the
+case anchor</td>
+<td>REQ-001, REQ-002, REQ-003</td>
+<td>BR-001, BR-004</td>
+<td>US-001</td>
+<td>SCR-001, SCR-002</td>
+<td>DB-001, DB-002, DB-003</td>
+<td>AGT-001</td>
+</tr>
+<tr class="even">
+<td>MOD-002 Validation</td>
+<td>Validate mandatory data, formats, cross-field consistency, and
+missing information</td>
+<td>REQ-004, REQ-005, REQ-006, REQ-007, REQ-008, REQ-009</td>
+<td>BR-001, BR-002, BR-005, BR-006</td>
+<td>US-002</td>
+<td>SCR-003, SCR-009</td>
+<td>DB-004, DB-005, DB-013</td>
+<td>AGT-004</td>
+</tr>
+<tr class="odd">
+<td>MOD-003 Policy Retrieval</td>
+<td>Retrieve and persist policy context, source references, and evidence
+fragments</td>
+<td>REQ-010, REQ-011</td>
+<td>BR-007</td>
+<td>US-003</td>
+<td>SCR-004, SCR-009</td>
+<td>DB-006, DB-007, DB-014, DB-015</td>
+<td>AGT-005</td>
+</tr>
+<tr class="even">
+<td>MOD-004 Eligibility Assessment</td>
+<td>Produce advisory readiness and eligibility outcome with
+rationale</td>
+<td>REQ-012, REQ-013</td>
+<td>BR-003, BR-006, BR-007, BR-008</td>
+<td>US-003</td>
+<td>SCR-004, SCR-009</td>
+<td>DB-008, DB-017, DB-018, DB-019</td>
+<td>AGT-006</td>
+</tr>
+<tr class="odd">
+<td>MOD-005 AI Summary</td>
+<td>Generate reviewer summary and persist explainable AI output</td>
+<td>REQ-014</td>
+<td>BR-007, BR-008</td>
+<td>US-004</td>
+<td>SCR-005, SCR-009</td>
+<td>DB-007, DB-009, DB-014, DB-015, DB-017, DB-018</td>
+<td>AGT-007</td>
+</tr>
+<tr class="even">
+<td>MOD-006 Reminder</td>
+<td>Produce personalized reminder drafts based on unresolved missing
+items</td>
+<td>REQ-015</td>
+<td>BR-005, BR-009</td>
+<td>US-005</td>
+<td>SCR-005, SCR-009</td>
+<td>DB-005, DB-010, DB-014, DB-015</td>
+<td>AGT-009</td>
+</tr>
+<tr class="odd">
+<td>MOD-007 Assignment</td>
+<td>Route ready or conditionally ready cases to the proper queue or
+team</td>
+<td>REQ-016</td>
+<td>BR-010</td>
+<td>US-006</td>
+<td>SCR-006, SCR-007</td>
+<td>DB-011, DB-012, DB-013, DB-018</td>
+<td>AGT-008</td>
+</tr>
+<tr class="even">
+<td>MOD-008 Tracking</td>
+<td>Maintain request lifecycle, status history, and operational
+visibility</td>
+<td>REQ-017, REQ-018</td>
+<td>BR-004, BR-010</td>
+<td>US-006, US-007</td>
+<td>SCR-001, SCR-007, SCR-008</td>
+<td>DB-003, DB-011, DB-012, DB-013</td>
+<td>AGT-011</td>
+</tr>
+<tr class="odd">
+<td>MOD-009 Audit and Review</td>
+<td>Preserve audit trail, AI review evidence, prompt context, and human
+review decisions</td>
+<td>REQ-019, REQ-020</td>
+<td>BR-008, BR-011</td>
+<td>US-004, US-008</td>
+<td>SCR-007, SCR-009</td>
+<td>DB-013, DB-014, DB-015, DB-016, DB-017, DB-018, DB-019</td>
+<td>AGT-011, AGT-012</td>
+</tr>
+<tr class="even">
+<td>MOD-010 Dashboard and Reporting</td>
+<td>Present status summaries, queue metrics, operational KPIs, and AI
+review visibility</td>
+<td>REQ-018, REQ-019, REQ-020</td>
+<td>BR-010, BR-011</td>
+<td>US-007, US-008</td>
+<td>SCR-001, SCR-008, SCR-009</td>
+<td>DB-003, DB-011, DB-012, DB-013, DB-018, DB-019</td>
+<td>AGT-011, AGT-012</td>
+</tr>
+</tbody>
+</table>
+<h2 id="epic-breakdown">4. Epic Breakdown</h2>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Epic ID</th>
+<th>Epic Name</th>
+<th>Delivery Intent</th>
+<th>Primary Modules</th>
+<th>Sequence Priority</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>EPIC-001</td>
+<td>Request Capture Foundation</td>
+<td>Establish case creation, request persistence, and base
+identifiers</td>
+<td>MOD-001</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>EPIC-002</td>
+<td>Validation and Missing Data Control</td>
+<td>Introduce validation engine and missing information model</td>
+<td>MOD-002</td>
+<td>2</td>
+</tr>
+<tr class="odd">
+<td>EPIC-003</td>
+<td>Policy Intelligence Foundation</td>
+<td>Introduce policy retrieval and evidence persistence</td>
+<td>MOD-003</td>
+<td>3</td>
+</tr>
+<tr class="even">
+<td>EPIC-004</td>
+<td>Eligibility Advisory Engine</td>
+<td>Add advisory eligibility assessment with human-in-the-loop
+controls</td>
+<td>MOD-004</td>
+<td>4</td>
+</tr>
+<tr class="odd">
+<td>EPIC-005</td>
+<td>AI Summary and Reminder Generation</td>
+<td>Generate explainable summaries and reminder drafts</td>
+<td>MOD-005, MOD-006</td>
+<td>5</td>
+</tr>
+<tr class="even">
+<td>EPIC-006</td>
+<td>Assignment and Lifecycle Management</td>
+<td>Route cases and track lifecycle progression</td>
+<td>MOD-007, MOD-008</td>
+<td>6</td>
+</tr>
+<tr class="odd">
+<td>EPIC-007</td>
+<td>Auditability and AI Governance</td>
+<td>Persist prompt history, execution traces, and review decisions</td>
+<td>MOD-009</td>
+<td>7</td>
+</tr>
+<tr class="even">
+<td>EPIC-008</td>
+<td>Dashboard and Reporting</td>
+<td>Deliver operational visibility and evaluation metrics</td>
+<td>MOD-010</td>
+<td>8</td>
+</tr>
+<tr class="odd">
+<td>EPIC-009</td>
+<td>Traceability and QA Readiness</td>
+<td>Close traceability and testing coverage across all modules</td>
+<td>MOD-009, MOD-010</td>
+<td>9</td>
+</tr>
+</tbody>
+</table>
+<h2 id="user-story-decomposition">5. User Story Decomposition</h2>
+<h3 id="us-001-passenger-refund-submission">US-001 Passenger Refund
+Submission</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Attribute</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Story Goal</td>
+<td>Create a refund request with core passenger and booking details</td>
+</tr>
+<tr class="even">
+<td>Preconditions</td>
+<td>User has access to request intake flow; passenger and booking data
+are available in whole or part</td>
+</tr>
+<tr class="odd">
+<td>Trigger</td>
+<td>Agent opens new request screen</td>
+</tr>
+<tr class="even">
+<td>Main Flow</td>
+<td>Open request form → enter passenger details → enter booking details
+→ enter refund reason → save request → receive request number</td>
+</tr>
+<tr class="odd">
+<td>Alternate Flow</td>
+<td>Save as draft with partial data when non-blocking fields are
+missing</td>
+</tr>
+<tr class="even">
+<td>Exception Flow</td>
+<td>Duplicate request detected or mandatory fields absent</td>
+</tr>
+<tr class="odd">
+<td>Business Rules</td>
+<td>BR-001, BR-004</td>
+</tr>
+<tr class="even">
+<td>Validation Rules</td>
+<td>Mandatory field presence, duplicate request check</td>
+</tr>
+<tr class="odd">
+<td>Success Outcome</td>
+<td>Request is stored and available for downstream validation</td>
+</tr>
+<tr class="even">
+<td>Failure Outcome</td>
+<td>Request remains unsaved or saved as draft with blockers
+highlighted</td>
+</tr>
+<tr class="odd">
+<td>Linked APIs</td>
+<td>API-001, API-002</td>
+</tr>
+<tr class="even">
+<td>Linked Database Tables</td>
+<td>DB-001, DB-002, DB-003</td>
+</tr>
+<tr class="odd">
+<td>Linked Screens</td>
+<td>SCR-002, SCR-001</td>
+</tr>
+<tr class="even">
+<td>Linked AI Agents</td>
+<td>AGT-001</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-002-agent-validation-guidance">US-002 Agent Validation
+Guidance</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Attribute</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Story Goal</td>
+<td>Surface validation issues before review</td>
+</tr>
+<tr class="even">
+<td>Preconditions</td>
+<td>Refund request exists</td>
+</tr>
+<tr class="odd">
+<td>Trigger</td>
+<td>Agent submits request for validation</td>
+</tr>
+<tr class="even">
+<td>Main Flow</td>
+<td>Execute mandatory validation → execute format validation → execute
+cross-field validation → persist results → display blockers and
+warnings</td>
+</tr>
+<tr class="odd">
+<td>Alternate Flow</td>
+<td>Only warnings are present and case can proceed conditionally</td>
+</tr>
+<tr class="even">
+<td>Exception Flow</td>
+<td>Invalid booking identifiers or inconsistent route data cause
+blocking failure</td>
+</tr>
+<tr class="odd">
+<td>Business Rules</td>
+<td>BR-001, BR-002, BR-005, BR-006</td>
+</tr>
+<tr class="even">
+<td>Validation Rules</td>
+<td>Mandatory, regex, business, AI-assisted missing item checks</td>
+</tr>
+<tr class="odd">
+<td>Success Outcome</td>
+<td>Validation results clearly indicate next actions</td>
+</tr>
+<tr class="even">
+<td>Failure Outcome</td>
+<td>Case remains in validation pending or waiting for passenger</td>
+</tr>
+<tr class="odd">
+<td>Linked APIs</td>
+<td>API-003</td>
+</tr>
+<tr class="even">
+<td>Linked Database Tables</td>
+<td>DB-004, DB-005, DB-013</td>
+</tr>
+<tr class="odd">
+<td>Linked Screens</td>
+<td>SCR-003, SCR-009</td>
+</tr>
+<tr class="even">
+<td>Linked AI Agents</td>
+<td>AGT-004</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-003-policy-aware-evaluation">US-003 Policy-Aware
+Evaluation</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Attribute</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Story Goal</td>
+<td>Ground assessment in traceable policy evidence and readiness
+logic</td>
+</tr>
+<tr class="even">
+<td>Preconditions</td>
+<td>Validation is complete enough to proceed; request and booking
+exist</td>
+</tr>
+<tr class="odd">
+<td>Trigger</td>
+<td>Reviewer or system workflow requests policy-aware evaluation</td>
+</tr>
+<tr class="even">
+<td>Main Flow</td>
+<td>Retrieve policy references → persist policy evidence → evaluate
+readiness → generate advisory outcome</td>
+</tr>
+<tr class="odd">
+<td>Alternate Flow</td>
+<td>No direct policy match found and fallback review path is used</td>
+</tr>
+<tr class="even">
+<td>Exception Flow</td>
+<td>Policy retrieval failure or unsupported itinerary prevents
+evaluation</td>
+</tr>
+<tr class="odd">
+<td>Business Rules</td>
+<td>BR-003, BR-006, BR-007, BR-008</td>
+</tr>
+<tr class="even">
+<td>Validation Rules</td>
+<td>Policy availability, evidence sufficiency, readiness gating</td>
+</tr>
+<tr class="odd">
+<td>Success Outcome</td>
+<td>Request receives an advisory readiness result with traceable policy
+support</td>
+</tr>
+<tr class="even">
+<td>Failure Outcome</td>
+<td>Request remains in exception or manual review state</td>
+</tr>
+<tr class="odd">
+<td>Linked APIs</td>
+<td>API-004, API-005</td>
+</tr>
+<tr class="even">
+<td>Linked Database Tables</td>
+<td>DB-006, DB-007, DB-008, DB-017, DB-018</td>
+</tr>
+<tr class="odd">
+<td>Linked Screens</td>
+<td>SCR-004, SCR-009</td>
+</tr>
+<tr class="even">
+<td>Linked AI Agents</td>
+<td>AGT-005, AGT-006</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-004-ai-summary-for-reviewer-triage">US-004 AI Summary for
+Reviewer Triage</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Attribute</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Story Goal</td>
+<td>Produce a concise, explainable case summary for reviewer use</td>
+</tr>
+<tr class="even">
+<td>Preconditions</td>
+<td>Validation and policy-aware evaluation completed</td>
+</tr>
+<tr class="odd">
+<td>Trigger</td>
+<td>User opens summary flow or backend invokes summary generation</td>
+</tr>
+<tr class="even">
+<td>Main Flow</td>
+<td>Build prompt context → generate summary → persist AI output and
+confidence → expose summary to reviewer</td>
+</tr>
+<tr class="odd">
+<td>Alternate Flow</td>
+<td>Summary regenerated after additional passenger information is
+received</td>
+</tr>
+<tr class="even">
+<td>Exception Flow</td>
+<td>AI generation failure requires retry or manual note workflow</td>
+</tr>
+<tr class="odd">
+<td>Business Rules</td>
+<td>BR-007, BR-008</td>
+</tr>
+<tr class="even">
+<td>Validation Rules</td>
+<td>Summary requires linked request, evidence, and advisory context</td>
+</tr>
+<tr class="odd">
+<td>Success Outcome</td>
+<td>Reviewer receives structured case summary and recommended next
+step</td>
+</tr>
+<tr class="even">
+<td>Failure Outcome</td>
+<td>Summary screen displays controlled failure state with audit
+record</td>
+</tr>
+<tr class="odd">
+<td>Linked APIs</td>
+<td>API-006</td>
+</tr>
+<tr class="even">
+<td>Linked Database Tables</td>
+<td>DB-007, DB-009, DB-014, DB-015, DB-016, DB-017, DB-018, DB-019</td>
+</tr>
+<tr class="odd">
+<td>Linked Screens</td>
+<td>SCR-005, SCR-009</td>
+</tr>
+<tr class="even">
+<td>Linked AI Agents</td>
+<td>AGT-007, AGT-012</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-005-reminder-draft-support">US-005 Reminder Draft
+Support</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Attribute</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Story Goal</td>
+<td>Draft passenger reminders for unresolved missing items</td>
+</tr>
+<tr class="even">
+<td>Preconditions</td>
+<td>Missing information exists and is unresolved</td>
+</tr>
+<tr class="odd">
+<td>Trigger</td>
+<td>Agent selects reminder generation</td>
+</tr>
+<tr class="even">
+<td>Main Flow</td>
+<td>Read unresolved missing items → assemble prompt context → generate
+reminder → persist draft → display for review</td>
+</tr>
+<tr class="odd">
+<td>Alternate Flow</td>
+<td>Reminder regenerated after missing item list changes</td>
+</tr>
+<tr class="even">
+<td>Exception Flow</td>
+<td>No unresolved item exists or AI reminder generation fails</td>
+</tr>
+<tr class="odd">
+<td>Business Rules</td>
+<td>BR-005, BR-009</td>
+</tr>
+<tr class="even">
+<td>Validation Rules</td>
+<td>Missing item list must be non-empty</td>
+</tr>
+<tr class="odd">
+<td>Success Outcome</td>
+<td>Reminder draft is available for human review and follow-up</td>
+</tr>
+<tr class="even">
+<td>Failure Outcome</td>
+<td>Reminder generation blocked or retried with controlled error</td>
+</tr>
+<tr class="odd">
+<td>Linked APIs</td>
+<td>API-007</td>
+</tr>
+<tr class="even">
+<td>Linked Database Tables</td>
+<td>DB-005, DB-010, DB-014, DB-015, DB-016</td>
+</tr>
+<tr class="odd">
+<td>Linked Screens</td>
+<td>SCR-005, SCR-009</td>
+</tr>
+<tr class="even">
+<td>Linked AI Agents</td>
+<td>AGT-009</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-006-automated-routing">US-006 Automated Routing</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Attribute</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Story Goal</td>
+<td>Route the case to the correct queue and owner</td>
+</tr>
+<tr class="even">
+<td>Preconditions</td>
+<td>Case has a valid readiness state and assignment inputs</td>
+</tr>
+<tr class="odd">
+<td>Trigger</td>
+<td>Assignment step invoked after evaluation and summary</td>
+</tr>
+<tr class="even">
+<td>Main Flow</td>
+<td>Read readiness state → apply assignment logic → persist assignment →
+append status history</td>
+</tr>
+<tr class="odd">
+<td>Alternate Flow</td>
+<td>Manual reassignment occurs after human review</td>
+</tr>
+<tr class="even">
+<td>Exception Flow</td>
+<td>No valid routing rule is available</td>
+</tr>
+<tr class="odd">
+<td>Business Rules</td>
+<td>BR-004, BR-010</td>
+</tr>
+<tr class="even">
+<td>Validation Rules</td>
+<td>Routing target must match status and readiness state</td>
+</tr>
+<tr class="odd">
+<td>Success Outcome</td>
+<td>Case appears in the correct queue with visible ownership</td>
+</tr>
+<tr class="even">
+<td>Failure Outcome</td>
+<td>Case remains unassigned with logged routing exception</td>
+</tr>
+<tr class="odd">
+<td>Linked APIs</td>
+<td>API-008, API-009</td>
+</tr>
+<tr class="even">
+<td>Linked Database Tables</td>
+<td>DB-011, DB-012, DB-013, DB-018, DB-019</td>
+</tr>
+<tr class="odd">
+<td>Linked Screens</td>
+<td>SCR-006, SCR-007</td>
+</tr>
+<tr class="even">
+<td>Linked AI Agents</td>
+<td>AGT-008, AGT-011</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-007-lifecycle-monitoring">US-007 Lifecycle Monitoring</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Attribute</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Story Goal</td>
+<td>Provide clear operational visibility into the state of all
+requests</td>
+</tr>
+<tr class="even">
+<td>Preconditions</td>
+<td>Requests and status history exist</td>
+</tr>
+<tr class="odd">
+<td>Trigger</td>
+<td>User opens dashboard or reporting views</td>
+</tr>
+<tr class="even">
+<td>Main Flow</td>
+<td>Query request metrics → aggregate status data → display queue and
+KPI summaries</td>
+</tr>
+<tr class="odd">
+<td>Alternate Flow</td>
+<td>Filter by status, team, or readiness state</td>
+</tr>
+<tr class="even">
+<td>Exception Flow</td>
+<td>Reporting query or data source failure</td>
+</tr>
+<tr class="odd">
+<td>Business Rules</td>
+<td>BR-004, BR-010</td>
+</tr>
+<tr class="even">
+<td>Validation Rules</td>
+<td>Reporting filters must be valid</td>
+</tr>
+<tr class="odd">
+<td>Success Outcome</td>
+<td>Users can monitor progress, bottlenecks, and queue distribution</td>
+</tr>
+<tr class="even">
+<td>Failure Outcome</td>
+<td>Controlled reporting error with retry path</td>
+</tr>
+<tr class="odd">
+<td>Linked APIs</td>
+<td>API-002, API-009, API-010</td>
+</tr>
+<tr class="even">
+<td>Linked Database Tables</td>
+<td>DB-003, DB-011, DB-012, DB-013</td>
+</tr>
+<tr class="odd">
+<td>Linked Screens</td>
+<td>SCR-001, SCR-007, SCR-008</td>
+</tr>
+<tr class="even">
+<td>Linked AI Agents</td>
+<td>AGT-011</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-008-traceability-governance">US-008 Traceability
+Governance</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Attribute</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Story Goal</td>
+<td>Preserve mapping across requirements, APIs, modules, screens,
+agents, and future tests</td>
+</tr>
+<tr class="even">
+<td>Preconditions</td>
+<td>Implementation artifacts are defined</td>
+</tr>
+<tr class="odd">
+<td>Trigger</td>
+<td>Governance review or traceability capture event</td>
+</tr>
+<tr class="even">
+<td>Main Flow</td>
+<td>Capture trace context → persist audit and AI references → expose
+review evidence</td>
+</tr>
+<tr class="odd">
+<td>Alternate Flow</td>
+<td>Traceability updated after module or API refinement</td>
+</tr>
+<tr class="even">
+<td>Exception Flow</td>
+<td>Missing linkage is detected during QA or review</td>
+</tr>
+<tr class="odd">
+<td>Business Rules</td>
+<td>BR-011</td>
+</tr>
+<tr class="even">
+<td>Validation Rules</td>
+<td>Every implementation unit must link to upstream requirements</td>
+</tr>
+<tr class="odd">
+<td>Success Outcome</td>
+<td>Traceability evidence supports QA, review, and SDLC continuity</td>
+</tr>
+<tr class="even">
+<td>Failure Outcome</td>
+<td>Traceability defect raised for remediation</td>
+</tr>
+<tr class="odd">
+<td>Linked APIs</td>
+<td>API-010</td>
+</tr>
+<tr class="even">
+<td>Linked Database Tables</td>
+<td>DB-013, DB-014, DB-015, DB-016, DB-019</td>
+</tr>
+<tr class="odd">
+<td>Linked Screens</td>
+<td>SCR-008, SCR-009</td>
+</tr>
+<tr class="even">
+<td>Linked AI Agents</td>
+<td>AGT-011, AGT-012</td>
+</tr>
+</tbody>
+</table>
+<h2 id="workflow-specifications">6. Workflow Specifications</h2>
+<h3 id="new-refund-request-workflow">New Refund Request Workflow</h3>
+<pre class="mermaid"><code>flowchart TD
+    A[Open SCR-002] --&gt; B[Capture Passenger Data]
+    B --&gt; C[Capture Booking Data]
+    C --&gt; D[Capture Refund Reason]
+    D --&gt; E[Persist Request via API-001]
+    E --&gt; F[Create DB-001 DB-002 DB-003 records]
+    F --&gt; G[Show Request Number on SCR-001]</code></pre>
+<h3 id="validation-workflow">Validation Workflow</h3>
+<pre class="mermaid"><code>flowchart TD
+    A[Trigger API-003] --&gt; B[Run Mandatory Validation]
+    B --&gt; C[Run Format Validation]
+    C --&gt; D[Run Cross Field Validation]
+    D --&gt; E[Run Missing Info Detection]
+    E --&gt; F[Persist DB-004 and DB-005]
+    F --&gt; G{Blocking Issues Present}
+    G --&gt;|Yes| H[Stay in Validation Pending or Waiting for Passenger]
+    G --&gt;|No| I[Proceed to Policy Retrieval]</code></pre>
+<h3 id="policy-retrieval-workflow">Policy Retrieval Workflow</h3>
+<pre class="mermaid"><code>flowchart TD
+    A[Validation Complete] --&gt; B[Invoke API-004]
+    B --&gt; C[Read Policy Repository]
+    C --&gt; D[Create DB-006 PolicyReference]
+    D --&gt; E[Create DB-007 PolicyEvidence]
+    E --&gt; F[Expose Evidence on SCR-004 and SCR-009]</code></pre>
+<h3 id="eligibility-workflow">Eligibility Workflow</h3>
+<pre class="mermaid"><code>flowchart TD
+    A[Policy and Validation Context Ready] --&gt; B[Invoke API-005]
+    B --&gt; C[Evaluate Readiness State]
+    C --&gt; D[Generate Advisory Recommendation]
+    D --&gt; E[Persist DB-008 DB-017 DB-018]
+    E --&gt; F[Display on SCR-004]</code></pre>
+<h3 id="assignment-workflow">Assignment Workflow</h3>
+<pre class="mermaid"><code>flowchart TD
+    A[Eligibility and Summary Complete] --&gt; B[Invoke API-008]
+    B --&gt; C[Apply Routing Rules]
+    C --&gt; D[Persist DB-011 Assignment]
+    D --&gt; E[Append DB-012 StatusHistory]
+    E --&gt; F[Update DB-003 Current Status]
+    F --&gt; G[Display on SCR-006 and SCR-007]</code></pre>
+<h3 id="reminder-workflow">Reminder Workflow</h3>
+<pre class="mermaid"><code>flowchart TD
+    A[Missing Items Exist] --&gt; B[Invoke API-007]
+    B --&gt; C[Load DB-005 MissingInformation]
+    C --&gt; D[Generate Reminder Draft]
+    D --&gt; E[Persist DB-010 Reminder]
+    E --&gt; F[Display Draft on SCR-005]</code></pre>
+<h3 id="tracking-workflow">Tracking Workflow</h3>
+<pre class="mermaid"><code>flowchart TD
+    A[Open SCR-007] --&gt; B[Read DB-003 Current Status]
+    B --&gt; C[Read DB-011 Assignment]
+    C --&gt; D[Read DB-012 StatusHistory]
+    D --&gt; E[Read DB-013 AuditLog]
+    E --&gt; F[Display Timeline and Ownership]</code></pre>
+<h2 id="business-rule-specifications">7. Business Rule
+Specifications</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Business Rule</th>
+<th>Implementation Logic</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>BR-001</td>
+<td><code>MOD-001</code> and <code>MOD-002</code> must reject
+progression if mandatory passenger, PNR, ticket, and refund reason
+fields are not available for required stages.</td>
+</tr>
+<tr class="even">
+<td>BR-002</td>
+<td><code>MOD-002</code> must validate PNR and ticket number against
+configured format patterns before downstream evaluation.</td>
+</tr>
+<tr class="odd">
+<td>BR-003</td>
+<td><code>MOD-004</code> must mark all eligibility outcomes as advisory;
+<code>MOD-009</code> must require human decision capture for overrides
+or approvals.</td>
+</tr>
+<tr class="even">
+<td>BR-004</td>
+<td><code>MOD-008</code> must enforce valid state transitions and append
+every transition to <code>DB-012</code>.</td>
+</tr>
+<tr class="odd">
+<td>BR-005</td>
+<td><code>MOD-002</code> must create unresolved <code>DB-005</code>
+records for missing booking details or documents; <code>MOD-006</code>
+may only generate reminders from unresolved records.</td>
+</tr>
+<tr class="even">
+<td>BR-006</td>
+<td><code>MOD-002</code> and <code>MOD-004</code> must prevent movement
+to Ready for Review when blocking validation issues remain.</td>
+</tr>
+<tr class="odd">
+<td>BR-007</td>
+<td><code>MOD-003</code> must persist <code>DB-006</code> and
+<code>DB-007</code> evidence before <code>MOD-004</code> or
+<code>MOD-005</code> rely on policy context.</td>
+</tr>
+<tr class="even">
+<td>BR-008</td>
+<td><code>MOD-005</code> and <code>MOD-009</code> must persist AI
+provenance in <code>DB-014</code>, <code>DB-015</code>,
+<code>DB-016</code>, <code>DB-017</code>, and <code>DB-018</code>.</td>
+</tr>
+<tr class="odd">
+<td>BR-009</td>
+<td><code>MOD-006</code> reminder content must map only to unresolved
+missing items and must be human-reviewable before use.</td>
+</tr>
+<tr class="even">
+<td>BR-010</td>
+<td><code>MOD-007</code> and <code>MOD-008</code> must route cases based
+on readiness state and update ownership and status consistently.</td>
+</tr>
+<tr class="odd">
+<td>BR-011</td>
+<td><code>MOD-009</code> and <code>MOD-010</code> must preserve mappings
+across REQ, BR, US, SCR, API, DB, AGT, and future tests.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="validation-specifications">8. Validation Specifications</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Validation Category</th>
+<th>Specification</th>
+<th>Owning Module</th>
+<th>Related REQ</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Mandatory</td>
+<td>Passenger name, PNR, ticket number, refund reason, and request
+context must exist</td>
+<td>MOD-002</td>
+<td>REQ-004</td>
+</tr>
+<tr class="even">
+<td>Format</td>
+<td>PNR must be six-character alphanumeric; ticket number must match
+configured ticket format</td>
+<td>MOD-002</td>
+<td>REQ-005</td>
+</tr>
+<tr class="odd">
+<td>Business</td>
+<td>Payment method status and booking context must satisfy readiness
+rules</td>
+<td>MOD-002</td>
+<td>REQ-006, REQ-007</td>
+</tr>
+<tr class="even">
+<td>AI</td>
+<td>Missing-information relevance and policy retrieval alignment may be
+enriched by AI but not replace deterministic validation</td>
+<td>MOD-002, MOD-003</td>
+<td>REQ-007, REQ-010</td>
+</tr>
+<tr class="odd">
+<td>Cross-field</td>
+<td>Route, cancellation reason, and booking context must not contradict
+each other</td>
+<td>MOD-002</td>
+<td>REQ-006</td>
+</tr>
+<tr class="even">
+<td>Duplicate</td>
+<td>Same passenger, PNR, and ticket combination must be checked before
+request creation</td>
+<td>MOD-001</td>
+<td>REQ-003</td>
+</tr>
+<tr class="odd">
+<td>Review Gate</td>
+<td>Cases with blocking validations cannot transition to Ready for
+Review</td>
+<td>MOD-008</td>
+<td>REQ-017</td>
+</tr>
+</tbody>
+</table>
+<h2 id="api-specification-mapping">9. API Specification Mapping</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Module</th>
+<th>Planned APIs</th>
+<th>Specification Intent</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>MOD-001</td>
+<td>API-001, API-002</td>
+<td>Create and retrieve refund requests</td>
+</tr>
+<tr class="even">
+<td>MOD-002</td>
+<td>API-003</td>
+<td>Run validation and missing-information detection</td>
+</tr>
+<tr class="odd">
+<td>MOD-003</td>
+<td>API-004</td>
+<td>Retrieve policy references and evidence</td>
+</tr>
+<tr class="even">
+<td>MOD-004</td>
+<td>API-005</td>
+<td>Evaluate eligibility readiness and advisory outcome</td>
+</tr>
+<tr class="odd">
+<td>MOD-005</td>
+<td>API-006</td>
+<td>Generate and retrieve AI summary</td>
+</tr>
+<tr class="even">
+<td>MOD-006</td>
+<td>API-007</td>
+<td>Generate and retrieve reminder drafts</td>
+</tr>
+<tr class="odd">
+<td>MOD-007</td>
+<td>API-008</td>
+<td>Assign case and expose routing rationale</td>
+</tr>
+<tr class="even">
+<td>MOD-008</td>
+<td>API-009</td>
+<td>Retrieve and update tracking and lifecycle state</td>
+</tr>
+<tr class="odd">
+<td>MOD-009</td>
+<td>API-010</td>
+<td>Retrieve AI review, audit, and traceability evidence</td>
+</tr>
+<tr class="even">
+<td>MOD-010</td>
+<td>API-002, API-009, API-010</td>
+<td>Compose dashboard and reporting views</td>
+</tr>
+</tbody>
+</table>
+<h2 id="database-mapping">10. Database Mapping</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Workflow</th>
+<th>Database Entities</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Request Intake</td>
+<td>DB-001, DB-002, DB-003</td>
+</tr>
+<tr class="even">
+<td>Validation</td>
+<td>DB-004, DB-005, DB-013</td>
+</tr>
+<tr class="odd">
+<td>Policy Retrieval</td>
+<td>DB-006, DB-007, DB-014, DB-015</td>
+</tr>
+<tr class="even">
+<td>Eligibility</td>
+<td>DB-008, DB-017, DB-018, DB-019</td>
+</tr>
+<tr class="odd">
+<td>AI Summary</td>
+<td>DB-007, DB-009, DB-014, DB-015, DB-016, DB-017, DB-018</td>
+</tr>
+<tr class="even">
+<td>Reminder</td>
+<td>DB-005, DB-010, DB-014, DB-015</td>
+</tr>
+<tr class="odd">
+<td>Assignment</td>
+<td>DB-011, DB-012, DB-013, DB-018</td>
+</tr>
+<tr class="even">
+<td>Tracking</td>
+<td>DB-003, DB-011, DB-012, DB-013</td>
+</tr>
+<tr class="odd">
+<td>Audit and Review</td>
+<td>DB-013, DB-014, DB-015, DB-016, DB-017, DB-018, DB-019</td>
+</tr>
+<tr class="even">
+<td>Reporting</td>
+<td>DB-003, DB-011, DB-012, DB-013</td>
+</tr>
+</tbody>
+</table>
+<h2 id="screen-behaviour-specifications">11. Screen Behaviour
+Specifications</h2>
+<table>
+<colgroup>
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Screen</th>
+<th>Entry Conditions</th>
+<th>Exit Conditions</th>
+<th>UI Behaviour</th>
+<th>Validation Behaviour</th>
+<th>AI Behaviour</th>
+<th>Error Handling</th>
+<th>Success Behaviour</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>SCR-001 Dashboard</td>
+<td>User authenticated and requests exist</td>
+<td>User navigates to request, tracking, or reports</td>
+<td>Show queue and status summary</td>
+<td>Filter inputs validated</td>
+<td>None required directly</td>
+<td>Display controlled reporting errors</td>
+<td>Show up-to-date request list and KPIs</td>
+</tr>
+<tr class="even">
+<td>SCR-002 New Request</td>
+<td>User opens intake flow</td>
+<td>Request saved or cancelled</td>
+<td>Present structured form with clear sections</td>
+<td>Field validation before save and submit</td>
+<td>None direct</td>
+<td>Duplicate or missing mandatory data surfaced inline</td>
+<td>Request number displayed and request becomes visible in
+dashboard</td>
+</tr>
+<tr class="odd">
+<td>SCR-003 Validation</td>
+<td>Request exists</td>
+<td>User resolves issues or proceeds</td>
+<td>Show blockers, warnings, and missing items grouped by type</td>
+<td>Mandatory, format, business, AI-enriched checks</td>
+<td>Missing-item detection support</td>
+<td>Validation failure stays on screen with actionable feedback</td>
+<td>Case either progresses or moves to waiting state</td>
+</tr>
+<tr class="even">
+<td>SCR-004 Eligibility</td>
+<td>Validation context exists</td>
+<td>User views summary or exits</td>
+<td>Display readiness result, policy evidence, and disclaimer</td>
+<td>Eligibility gated by validation completeness</td>
+<td>Eligibility agent output displayed as advisory</td>
+<td>Policy retrieval or assessment failure shown with fallback</td>
+<td>Advisory result ready for summary or review</td>
+</tr>
+<tr class="odd">
+<td>SCR-005 AI Summary</td>
+<td>Request has evaluation context</td>
+<td>User moves to assignment or reminder flow</td>
+<td>Show summary plus reminder preview</td>
+<td>Summary tied to valid request and evidence</td>
+<td>Summary and reminder generation visible</td>
+<td>AI output failures allow retry</td>
+<td>Reviewer-ready summary and reminder draft available</td>
+</tr>
+<tr class="even">
+<td>SCR-006 Assignment</td>
+<td>Readiness state exists</td>
+<td>Assignment confirmed or revised</td>
+<td>Show team and queue recommendation</td>
+<td>Routing constraints enforced</td>
+<td>Assignment recommendation visible if generated</td>
+<td>Invalid routing state blocks confirmation</td>
+<td>Case ownership updated</td>
+</tr>
+<tr class="odd">
+<td>SCR-007 Tracking</td>
+<td>Request exists</td>
+<td>User returns to dashboard or reports</td>
+<td>Display timeline, owner, and audit history</td>
+<td>State history must be valid</td>
+<td>None primary</td>
+<td>Missing tracking data surfaced as audit defect</td>
+<td>Full lifecycle and ownership view available</td>
+</tr>
+<tr class="even">
+<td>SCR-008 Reports</td>
+<td>Sufficient request data exists</td>
+<td>User exports or navigates away</td>
+<td>Show aggregated metrics and filters</td>
+<td>Report filters validated</td>
+<td>None primary</td>
+<td>Query or data aggregation issues surfaced gracefully</td>
+<td>KPI and trend views available</td>
+</tr>
+<tr class="odd">
+<td>SCR-009 AI Review</td>
+<td>AI outputs exist</td>
+<td>User returns to eligibility, summary, or tracking</td>
+<td>Show output, evidence, provenance, confidence, and decisions</td>
+<td>Audit linkage required</td>
+<td>Full AI review and governance view</td>
+<td>Missing provenance treated as review defect</td>
+<td>Governance-ready explainability evidence shown</td>
+</tr>
+</tbody>
+</table>
+<h2 id="ai-agent-behaviour-specifications">12. AI Agent Behaviour
+Specifications</h2>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Agent</th>
+<th>Inputs</th>
+<th>Outputs</th>
+<th>Prompt Context</th>
+<th>Decision Logic</th>
+<th>Confidence Handling</th>
+<th>Human Override</th>
+<th>Failure Handling</th>
+<th>Audit Logging</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>AGT-004 Validation Agent</td>
+<td>Request data, booking data</td>
+<td>Validation findings</td>
+<td>Request context and validation rules</td>
+<td>Detect missing and inconsistent data</td>
+<td>Low-confidence outcomes treated as warnings</td>
+<td>Agent cannot override deterministic rules</td>
+<td>Return structured failure with retry marker</td>
+<td>Persist prompt and execution metadata</td>
+</tr>
+<tr class="even">
+<td>AGT-005 Policy Retrieval Agent</td>
+<td>Booking context, route, refund reason</td>
+<td>Policy references and evidence</td>
+<td>Policy repository and request context</td>
+<td>Select best matching policy content</td>
+<td>Confidence derived from evidence match quality</td>
+<td>Human can reject policy match</td>
+<td>Retrieval failure triggers fallback review path</td>
+<td>Persist policy source and execution trace</td>
+</tr>
+<tr class="odd">
+<td>AGT-006 Eligibility Agent</td>
+<td>Validation results, policy evidence</td>
+<td>Advisory readiness outcome</td>
+<td>Policy evidence plus request completeness</td>
+<td>Determine ready, conditional, or incomplete</td>
+<td>Confidence stored in DB-017</td>
+<td>Human must approve any downstream action</td>
+<td>Failure returns manual review state</td>
+<td>Persist recommendation and assessment logs</td>
+</tr>
+<tr class="even">
+<td>AGT-007 Summary Agent</td>
+<td>Request context, policy evidence, assessment</td>
+<td>AI summary</td>
+<td>Consolidated request, evidence, and status context</td>
+<td>Summarize issues and next step</td>
+<td>Confidence exposed on AI review screen</td>
+<td>Human may reject or regenerate summary</td>
+<td>Failure logs exception and allows retry</td>
+<td>Prompt and output logging mandatory</td>
+</tr>
+<tr class="odd">
+<td>AGT-008 Assignment Agent</td>
+<td>Readiness state, business routing inputs</td>
+<td>Assignment recommendation</td>
+<td>Readiness state and routing policies</td>
+<td>Recommend target team or queue</td>
+<td>Confidence optional advisory metadata</td>
+<td>Human can reassign</td>
+<td>Failure leaves case unassigned with logged issue</td>
+<td>Persist recommendation and assignment rationale</td>
+</tr>
+<tr class="even">
+<td>AGT-009 Reminder Agent</td>
+<td>Missing items, passenger context</td>
+<td>Reminder draft</td>
+<td>Unresolved missing info and passenger communication context</td>
+<td>Draft concise and contextual reminder</td>
+<td>Confidence stored as communication quality signal</td>
+<td>Human reviews draft before use</td>
+<td>Failure leaves manual follow-up path</td>
+<td>Persist prompt reference and reminder output</td>
+</tr>
+<tr class="odd">
+<td>AGT-010 Testing Agent</td>
+<td>Requirements, APIs, workflows</td>
+<td>Future test mapping</td>
+<td>REQ, API, DB, workflow traces</td>
+<td>Suggest coverage strategy</td>
+<td>Confidence not operationally critical</td>
+<td>QA retains full control</td>
+<td>Failure creates no production impact</td>
+<td>Traceability only</td>
+</tr>
+<tr class="even">
+<td>AGT-011 Traceability Agent</td>
+<td>REQ, BR, US, API, DB, SCR, MOD links</td>
+<td>Traceability evidence</td>
+<td>Approved artifact references</td>
+<td>Validate mapping completeness</td>
+<td>Confidence treated as review indicator</td>
+<td>Humans resolve mapping gaps</td>
+<td>Failure raises traceability defect</td>
+<td>Store audit of linkage checks</td>
+</tr>
+<tr class="odd">
+<td>AGT-012 Review Agent</td>
+<td>AI outputs, audit data, review metadata</td>
+<td>Review findings and decisions</td>
+<td>AI outputs plus provenance</td>
+<td>Flag explainability or governance issues</td>
+<td>Confidence measures review certainty</td>
+<td>Human finalizes review decision</td>
+<td>Failure blocks governance completion only</td>
+<td>Persist review decisions and timestamps</td>
+</tr>
+</tbody>
+</table>
+<h2 id="state-machine">13. State Machine</h2>
+<pre class="mermaid"><code>stateDiagram-v2
+    [*] --&gt; Draft
+    Draft --&gt; Submitted
+    Submitted --&gt; ValidationPending
+    ValidationPending --&gt; WaitingForPassenger
+    ValidationPending --&gt; ReadyForReview
+    WaitingForPassenger --&gt; ValidationPending
+    ReadyForReview --&gt; Assigned
+    Assigned --&gt; UnderReview
+    UnderReview --&gt; Approved
+    UnderReview --&gt; Rejected
+    Approved --&gt; RefundProcessed
+    RefundProcessed --&gt; Closed
+    Rejected --&gt; Closed</code></pre>
+<h2 id="sequence-specifications">14. Sequence Specifications</h2>
+<h3 id="end-to-end-request-processing-sequence">End-to-End Request
+Processing Sequence</h3>
+<pre class="mermaid"><code>sequenceDiagram
+    participant Agent as Customer Service Agent
+    participant UI as Frontend
+    participant API as Backend API
+    participant Intake as MOD-001
+    participant Validation as MOD-002
+    participant Policy as MOD-003
+    participant Eligibility as MOD-004
+    participant Summary as MOD-005
+    participant Assignment as MOD-007
+    participant Tracking as MOD-008
+    participant DB as Database
+
+    Agent-&gt;&gt;UI: Create request
+    UI-&gt;&gt;API: API-001 create request
+    API-&gt;&gt;Intake: Persist request entities
+    Intake-&gt;&gt;DB: Write DB-001 DB-002 DB-003
+    API-&gt;&gt;Validation: API-003 validate request
+    Validation-&gt;&gt;DB: Write DB-004 DB-005
+    API-&gt;&gt;Policy: API-004 retrieve policy
+    Policy-&gt;&gt;DB: Write DB-006 DB-007
+    API-&gt;&gt;Eligibility: API-005 evaluate readiness
+    Eligibility-&gt;&gt;DB: Write DB-008 DB-017 DB-018
+    API-&gt;&gt;Summary: API-006 generate summary
+    Summary-&gt;&gt;DB: Write DB-009 DB-014 DB-015 DB-016
+    API-&gt;&gt;Assignment: API-008 assign case
+    Assignment-&gt;&gt;DB: Write DB-011 DB-012
+    API-&gt;&gt;Tracking: API-009 update tracking
+    Tracking-&gt;&gt;DB: Write DB-013 and update DB-003
+    API--&gt;&gt;UI: Return consolidated case state</code></pre>
+<h3 id="reminder-and-waiting-for-passenger-sequence">Reminder and
+Waiting-for-Passenger Sequence</h3>
+<pre class="mermaid"><code>sequenceDiagram
+    participant Agent as Customer Service Agent
+    participant UI as Frontend
+    participant API as Backend API
+    participant Validation as MOD-002
+    participant Reminder as MOD-006
+    participant Tracking as MOD-008
+    participant DB as Database
+
+    Agent-&gt;&gt;UI: Review validation blockers
+    UI-&gt;&gt;API: API-003 validation details
+    API-&gt;&gt;Validation: Load missing items
+    Validation-&gt;&gt;DB: Read DB-004 DB-005
+    Agent-&gt;&gt;UI: Request reminder draft
+    UI-&gt;&gt;API: API-007 generate reminder
+    API-&gt;&gt;Reminder: Build reminder context
+    Reminder-&gt;&gt;DB: Write DB-010 and AI provenance data
+    API-&gt;&gt;Tracking: Update status to Waiting for Passenger
+    Tracking-&gt;&gt;DB: Write DB-012 and update DB-003
+    API--&gt;&gt;UI: Return reminder draft and updated status</code></pre>
+<h2 id="exception-catalogue">15. Exception Catalogue</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Exception</th>
+<th>Detection Point</th>
+<th>Handling Strategy</th>
+<th>Owning Modules</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Missing PNR</td>
+<td>Intake and validation</td>
+<td>Block progression, create missing-info record, show actionable
+validation error</td>
+<td>MOD-001, MOD-002</td>
+</tr>
+<tr class="even">
+<td>Missing Ticket</td>
+<td>Intake and validation</td>
+<td>Block progression, create missing-info record, generate reminder
+path</td>
+<td>MOD-001, MOD-002, MOD-006</td>
+</tr>
+<tr class="odd">
+<td>Missing Payment Method</td>
+<td>Validation and eligibility gate</td>
+<td>Mark case incomplete and route to Waiting for Passenger</td>
+<td>MOD-002, MOD-004, MOD-008</td>
+</tr>
+<tr class="even">
+<td>Non-refundable Ticket</td>
+<td>Policy retrieval and eligibility</td>
+<td>Persist policy evidence, show advisory non-eligible outcome, require
+human review</td>
+<td>MOD-003, MOD-004</td>
+</tr>
+<tr class="odd">
+<td>Invalid Booking</td>
+<td>Validation</td>
+<td>Flag blocking validation defect and prevent further progression</td>
+<td>MOD-002</td>
+</tr>
+<tr class="even">
+<td>Duplicate Request</td>
+<td>Intake</td>
+<td>Reject duplicate create or convert to tracked existing request
+view</td>
+<td>MOD-001</td>
+</tr>
+<tr class="odd">
+<td>AI Failure</td>
+<td>Any AI module</td>
+<td>Persist failure log, expose retry option, do not corrupt case
+state</td>
+<td>MOD-003 to MOD-009</td>
+</tr>
+<tr class="even">
+<td>Policy Retrieval Failure</td>
+<td>Policy retrieval</td>
+<td>Persist exception and require manual review path</td>
+<td>MOD-003, MOD-009</td>
+</tr>
+<tr class="odd">
+<td>Database Failure</td>
+<td>Any persistence operation</td>
+<td>Roll back unit of work, show controlled error, log failure</td>
+<td>MOD-001 to MOD-009</td>
+</tr>
+</tbody>
+</table>
+<h2 id="implementation-units">16. Implementation Units</h2>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Unit ID</th>
+<th>Module</th>
+<th>Implementation Unit</th>
+<th>Complexity</th>
+<th>Sequencing Guidance</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>IU-001</td>
+<td>MOD-001</td>
+<td>Request DTOs, create request API, request number generation</td>
+<td>Medium</td>
+<td>Build first because all other flows depend on request existence</td>
+</tr>
+<tr class="even">
+<td>IU-002</td>
+<td>MOD-001</td>
+<td>Passenger and booking persistence repositories</td>
+<td>Medium</td>
+<td>Implement alongside request creation</td>
+</tr>
+<tr class="odd">
+<td>IU-003</td>
+<td>MOD-002</td>
+<td>Mandatory and format validation engine</td>
+<td>Medium</td>
+<td>Implement after request persistence</td>
+</tr>
+<tr class="even">
+<td>IU-004</td>
+<td>MOD-002</td>
+<td>Cross-field and missing-info detection rules</td>
+<td>High</td>
+<td>Implement once base validation engine is stable</td>
+</tr>
+<tr class="odd">
+<td>IU-005</td>
+<td>MOD-003</td>
+<td>Policy repository access and policy reference persistence</td>
+<td>Medium</td>
+<td>Start after validation outputs are available</td>
+</tr>
+<tr class="even">
+<td>IU-006</td>
+<td>MOD-003</td>
+<td>Policy evidence extraction and storage</td>
+<td>Medium</td>
+<td>Implement before eligibility and summary</td>
+</tr>
+<tr class="odd">
+<td>IU-007</td>
+<td>MOD-004</td>
+<td>Eligibility rule service and advisory result model</td>
+<td>High</td>
+<td>Depends on validation and policy modules</td>
+</tr>
+<tr class="even">
+<td>IU-008</td>
+<td>MOD-005</td>
+<td>Summary prompt builder and summary persistence</td>
+<td>High</td>
+<td>Depends on eligibility and policy evidence</td>
+</tr>
+<tr class="odd">
+<td>IU-009</td>
+<td>MOD-006</td>
+<td>Reminder context builder and reminder draft flow</td>
+<td>Medium</td>
+<td>Depends on missing-information model</td>
+</tr>
+<tr class="even">
+<td>IU-010</td>
+<td>MOD-007</td>
+<td>Assignment rule engine and queue persistence</td>
+<td>Medium</td>
+<td>Depends on eligibility and summary state</td>
+</tr>
+<tr class="odd">
+<td>IU-011</td>
+<td>MOD-008</td>
+<td>Status transition service and history persistence</td>
+<td>Medium</td>
+<td>Implement before assignment finalization</td>
+</tr>
+<tr class="even">
+<td>IU-012</td>
+<td>MOD-009</td>
+<td>Audit logger, prompt history, AI execution logging</td>
+<td>High</td>
+<td>Implement as shared infrastructure before full AI rollout</td>
+</tr>
+<tr class="odd">
+<td>IU-013</td>
+<td>MOD-010</td>
+<td>Dashboard aggregation queries and reporting endpoints</td>
+<td>Medium</td>
+<td>Implement after request and tracking modules stabilize</td>
+</tr>
+<tr class="even">
+<td>IU-014</td>
+<td>MOD-009</td>
+<td>AI review and human decision persistence</td>
+<td>Medium</td>
+<td>Implement before governance and QA completion</td>
+</tr>
+<tr class="odd">
+<td>IU-015</td>
+<td>All</td>
+<td>Traceability annotations and QA hooks</td>
+<td>Medium</td>
+<td>Apply across implementation as a continuous activity</td>
+</tr>
+</tbody>
+</table>
+<h2 id="qa-readiness">17. QA Readiness</h2>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Workflow</th>
+<th>Unit Test</th>
+<th>Integration Test</th>
+<th>System Test</th>
+<th>UAT</th>
+<th>AI Output Validation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Request Intake</td>
+<td>Validate DTOs, duplicate logic</td>
+<td>API-001 with DB-001 to DB-003</td>
+<td>Create full request from UI</td>
+<td>Agent creates case successfully</td>
+<td>Not primary</td>
+</tr>
+<tr class="even">
+<td>Validation</td>
+<td>Field, regex, and rule engine checks</td>
+<td>API-003 with DB-004 and DB-005</td>
+<td>Validation screen end-to-end</td>
+<td>Agent sees blockers and next actions</td>
+<td>Validate missing-item relevance</td>
+</tr>
+<tr class="odd">
+<td>Policy Retrieval</td>
+<td>Repository selection logic</td>
+<td>API-004 with DB-006 and DB-007</td>
+<td>Eligibility screen evidence visibility</td>
+<td>Reviewer sees policy evidence</td>
+<td>Validate source and evidence linkage</td>
+</tr>
+<tr class="even">
+<td>Eligibility</td>
+<td>Readiness rules</td>
+<td>API-005 with DB-008 DB-017 DB-018</td>
+<td>Advisory outcome end-to-end</td>
+<td>Reviewer sees correct advisory state</td>
+<td>Validate rationale and confidence</td>
+</tr>
+<tr class="odd">
+<td>Summary</td>
+<td>Summary construction logic</td>
+<td>API-006 with AI provenance tables</td>
+<td>Summary flow end-to-end</td>
+<td>Reviewer consumes usable summary</td>
+<td>Validate summary completeness and explainability</td>
+</tr>
+<tr class="even">
+<td>Reminder</td>
+<td>Draft generation logic</td>
+<td>API-007 with DB-010</td>
+<td>Reminder draft end-to-end</td>
+<td>Agent can send or</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</div>
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+</script>
+</body>
+</html>

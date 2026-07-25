@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Project Charter — AeroAssist AI</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.0/dist/mermaid.min.js"></script>
+<style>
+  :root {
+    --navy: #0f2c4c;
+    --navy-2: #16395f;
+    --accent: #1f7a8c;
+    --accent-2: #e0a458;
+    --bg: #f6f8fa;
+    --card: #ffffff;
+    --border: #d9e2ec;
+    --text: #1c2b3a;
+    --muted: #5b7083;
+    --green: #1e8e5a;
+    --green-bg: #e6f4ec;
+    --amber: #a15c00;
+    --amber-bg: #fff4e5;
+    --red: #b3261e;
+    --red-bg: #fdeceb;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  .cover {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 60%, var(--accent) 130%);
+    color: #fff;
+    padding: 70px 40px 54px;
+    text-align: center;
+  }
+  .cover .badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.4);
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 22px;
+  }
+  .cover h1 { font-size: 2.3rem; margin: 0 0 8px; font-weight: 700; }
+  .cover h2 { font-size: 1.15rem; font-weight: 400; color: #cfe3ee; margin: 0 0 28px; }
+  .cover .meta {
+    display: inline-block;
+    text-align: left;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 10px;
+    padding: 18px 28px;
+    font-size: 0.9rem;
+  }
+  .cover .meta div { margin: 3px 0; }
+  .cover .meta b { color: #fff; }
+
+  .container { max-width: 1040px; margin: 0 auto; padding: 40px 24px 100px; }
+  .toc {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 22px 32px;
+    margin-bottom: 36px;
+    box-shadow: 0 2px 6px rgba(15,44,76,0.05);
+  }
+  .toc h2 { margin-top: 0; color: var(--navy); }
+  .toc ol { columns: 2; column-gap: 40px; padding-left: 20px; }
+  .toc li { margin-bottom: 5px; break-inside: avoid; }
+  .toc a { color: var(--accent); text-decoration: none; font-size: 0.9rem; }
+  .toc a:hover { text-decoration: underline; }
+
+  section.doc-section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 30px 38px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 6px rgba(15,44,76,0.04);
+    scroll-margin-top: 20px;
+  }
+  section h2.section-title {
+    color: var(--navy);
+    border-bottom: 3px solid var(--accent);
+    padding-bottom: 10px;
+    margin-top: 0;
+    font-size: 1.35rem;
+  }
+  section h3 { color: var(--navy-2); margin-top: 20px; font-size: 1.05rem; }
+  p { margin: 8px 0; }
+  ul, ol.plain { padding-left: 22px; margin: 10px 0; }
+  ul li, ol.plain li { margin-bottom: 6px; }
+
+  table { border-collapse: collapse; width: 100%; margin: 14px 0 20px; font-size: 0.9rem; }
+  th, td { border: 1px solid var(--border); padding: 8px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--navy); color: #fff; font-weight: 600; font-size: 0.85rem; }
+  tr:nth-child(even) td { background: #f2f6f9; }
+
+  .risk-high { color: var(--red); font-weight: 600; }
+  .risk-medium { color: var(--amber); font-weight: 600; }
+  .risk-low { color: var(--green); font-weight: 600; }
+
+  .status-pending {
+    display: inline-block;
+    background: var(--amber-bg);
+    color: var(--amber);
+    padding: 2px 10px;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .mermaid {
+    background: #fbfdfe;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    margin: 16px 0;
+    text-align: center;
+    overflow-x: auto;
+  }
+  pre.tree {
+    background: #0f2c4c;
+    color: #d7e8f2;
+    padding: 18px 22px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-family: "Consolas", monospace;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .scope-columns { display: flex; gap: 24px; flex-wrap: wrap; }
+  .scope-col { flex: 1; min-width: 280px; }
+  .scope-col h3 { margin-top: 0; }
+  .in-scope h3 { color: var(--green); border-left: 4px solid var(--green); padding-left: 10px; }
+  .out-scope h3 { color: var(--red); border-left: 4px solid var(--red); padding-left: 10px; }
+
+  footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 30px 0; }
+  .back-to-top { display: inline-block; margin-top: 14px; font-size: 0.8rem; color: var(--accent); text-decoration: none; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="badge">Project Charter</div>
+  <h1>AeroAssist AI</h1>
+  <h2>AI-Powered Airline Refund Eligibility and Case Readiness Platform</h2>
+  <div class="meta">
+    <div><b>Document ID:</b> CHR-001</div>
+    <div><b>Version:</b> 1.0.0</div>
+    <div><b>Review Status:</b> Draft for Architecture Review Board Submission</div>
+    <div><b>Owning Function:</b> Product and Solution Architecture</div>
+    <div><b>Primary Authoring Agent:</b> Project Initiation Agent AGT-001</div>
+    <div><b>Prompt ID:</b> PRM-001 &nbsp;·&nbsp; <b>LLM Used:</b> genailab-maas-gpt-5.4</div>
+    <div><b>Generated Date:</b> July 24, 2026</div>
+    <div><b>Classification:</b> Internal Use</div>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="toc">
+    <h2>Table of Contents</h2>
+    <ol>
+      <li><a href="#s1">1. Document Control</a></li>
+      <li><a href="#s2">2. Version History</a></li>
+      <li><a href="#s3">3. Purpose</a></li>
+      <li><a href="#s4">4. Business Problem</a></li>
+      <li><a href="#s5">5. Vision Statement</a></li>
+      <li><a href="#s6">6. Project Objectives</a></li>
+      <li><a href="#s7">7. Business Goals</a></li>
+      <li><a href="#s8">8. Success Criteria</a></li>
+      <li><a href="#s9">9. Scope</a></li>
+      <li><a href="#s10">10. Stakeholders</a></li>
+      <li><a href="#s11">11. Personas</a></li>
+      <li><a href="#s12">12. Assumptions</a></li>
+      <li><a href="#s13">13. Constraints</a></li>
+      <li><a href="#s14">14. Risks</a></li>
+      <li><a href="#s15">15. Risk Mitigation</a></li>
+      <li><a href="#s16">16. Dependencies</a></li>
+      <li><a href="#s17">17. Functional Overview</a></li>
+      <li><a href="#s18">18. High-Level Features</a></li>
+      <li><a href="#s19">19. High-Level AI Strategy</a></li>
+      <li><a href="#s20">20. AI Agent Ecosystem</a></li>
+      <li><a href="#s21">21. SDLC Methodology</a></li>
+      <li><a href="#s22">22. Technology Stack</a></li>
+      <li><a href="#s23">23. Architecture Principles</a></li>
+      <li><a href="#s24">24. Security Principles</a></li>
+      <li><a href="#s25">25. Quality Principles</a></li>
+      <li><a href="#s26">26. Deliverables</a></li>
+      <li><a href="#s27">27. Acceptance Criteria</a></li>
+      <li><a href="#s28">28. Project Timeline (Hackathon-Oriented)</a></li>
+      <li><a href="#s29">29. Folder Structure Overview</a></li>
+      <li><a href="#s30">30. Artifact Naming Standards</a></li>
+      <li><a href="#s31">31. Traceability Strategy</a></li>
+      <li><a href="#s32">32. AI Usage Strategy Across SDLC</a></li>
+      <li><a href="#s33">33. Innovation Strategy</a></li>
+      <li><a href="#s34">34. Future Enhancements</a></li>
+      <li><a href="#s35">35. Approval Section</a></li>
+      <li><a href="#sA">Appendix A — Case Study Summary</a></li>
+      <li><a href="#sB">Appendix B — Charter Summary Statement</a></li>
+    </ol>
+  </div>
+
+  <section class="doc-section" id="s1">
+    <h2 class="section-title">1. Document Control</h2>
+    <table>
+      <tr><th>Field</th><th>Value</th></tr>
+      <tr><td>Document Title</td><td>AeroAssist AI Project Charter</td></tr>
+      <tr><td>Document ID</td><td>CHR-001</td></tr>
+      <tr><td>Project Name</td><td>AeroAssist AI</td></tr>
+      <tr><td>Tagline</td><td>AI-Powered Airline Refund Eligibility and Case Readiness Platform</td></tr>
+      <tr><td>Sponsoring Context</td><td>Hackathon delivery aligned to enterprise architecture governance expectations</td></tr>
+      <tr><td>Owning Function</td><td>Product and Solution Architecture</td></tr>
+      <tr><td>Primary Authoring Agent</td><td>Project Initiation Agent AGT-001</td></tr>
+      <tr><td>Approval Authorities</td><td>Product Sponsor, Business Owner, Enterprise Architect, Hackathon Review Committee</td></tr>
+      <tr><td>Distribution</td><td>Internal project stakeholders and architecture review participants</td></tr>
+      <tr><td>Classification</td><td>Internal Use</td></tr>
+    </table>
+  </section>
+
+  <section class="doc-section" id="s2">
+    <h2 class="section-title">2. Version History</h2>
+    <table>
+      <tr><th>Version</th><th>Date</th><th>Author</th><th>Summary of Change</th><th>Review Status</th></tr>
+      <tr><td>1.0.0</td><td>2026-07-24</td><td>Project Initiation Agent AGT-001</td><td>Initial production-quality charter for AeroAssist AI</td><td><span class="status-pending">Draft</span></td></tr>
+    </table>
+  </section>
+
+  <section class="doc-section" id="s3">
+    <h2 class="section-title">3. Purpose</h2>
+    <p>The purpose of this Project Charter is to formally establish the business intent, governance structure, scope boundaries, architectural direction, success criteria, and AI-first delivery strategy for AeroAssist AI. The charter provides a controlled baseline for downstream SDLC activities and supports review by stakeholders responsible for product, architecture, quality, and hackathon evaluation.</p>
+  </section>
+
+  <section class="doc-section" id="s4">
+    <h2 class="section-title">4. Business Problem</h2>
+    <p>Airline refund handling frequently depends on fragmented manual work performed by customer service agents and reviewers. Agents must collect booking identifiers, verify customer details, identify missing information, retrieve airline policy guidance, evaluate case readiness, prepare case summaries, assign work to the correct operational team, and follow up with passengers when supporting evidence is incomplete. This process introduces delays, inconsistent decisions, operational overhead, and avoidable rework.</p>
+    <p>AeroAssist AI addresses this problem by establishing an AI-assisted workflow that improves refund request intake, policy-aware assessment, case readiness evaluation, communication support, and routing discipline. The platform is intended to reduce manual effort, improve completeness of submissions, and provide reviewers with better-prepared cases.</p>
+  </section>
+
+  <section class="doc-section" id="s5">
+    <h2 class="section-title">5. Vision Statement</h2>
+    <p>AeroAssist AI will provide an intelligent, policy-aware, auditable platform that helps airline service operations evaluate refund requests faster, more consistently, and with higher case readiness by combining workflow orchestration, traceable decision support, and specialized AI agents.</p>
+  </section>
+
+  <section class="doc-section" id="s6">
+    <h2 class="section-title">6. Project Objectives</h2>
+    <table>
+      <tr><th>ID</th><th>Objective</th></tr>
+      <tr><td>OBJ-01</td><td>Provide a structured intake mechanism for airline refund requests.</td></tr>
+      <tr><td>OBJ-02</td><td>Validate essential booking and passenger data before review.</td></tr>
+      <tr><td>OBJ-03</td><td>Detect missing booking information and supporting documentation.</td></tr>
+      <tr><td>OBJ-04</td><td>Retrieve and apply airline refund policy guidance in a traceable manner.</td></tr>
+      <tr><td>OBJ-05</td><td>Evaluate refund eligibility readiness using controlled business rules and AI assistance.</td></tr>
+      <tr><td>OBJ-06</td><td>Generate reviewer-oriented readiness summaries for faster triage.</td></tr>
+      <tr><td>OBJ-07</td><td>Generate personalized reminder drafts for missing passenger inputs.</td></tr>
+      <tr><td>OBJ-08</td><td>Route cases to the appropriate operational team based on status and outcome.</td></tr>
+      <tr><td>OBJ-09</td><td>Track request lifecycle states from intake through review readiness.</td></tr>
+      <tr><td>OBJ-10</td><td>Establish enterprise-style traceability across key SDLC artifacts for hackathon delivery.</td></tr>
+    </table>
+  </section>
+
+  <section class="doc-section" id="s7">
+    <h2 class="section-title">7. Business Goals</h2>
+    <table>
+      <tr><th>ID</th><th>Business Goal</th></tr>
+      <tr><td>BG-01</td><td>Reduce manual effort spent gathering and validating refund request data.</td></tr>
+      <tr><td>BG-02</td><td>Improve consistency in refund eligibility preparation and routing.</td></tr>
+      <tr><td>BG-03</td><td>Increase the percentage of cases reaching reviewers with sufficient information.</td></tr>
+      <tr><td>BG-04</td><td>Improve operational transparency across the refund request lifecycle.</td></tr>
+      <tr><td>BG-05</td><td>Demonstrate an AI-first, governance-conscious solution suitable for enterprise adoption.</td></tr>
+    </table>
+  </section>
+
+  <section class="doc-section" id="s8">
+    <h2 class="section-title">8. Success Criteria</h2>
+    <table>
+      <tr><th>ID</th><th>Success Criterion</th></tr>
+      <tr><td>SC-01</td><td>The platform captures passenger refund requests using a consistent, structured input model.</td></tr>
+      <tr><td>SC-02</td><td>The platform identifies missing critical booking or payment information before case progression.</td></tr>
+      <tr><td>SC-03</td><td>The platform presents policy-aware eligibility guidance tied to the request context.</td></tr>
+      <tr><td>SC-04</td><td>The platform produces clear readiness summaries that support reviewer decision preparation.</td></tr>
+      <tr><td>SC-05</td><td>The platform drafts context-aware passenger reminders for missing details or documents.</td></tr>
+      <tr><td>SC-06</td><td>The platform routes the case to the correct downstream team based on defined conditions.</td></tr>
+      <tr><td>SC-07</td><td>The solution artifacts maintain traceability from initiation through quality review.</td></tr>
+      <tr><td>SC-08</td><td>The chartered scope is delivered in a way that is coherent, reviewable, and enterprise-ready for hackathon evaluation.</td></tr>
+    </table>
+  </section>
+
+  <section class="doc-section" id="s9">
+    <h2 class="section-title">9. Scope</h2>
+    <div class="scope-columns">
+      <div class="scope-col in-scope">
+        <h3>In Scope</h3>
+        <ul>
+          <li>Refund request intake for passenger-submitted or agent-assisted cases</li>
+          <li>Validation of booking reference data such as passenger details, PNR, and ticket number</li>
+          <li>Identification of missing booking details including original payment method</li>
+          <li>Identification of missing supporting documents required for case readiness</li>
+          <li>Retrieval and presentation of airline refund policy guidance</li>
+          <li>AI-assisted refund eligibility evaluation support</li>
+          <li>AI-generated readiness summaries for refund reviewers</li>
+          <li>AI-generated reminder drafts for passengers</li>
+          <li>Automated case assignment to the correct operational team</li>
+          <li>Lifecycle state tracking for refund requests</li>
+          <li>SDLC traceability and documentation suitable for enterprise-style review</li>
+        </ul>
+      </div>
+      <div class="scope-col out-scope">
+        <h3>Out of Scope</h3>
+        <ul>
+          <li>Direct payment processing or refund disbursement execution</li>
+          <li>Integration with live airline reservation, payment gateway, or document management systems in this charter phase</li>
+          <li>Full legal adjudication of disputes or chargeback processes</li>
+          <li>Production infrastructure provisioning and operational deployment activities</li>
+          <li>Human reviewer decision replacement without governance controls</li>
+          <li>Multi-airline contract negotiation logic</li>
+          <li>Customer identity verification outside the refund workflow context</li>
+          <li>Broader customer service platform replacement beyond refund case readiness</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" id="s10">
+    <h2 class="section-title">10. Stakeholders</h2>
+    <table>
+      <tr><th>Stakeholder Group</th><th>Interest</th><th>Responsibility</th></tr>
+      <tr><td>Business Sponsor</td><td>Demonstrate business value and operational relevance</td><td>Sponsor direction and outcome alignment</td></tr>
+      <tr><td>Customer Service Agents</td><td>Need faster, guided case preparation</td><td>Provide operational input and workflow validation</td></tr>
+      <tr><td>Refund Review Team</td><td>Need complete and well-structured cases</td><td>Validate readiness summary usefulness</td></tr>
+      <tr><td>Product Owner</td><td>Owns business priorities and success outcomes</td><td>Scope control and prioritization</td></tr>
+      <tr><td>Solution Architect</td><td>Ensures architectural coherence</td><td>Architecture principles and design oversight</td></tr>
+      <tr><td>Enterprise Architecture Review Board</td><td>Reviews solution viability and governance fitness</td><td>Approval and advisory input</td></tr>
+      <tr><td>Data and AI Governance Stakeholders</td><td>Need responsible AI controls</td><td>Review explainability and usage discipline</td></tr>
+      <tr><td>Quality Review Stakeholders</td><td>Assess delivery quality and completeness</td><td>Quality and compliance checks</td></tr>
+      <tr><td>Hackathon Judges</td><td>Evaluate innovation, clarity, and feasibility</td><td>External assessment of solution maturity</td></tr>
+    </table>
+  </section>
+
+  <section class="doc-section" id="s11">
+    <h2 class="section-title">11. Personas</h2>
+    <table>
+      <tr><th>Persona</th><th>Description</th><th>Primary Need</th></tr>
+      <tr><td>Customer Service Agent</td><td>Frontline operator receiving and preparing refund requests</td><td>Fast validation and guided next actions</td></tr>
+      <tr><td>Refund Reviewer</td><td>Specialist evaluating readiness and eligibility evidence</td><td>Concise, complete case summary with policy context</td></tr>
+      <tr><td>Passenger</td><td>Customer requesting refund support</td><td>Clear guidance on required information and documents</td></tr>
+      <tr><td>Operations Lead</td><td>Oversees throughput and quality of case handling</td><td>Visibility into lifecycle status and routing quality</td></tr>
+      <tr><td>Solution Governance Reviewer</td><td>Evaluates architecture and controls</td><td>Traceability, risk posture, and AI governance evidence</td></tr>
+    </table>
+  </section>
+
+  <section class="doc-section" id="s12">
+    <h2 class="section-title">12. Assumptions</h2>
+    <ul>
+      <li>Airlines expose policy information that can be captured or represented in a structured knowledge source.</li>
+      <li>Refund workflows share a common set of information requirements across many scenarios.</li>
+      <li>Human operators remain accountable for final review and approval decisions.</li>
+      <li>The hackathon environment permits the use of AI-generated summaries and draft communications.</li>
+      <li>A representative case study is sufficient to validate the end-to-end concept for the event.</li>
+      <li>The repository structure will continue to be used for phased SDLC artifact creation.</li>
+    </ul>
+  </section>
+
+  <section class="doc-section" id="s13">
+    <h2 class="section-title">13. Constraints</h2>
+    <ul>
+      <li>Delivery must be hackathon-oriented and time-bounded.</li>
+      <li>The solution must emphasize enterprise governance despite limited event scope.</li>
+      <li>Initial deliverables must avoid production implementation detail while remaining architecture-ready.</li>
+      <li>Inputs may be incomplete, inconsistent, or partially documented.</li>
+      <li>Policy interpretation must remain explainable and reviewable.</li>
+      <li>Available evidence for airline policy scenarios may vary by case.</li>
+    </ul>
+  </section>
+
+  <section class="doc-section" id="s14">
+    <h2 class="section-title">14. Risks</h2>
+    <table>
+      <tr><th>Risk ID</th><th>Risk Description</th><th>Impact</th><th>Likelihood</th></tr>
+      <tr><td>RSK-01</td><td>Incomplete passenger input reduces assessment quality</td><td class="risk-high">High</td><td class="risk-high">High</td></tr>
+      <tr><td>RSK-02</td><td>Policy interpretation errors lead to misleading readiness signals</td><td class="risk-high">High</td><td class="risk-medium">Medium</td></tr>
+      <tr><td>RSK-03</td><td>AI-generated summaries omit important context</td><td class="risk-high">High</td><td class="risk-medium">Medium</td></tr>
+      <tr><td>RSK-04</td><td>Assignment logic sends cases to the wrong team</td><td class="risk-medium">Medium</td><td class="risk-medium">Medium</td></tr>
+      <tr><td>RSK-05</td><td>Hackathon scope pressure reduces documentation rigor</td><td class="risk-medium">Medium</td><td class="risk-medium">Medium</td></tr>
+      <tr><td>RSK-06</td><td>Traceability gaps weaken enterprise review confidence</td><td class="risk-high">High</td><td class="risk-medium">Medium</td></tr>
+      <tr><td>RSK-07</td><td>Stakeholders misinterpret AI assistance as autonomous decision-making</td><td class="risk-high">High</td><td class="risk-medium">Medium</td></tr>
+    </table>
+  </section>
+
+  <section class="doc-section" id="s15">
+    <h2 class="section-title">15. Risk Mitigation</h2>
+    <table>
+      <tr><th>Risk ID</th><th>Mitigation Strategy</th></tr>
+      <tr><td>RSK-01</td><td>Enforce mandatory field checks and missing-information detection before progression.</td></tr>
+      <tr><td>RSK-02</td><td>Anchor policy retrieval to documented knowledge sources and require visible rationale.</td></tr>
+      <tr><td>RSK-03</td><td>Use structured summary templates with explicit evidence sections.</td></tr>
+      <tr><td>RSK-04</td><td>Base routing on controlled status and rule criteria with auditability.</td></tr>
+      <tr><td>RSK-05</td><td>Maintain phased artifact discipline and approval checkpoints.</td></tr>
+      <tr><td>RSK-06</td><td>Apply artifact ID conventions and traceability mapping from initiation onward.</td></tr>
+      <tr><td>RSK-07</td><td>State clearly that AI provides decision support while humans retain accountability.</td></tr>
+    </table>
+  </section>
+
+  <section class="doc-section" id="s16">
+    <h2 class="section-title">16. Dependencies</h2>
+    <table>
+      <tr><th>Dependency ID</th><th>Dependency</th></tr>
+      <tr><td>DEP-01</td><td>Availability of representative refund policy content for knowledge retrieval</td></tr>
+      <tr><td>DEP-02</td><td>Defined business rules for minimum booking and evidence completeness</td></tr>
+      <tr><td>DEP-03</td><td>Agreed lifecycle statuses and routing destinations</td></tr>
+      <tr><td>DEP-04</td><td>Stakeholder validation of the Sarah Johnson case study</td></tr>
+      <tr><td>DEP-05</td><td>Consistent SDLC artifact production across repository phases</td></tr>
+      <tr><td>DEP-06</td><td>Governance alignment on responsible AI usage in workflow support</td></tr>
+    </table>
+  </section>
+
+  <section class="doc-section" id="s17">
+    <h2 class="section-title">17. Functional Overview</h2>
+    <p>AeroAssist AI supports a refund request from intake through case readiness. The platform captures passenger request information, validates core identifiers, detects missing details and supporting documents, consults airline refund policies, produces an eligibility-oriented readiness assessment, generates concise summaries for reviewers, drafts reminders for unresolved gaps, and routes the case to the correct team while preserving lifecycle visibility.</p>
+    <div class="mermaid">
+flowchart TD
+    A[Passenger Request Intake] --> B[Booking Validation]
+    B --> C[Missing Info Detection]
+    C --> D[Policy Retrieval]
+    D --> E[Eligibility Evaluation]
+    E --> F[Readiness Summary]
+    C --> G[Reminder Drafting]
+    F --> H[Case Assignment]
+    H --> I[Lifecycle Tracking]
+    </div>
+  </section>
+
+  <section class="doc-section" id="s18">
+    <h2 class="section-title">18. High-Level Features</h2>
+    <table>
+      <tr><th>Feature ID</th><th>Feature</th></tr>
+      <tr><td>FEAT-01</td><td>Structured refund request capture</td></tr>
+      <tr><td>FEAT-02</td><td>Booking identifier and passenger detail validation</td></tr>
+      <tr><td>FEAT-03</td><td>Missing booking information detection</td></tr>
+      <tr><td>FEAT-04</td><td>Missing supporting document detection</td></tr>
+      <tr><td>FEAT-05</td><td>Airline refund policy retrieval</td></tr>
+      <tr><td>FEAT-06</td><td>Eligibility support assessment</td></tr>
+      <tr><td>FEAT-07</td><td>AI-powered readiness summary generation</td></tr>
+      <tr><td>FEAT-08</td><td>Personalized reminder draft generation</td></tr>
+      <tr><td>FEAT-09</td><td>Automated case assignment</td></tr>
+      <tr><td>FEAT-10</td><td>Request lifecycle monitoring</td></tr>
+    </table>
+  </section>
+
+  <section class="doc-section" id="s19">
+    <h2 class="section-title">19. High-Level AI Strategy</h2>
+    <p>The AI strategy for AeroAssist AI is to apply specialized, bounded AI assistance at distinct workflow stages rather than relying on a single generalized model for end-to-end adjudication. Each AI-supported activity is aligned to a discrete business outcome, structured inputs, and reviewable outputs. This strategy emphasizes explainability, modularity, and controlled orchestration.</p>
+    <h3>Key Principles</h3>
+    <ul>
+      <li>Use AI to augment human agents, not replace accountable human review.</li>
+      <li>Constrain AI tasks to business-specific functions with explicit responsibilities.</li>
+      <li>Preserve evidence references for policy retrieval and eligibility support outputs.</li>
+      <li>Favor structured summaries and workflow recommendations over opaque autonomous actions.</li>
+      <li>Embed traceability into prompts, outputs, and downstream artifacts.</li>
+    </ul>
+  </section>
+
+  <section class="doc-section" id="s20">
+    <h2 class="section-title">20. AI Agent Ecosystem</h2>
+    <table>
+      <tr><th>Agent ID</th><th>Agent Name</th><th>Responsibility</th></tr>
+      <tr><td>AGT-001</td><td>Requirement Agent</td><td>Supports capture and structuring of business and user requirements.</td></tr>
+      <tr><td>AGT-002</td><td>Architecture Agent</td><td>Shapes architectural direction, component boundaries, and design principles.</td></tr>
+      <tr><td>AGT-003</td><td>Database Agent</td><td>Defines conceptual data structures, entities, and information relationships.</td></tr>
+      <tr><td>AGT-004</td><td>Validation Agent</td><td>Validates booking data completeness and checks for missing mandatory information.</td></tr>
+      <tr><td>AGT-005</td><td>Policy Retrieval Agent</td><td>Retrieves and presents relevant airline refund policy information.</td></tr>
+      <tr><td>AGT-006</td><td>Eligibility Agent</td><td>Evaluates refund eligibility readiness using policy context and business rules.</td></tr>
+      <tr><td>AGT-007</td><td>Summary Agent</td><td>Produces concise, reviewer-oriented readiness summaries.</td></tr>
+      <tr><td>AGT-008</td><td>Assignment Agent</td><td>Determines routing destination based on case status and assessed outcome.</td></tr>
+      <tr><td>AGT-009</td><td>Reminder Agent</td><td>Generates personalized reminder drafts for missing information or documents.</td></tr>
+      <tr><td>AGT-010</td><td>Testing Agent</td><td>Supports structured test design, scenario validation, and quality evidence creation.</td></tr>
+      <tr><td>AGT-011</td><td>Traceability Agent</td><td>Maintains artifact mapping across requirements, design, implementation, and tests.</td></tr>
+      <tr><td>AGT-012</td><td>Quality Review Agent</td><td>Reviews completeness, quality standards, and governance alignment across deliverables.</td></tr>
+    </table>
+    <div class="mermaid">
+flowchart LR
+    RQ[Requirement Agent] --> AR[Architecture Agent]
+    RQ --> DB[Database Agent]
+    AR --> VA[Validation Agent]
+    DB --> VA
+    VA --> PR[Policy Retrieval Agent]
+    PR --> EL[Eligibility Agent]
+    EL --> SU[Summary Agent]
+    VA --> RM[Reminder Agent]
+    SU --> AS[Assignment Agent]
+    RQ --> TR[Traceability Agent]
+    AR --> TR
+    DB --> TR
+    VA --> TS[Testing Agent]
+    EL --> TS
+    SU --> QR[Quality Review Agent]
+    TR --> QR
+    TS --> QR
+    </div>
+  </section>
+
+  <section class="doc-section" id="s21">
+    <h2 class="section-title">21. SDLC Methodology</h2>
+    <p>AeroAssist AI will follow an AI-first, artifact-driven SDLC tailored for hackathon delivery while preserving enterprise discipline. The methodology is phase-based, with explicit progression from initiation and requirements through analysis, architecture, database design, technical specification, implementation planning, testing, traceability, and quality review.</p>
+    <h3>Core SDLC Characteristics</h3>
+    <ul>
+      <li>Documentation-led progression before implementation.</li>
+      <li>Traceable linkage across all major artifacts.</li>
+      <li>Use of AI agents to accelerate quality-controlled deliverable creation.</li>
+      <li>Formal review checkpoints at key phase transitions.</li>
+      <li>Clear distinction between conceptual design and implementation execution.</li>
+    </ul>
+  </section>
+
+  <section class="doc-section" id="s22">
+    <h2 class="section-title">22. Technology Stack</h2>
+    <table>
+      <tr><th>Layer</th><th>Planned Technology Direction</th></tr>
+      <tr><td>Frontend</td><td>Browser-based web interface using standard HTML, CSS, and JavaScript scaffolding</td></tr>
+      <tr><td>Backend</td><td>Python-based service layer scaffolding</td></tr>
+      <tr><td>Documentation</td><td>Markdown-based controlled SDLC artifacts</td></tr>
+      <tr><td>Knowledge Assets</td><td>Structured repository-hosted policy, prompt, and index assets</td></tr>
+      <tr><td>Testing Artifacts</td><td>Repository-based unit, integration, system, UAT, fixture, and report folders</td></tr>
+      <tr><td>Traceability</td><td>Catalogs, matrices, and evidence artifacts maintained in repository structure</td></tr>
+    </table>
+  </section>
+
+  <section class="doc-section" id="s23">
+    <h2 class="section-title">23. Architecture Principles</h2>
+    <ul>
+      <li>Business workflow clarity before technical complexity.</li>
+      <li>Separation of concerns across intake, validation, policy retrieval, assessment, summarization, routing, and tracking.</li>
+      <li>AI capabilities must be modular and independently governable.</li>
+      <li>Data structures and process states should be explicit and traceable.</li>
+      <li>Architecture decisions must support explainability and controlled evolution.</li>
+      <li>Repository organization must reflect SDLC accountability and reviewability.</li>
+    </ul>
+  </section>
+
+  <section class="doc-section" id="s24">
+    <h2 class="section-title">24. Security Principles</h2>
+    <ul>
+      <li>Protect passenger and booking information through least-privilege access assumptions.</li>
+      <li>Avoid unnecessary exposure of personally identifiable information in artifacts and outputs.</li>
+      <li>Treat policy and decision-support data as controlled internal information.</li>
+      <li>Preserve auditability of workflow actions and AI-assisted outputs.</li>
+      <li>Separate sensitive business context from generalized AI generation wherever feasible.</li>
+    </ul>
+  </section>
+
+  <section class="doc-section" id="s25">
+    <h2 class="section-title">25. Quality Principles</h2>
+    <ul>
+      <li>Completeness of required information before downstream progression.</li>
+      <li>Consistency in policy-aware readiness assessment.</li>
+      <li>Explainability of AI-assisted conclusions and summaries.</li>
+      <li>Traceability across artifacts and decisions.</li>
+      <li>Reviewability by human stakeholders at critical control points.</li>
+      <li>Professional documentation quality suitable for enterprise review.</li>
+    </ul>
+  </section>
+
+  <section class="doc-section" id="s26">
+    <h2 class="section-title">26. Deliverables</h2>
+    <table>
+      <tr><th>Deliverable ID</th><th>Deliverable</th></tr>
+      <tr><td>DEL-01</td><td>Project Charter</td></tr>
+      <tr><td>DEL-02</td><td>Problem Statement and Vision Artifacts</td></tr>
+      <tr><td>DEL-03</td><td>Requirement Engineering Artifacts</td></tr>
+      <tr><td>DEL-04</td><td>Analysis Artifacts</td></tr>
+      <tr><td>DEL-05</td><td>Architecture Design Artifacts</td></tr>
+      <tr><td>DEL-06</td><td>Database Design Artifacts</td></tr>
+      <tr><td>DEL-07</td><td>Story-to-Spec Decomposition Artifacts</td></tr>
+      <tr><td>DEL-08</td><td>Wireframe Artifacts</td></tr>
+      <tr><td>DEL-09</td><td>Technical Specification Artifacts</td></tr>
+      <tr><td>DEL-10</td><td>Implementation Planning Artifacts</td></tr>
+      <tr><td>DEL-11</td><td>Testing Artifacts</td></tr>
+      <tr><td>DEL-12</td><td>Traceability Matrices and Catalogs</td></tr>
+      <tr><td>DEL-13</td><td>Quality Review Artifacts</td></tr>
+    </table>
+  </section>
+
+  <section class="doc-section" id="s27">
+    <h2 class="section-title">27. Acceptance Criteria</h2>
+    <table>
+      <tr><th>ID</th><th>Acceptance Criterion</th></tr>
+      <tr><td>AC-01</td><td>The charter documents all mandated governance, scope, stakeholder, risk, and architectural sections.</td></tr>
+      <tr><td>AC-02</td><td>The business problem and case study are represented accurately and coherently.</td></tr>
+      <tr><td>AC-03</td><td>The AI agent ecosystem is defined with clear responsibilities.</td></tr>
+      <tr><td>AC-04</td><td>Traceability conventions and artifact ID standards are explicitly documented.</td></tr>
+      <tr><td>AC-05</td><td>The charter remains non-code and avoids implementation-level detail.</td></tr>
+      <tr><td>AC-06</td><td>The content is suitable for enterprise architecture review and hackathon submission.</td></tr>
+    </table>
+  </section>
+
+  <section class="doc-section" id="s28">
+    <h2 class="section-title">28. Project Timeline (Hackathon-Oriented)</h2>
+    <table>
+      <tr><th>Stage</th><th>Focus</th><th>Outcome</th></tr>
+      <tr><td>Stage 1</td><td>Project initiation</td><td>Charter, governance baseline, scope, and stakeholder alignment</td></tr>
+      <tr><td>Stage 2</td><td>Requirement engineering</td><td>Structured requirements, business rules, and user stories</td></tr>
+      <tr><td>Stage 3</td><td>Analysis and architecture</td><td>Functional decomposition and high-level architecture decisions</td></tr>
+      <tr><td>Stage 4</td><td>Data and technical design</td><td>Data model direction, interfaces, and specification artifacts</td></tr>
+      <tr><td>Stage 5</td><td>Solution assembly</td><td>Controlled implementation preparation and demo readiness</td></tr>
+      <tr><td>Stage 6</td><td>Testing and traceability</td><td>Test evidence, traceability matrices, and quality review</td></tr>
+      <tr><td>Stage 7</td><td>Final presentation</td><td>Review-ready submission and hackathon demonstration package</td></tr>
+    </table>
+  </section>
+
+  <section class="doc-section" id="s29">
+    <h2 class="section-title">29. Folder Structure Overview</h2>
+    <p>The repository has been organized to support phased artifact production and eventual implementation preparation.</p>
+    <pre class="tree">AeroAssist AI/
+├── docs/
+│   ├── decisions/
+│   ├── sdlc/
+│   │   ├── phase-00-project-initiation/
+│   │   ├── phase-01-requirement-engineering/
+│   │   ├── phase-02-analysis/
+│   │   ├── phase-03-architecture-design/
+│   │   ├── phase-04-database-design/
+│   │   ├── phase-05-story-to-spec/
+│   │   ├── phase-06-wireframes/
+│   │   ├── phase-07-technical-specifications/
+│   │   ├── phase-08-implementation/
+│   │   ├── phase-09-testing/
+│   │   ├── phase-10-traceability/
+│   │   └── phase-11-quality-review/
+│   ├── standards/
+│   └── templates/
+├── knowledge-base/
+│   ├── case-study/
+│   ├── indexes/
+│   ├── policies/
+│   └── prompts/
+├── src/
+│   ├── backend/
+│   └── frontend/
+├── tests/
+│   ├── fixtures/
+│   ├── integration/
+│   ├── reports/
+│   ├── system/
+│   ├── uat/
+│   └── unit/
+├── traceability/
+│   ├── catalogs/
+│   ├── evidence/
+│   └── matrices/
+├── config/
+└── scripts/</pre>
+  </section>
+
+  <section class="doc-section" id="s30">
+    <h2 class="section-title">30. Artifact Naming Standards</h2>
+    <p>Formal project artifacts will use controlled naming that begins with the SDLC phase and artifact purpose where applicable. Identifiers should be unique, stable, and traceable across dependent documents.</p>
+    <table>
+      <tr><th>Artifact Type</th><th>Prefix</th><th>Naming Intent</th></tr>
+      <tr><td>Requirement</td><td>REQ</td><td>Business and system requirement identifiers</td></tr>
+      <tr><td>User Story</td><td>US</td><td>User-centric backlog or scenario statements</td></tr>
+      <tr><td>Business Rule</td><td>BR</td><td>Policy or workflow rule definitions</td></tr>
+      <tr><td>Screen</td><td>SCR</td><td>Wireframe or UI artifact identifiers</td></tr>
+      <tr><td>API</td><td>API</td><td>Interface and service contract identifiers</td></tr>
+      <tr><td>Database</td><td>DB</td><td>Data model and schema artifact identifiers</td></tr>
+      <tr><td>Module</td><td>MOD</td><td>Logical solution component identifiers</td></tr>
+      <tr><td>Test Case</td><td>TC</td><td>Verification scenario identifiers</td></tr>
+      <tr><td>Prompt</td><td>PRM</td><td>AI prompt and prompt-template identifiers</td></tr>
+      <tr><td>Agent</td><td>AGT</td><td>AI agent identifiers</td></tr>
+    </table>
+    <h3>Recommended Convention</h3>
+    <ul>
+      <li>Prefix followed by zero-padded sequence number</li>
+      <li>Example forms include REQ-001, US-001, BR-001, SCR-001, API-001, DB-001, MOD-001, TC-001, PRM-001, and AGT-001</li>
+    </ul>
+  </section>
+
+  <section class="doc-section" id="s31">
+    <h2 class="section-title">31. Traceability Strategy</h2>
+    <p>AeroAssist AI will maintain end-to-end traceability from business intent through testing and quality review. The traceability strategy ensures that every major artifact can be linked backward to its originating driver and forward to its design, validation, and review outcomes.</p>
+    <h3>Traceability Principles</h3>
+    <ul>
+      <li>Link charter goals to requirements and business rules.</li>
+      <li>Map requirements to features, modules, and screens.</li>
+      <li>Map design artifacts to technical specifications and tests.</li>
+      <li>Preserve references between prompts, AI agents, and produced artifacts where relevant.</li>
+      <li>Maintain evidence in dedicated traceability catalogs, matrices, and review records.</li>
+    </ul>
+    <div class="mermaid">
+flowchart TD
+    CH[Charter Goals] --> RE[Requirements]
+    RE --> BR[Business Rules]
+    RE --> US[User Stories]
+    BR --> AR[Architecture and Data Design]
+    US --> SCR[Screen Artifacts]
+    AR --> API[API and Module Specs]
+    API --> TC[Test Cases]
+    SCR --> TC
+    TC --> EV[Evidence]
+    EV --> QR[Quality Review]
+    </div>
+  </section>
+
+  <section class="doc-section" id="s32">
+    <h2 class="section-title">32. AI Usage Strategy Across SDLC</h2>
+    <p>AI will be used as a governed accelerator across the SDLC rather than as an uncontrolled artifact generator. Each phase will define the intended AI contribution, the responsible agent role, and the expected review controls.</p>
+    <table>
+      <tr><th>SDLC Area</th><th>AI Usage Strategy</th></tr>
+      <tr><td>Initiation</td><td>Generate governance-ready charter and problem framing artifacts</td></tr>
+      <tr><td>Requirements</td><td>Assist with requirement extraction, normalization, and scenario articulation</td></tr>
+      <tr><td>Analysis</td><td>Support decomposition of workflows and domain understanding</td></tr>
+      <tr><td>Architecture</td><td>Generate option analysis and architectural viewpoints for review</td></tr>
+      <tr><td>Database Design</td><td>Propose conceptual data structures and information relationships</td></tr>
+      <tr><td>Story-to-Spec</td><td>Translate business stories into structured specifications</td></tr>
+      <tr><td>Testing</td><td>Generate scenario coverage and structured validation assets</td></tr>
+      <tr><td>Traceability</td><td>Maintain mappings between artifact classes</td></tr>
+      <tr><td>Quality Review</td><td>Evaluate completeness, coherence, and standards conformance</td></tr>
+    </table>
+  </section>
+
+  <section class="doc-section" id="s33">
+    <h2 class="section-title">33. Innovation Strategy</h2>
+    <p>AeroAssist AI differentiates itself by combining operational workflow assistance, policy-aware intelligence, and enterprise-style governance within a hackathon delivery model. Innovation is expressed not only through the use of AI, but through the separation of AI responsibilities into a coordinated ecosystem that produces auditable, review-ready outputs.</p>
+    <h3>Innovation Themes</h3>
+    <ul>
+      <li>Policy-informed decision support rather than generic text generation alone.</li>
+      <li>Case readiness optimization prior to reviewer engagement.</li>
+      <li>Personalized follow-up generation for missing passenger inputs.</li>
+      <li>Governance-conscious AI usage structured for enterprise review.</li>
+      <li>Artifact-centric traceability embedded from project initiation onward.</li>
+    </ul>
+  </section>
+
+  <section class="doc-section" id="s34">
+    <h2 class="section-title">34. Future Enhancements</h2>
+    <ul>
+      <li>Expand policy knowledge coverage for multiple airlines and refund scenarios.</li>
+      <li>Introduce deeper evidence validation and document classification support.</li>
+      <li>Add analytics for throughput, readiness quality, and routing effectiveness.</li>
+      <li>Incorporate multilingual communication drafting.</li>
+      <li>Extend lifecycle management to appeals and exception handling workflows.</li>
+      <li>Integrate with operational booking and service systems in later phases.</li>
+      <li>Add explainability dashboards for policy rationale and decision-support outputs.</li>
+    </ul>
+  </section>
+
+  <section class="doc-section" id="s35">
+    <h2 class="section-title">35. Approval Section</h2>
+    <table>
+      <tr><th>Role</th><th>Approval Authority</th><th>Status</th></tr>
+      <tr><td>Business Sponsor</td><td>Sponsor Representative</td><td><span class="status-pending">Pending Approval</span></td></tr>
+      <tr><td>Product Owner</td><td>Product Representative</td><td><span class="status-pending">Pending Approval</span></td></tr>
+      <tr><td>Solution Architect</td><td>Architecture Representative</td><td><span class="status-pending">Pending Approval</span></td></tr>
+      <tr><td>Enterprise Architect</td><td>Architecture Review Authority</td><td><span class="status-pending">Pending Approval</span></td></tr>
+      <tr><td>Quality Review Lead</td><td>Quality Representative</td><td><span class="status-pending">Pending Approval</span></td></tr>
+    </table>
+  </section>
+
+  <section class="doc-section" id="sA">
+    <h2 class="section-title">Appendix A — Case Study Summary</h2>
+    <p>Passenger Sarah Johnson voluntarily cancels a Chennai to London trip. Available information includes passenger details, PNR, and ticket number. The original payment method is missing. AeroAssist AI is expected to retrieve booking information, review applicable airline refund policy, determine readiness and eligibility support status, generate a case summary, create follow-up guidance for the missing payment detail if required, and route the case to the Refund Team.</p>
+  </section>
+
+  <section class="doc-section" id="sB">
+    <h2 class="section-title">Appendix B — Charter Summary Statement</h2>
+    <p>AeroAssist AI is chartered as an AI-powered airline refund eligibility and case readiness platform intended to improve preparation quality, workflow consistency, and operational efficiency for refund handling. The initiative emphasizes bounded AI assistance, enterprise-style traceability, and reviewable governance while remaining appropriately scoped for hackathon delivery.</p>
+  </section>
+
+  <footer>
+    Project Charter — AeroAssist AI · CHR-001 · Version 1.0.0 · Draft for Architecture Review Board Submission<br/>
+    <a class="back-to-top" href="#s1">↑ Back to top</a>
+  </footer>
+
+</div>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose', flowchart: { htmlLabels: true } });
+</script>
+</body>
+</html>

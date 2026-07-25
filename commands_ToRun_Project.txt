@@ -1,0 +1,9 @@
+To run Backend
+Go to the project root, then:
+  PYTHONPATH=src/backend uvicorn app.main:app --reload
+Run in UI : http://127.0.0.1:8000/docs
+
+To run Frontend
+From the project root:
+  python -m http.server 8080
+Then open : http://localhost:8080/src/frontend/

@@ -1,0 +1,31 @@
+Frontend
+HTML5
+CSS3
+Vanilla JavaScript (ES6+)
+Fetch API
+Responsive Web Design
+CSS Grid
+Flexbox
+Backend
+Python 3.12
+FastAPI
+Uvicorn (ASGI Server)
+Database
+SQLite
+SQLAlchemy ORM
+Data Validation
+Pydantic v2
+Pydantic Settings
+AI Integration
+OpenAI Compatible API
+TCS GenAI Lab (OpenAI Compatible Endpoint)
+Custom AI Validation Agent
+Custom AI Refund Review Agent
+Custom Code Review Agent
+AI Concepts Used
+Prompt Engineering
+AI-assisted Decision Support
+Rule + AI Hybrid Architecture
+AI Generated Refund Explanation
+AI Validation Summary
+AI Recommendation Engine

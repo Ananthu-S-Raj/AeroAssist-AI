@@ -1,0 +1,52 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "EligibilityAssessment",
+  "type": "object",
+  "required": ["eligibility", "confidence", "reasoning", "reasoning_steps", "policy_references", "missing_information", "next_action"],
+  "properties": {
+    "eligibility": {
+      "type": "string",
+      "enum": ["eligible", "ineligible", "manual_review"],
+      "description": "The eligibility determination"
+    },
+    "confidence": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Confidence in the assessment"
+    },
+    "reasoning": {
+      "type": "string",
+      "description": "Concise explanation of the assessment"
+    },
+    "reasoning_steps": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Step-by-step reasoning steps"
+    },
+    "policy_references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["chunk_id", "policy_code", "policy_title", "section", "rule_summary"],
+        "properties": {
+          "chunk_id": { "type": "integer", "description": "ID of the chunk from policy context" },
+          "policy_code": { "type": "string" },
+          "policy_title": { "type": "string" },
+          "section": { "type": "string" },
+          "rule_summary": { "type": "string" },
+          "similarity_score": { "type": "number", "minimum": 0, "maximum": 1 },
+          "page": { "type": "integer" },
+          "version": { "type": "string" }
+        }
+      }
+    },
+    "missing_information": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "next_action": {
+      "type": "string"
+    }
+  }
+}

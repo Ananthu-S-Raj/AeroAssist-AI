@@ -1,0 +1,43 @@
+Fare Rule FR-203
+
+Cancellation 30+ days:
+95% refund
+
+15–30 days:
+85% refund
+
+7–14 days:
+70% refund
+
+48 hours–7 days:
+50% refund
+
+Less than 48 hours:
+25% refund
+
+After departure:
+0% refund
+
+Seat fee:
+Non-refundable
+
+Meal charges:
+Non-refundable
+
+Insurance:
+Refundable
+
+Airport taxes:
+Refundable
+
+Medical emergency:
+100% refund
+
+Airline cancellation:
+100% refund
+
+Weather cancellation:
+100% refund
+
+Government restriction:
+100% refund

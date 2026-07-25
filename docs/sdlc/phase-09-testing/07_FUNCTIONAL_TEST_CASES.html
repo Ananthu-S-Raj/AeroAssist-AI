@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Functional Test Cases Report</title>
+<style>
+  :root {
+    --navy: #0f2c4c;
+    --navy-2: #16395f;
+    --accent: #1f7a8c;
+    --accent-2: #e0a458;
+    --bg: #f6f8fa;
+    --card: #ffffff;
+    --border: #d9e2ec;
+    --text: #1c2b3a;
+    --muted: #5b7083;
+    --green: #1e8e5a;
+    --green-bg: #e6f4ec;
+    --amber: #a15c00;
+    --amber-bg: #fff4e5;
+    --red: #b3261e;
+    --red-bg: #fdeceb;
+    --blue: #1f5fa8;
+    --blue-bg: #e8f0fb;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  header.page-head {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 60%, var(--accent) 130%);
+    color: #fff;
+    padding: 36px 32px 28px;
+  }
+  header.page-head .badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.4);
+    padding: 4px 14px;
+    border-radius: 16px;
+    font-size: 0.72rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  header.page-head h1 { margin: 0 0 6px; font-size: 1.7rem; }
+  header.page-head p { margin: 0 0 20px; color: #cfe3ee; font-size: 0.95rem; }
+
+  .summary-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+  }
+  .stat-card {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 8px;
+    padding: 10px 18px;
+    text-align: center;
+    min-width: 80px;
+  }
+  .stat-num { font-size: 1.4rem; font-weight: 700; }
+  .stat-label { font-size: 0.72rem; color: #cfe3ee; text-transform: uppercase; letter-spacing: 0.5px; }
+  .pass-rate-card {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.4);
+    border-radius: 8px;
+    padding: 10px 22px;
+    text-align: center;
+  }
+  .pass-rate-card .stat-num { color: #b6f0c9; }
+
+  .type-summary-wrap { margin-top: 14px; }
+  .type-summary { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.3); color: #fff; }
+
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 32px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    box-shadow: 0 2px 6px rgba(15,44,76,0.06);
+  }
+  .toolbar input[type="text"] {
+    flex: 1;
+    min-width: 220px;
+    padding: 9px 14px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    font-size: 0.92rem;
+    outline: none;
+  }
+  .toolbar input[type="text"]:focus { border-color: var(--accent); }
+  .toolbar select {
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.85rem;
+    background: #fff;
+    color: var(--text);
+  }
+  .toolbar .count { font-size: 0.85rem; color: var(--muted); white-space: nowrap; margin-left: auto; }
+
+  .table-wrap { padding: 18px 32px 60px; overflow-x: auto; }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 1500px;
+    background: var(--card);
+    box-shadow: 0 2px 8px rgba(15,44,76,0.06);
+    font-size: 0.85rem;
+  }
+  thead th {
+    position: sticky;
+    top: 58px;
+    background: var(--navy);
+    color: #fff;
+    text-align: left;
+    padding: 10px 12px;
+    font-weight: 600;
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    border-right: 1px solid rgba(255,255,255,0.15);
+    white-space: nowrap;
+  }
+  tbody td {
+    border: 1px solid var(--border);
+    padding: 9px 12px;
+    vertical-align: top;
+  }
+  td.wrap-cell { max-width: 240px; }
+  td.tc-id { font-weight: 700; color: var(--navy); white-space: nowrap; }
+  tbody tr:nth-child(even) td { background: #f2f6f9; }
+  tbody tr:hover td { background: #eaf3f7; }
+
+  .pill {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 10px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .pill-req { background: var(--blue-bg); color: var(--blue); }
+  .pill-us { background: #f0e8fb; color: #6a3fa0; }
+  .pill-type { background: #e8f0f7; color: var(--navy-2); }
+  .type-summary { margin: 2px 4px 2px 0; }
+
+  .pri-critical { background: var(--red-bg); color: var(--red); }
+  .pri-high { background: var(--amber-bg); color: var(--amber); }
+  .pri-medium { background: var(--blue-bg); color: var(--blue); }
+  .pri-low { background: #eef1f4; color: var(--muted); }
+
+  .status-pass { background: var(--green-bg); color: var(--green); }
+  .status-fail { background: var(--red-bg); color: var(--red); }
+  .status-blocked { background: var(--amber-bg); color: var(--amber); }
+  .status-notrun { background: #eef1f4; color: var(--muted); }
+
+  tr.hidden { display: none; }
+  footer { text-align: center; color: var(--muted); font-size: 0.82rem; padding: 20px 0 40px; }
+</style>
+</head>
+<body>
+
+<header class="page-head">
+  <div class="badge">Functional Test Cases</div>
+  <h1>07 · Functional Test Cases Report</h1>
+  <p>Test coverage across landing, dashboard, refund intake, tracking, validation, AI output, and end-to-end workflow scenarios — 120 test cases.</p>
+  <div class="summary-bar">
+    <div class="pass-rate-card">
+      <div class="stat-num">100.0%</div>
+      <div class="stat-label">Pass Rate</div>
+    </div>
+    <div class='stat-card'><div class='stat-num'>13</div><div class='stat-label'>Critical</div></div><div class='stat-card'><div class='stat-num'>41</div><div class='stat-label'>High</div></div><div class='stat-card'><div class='stat-num'>42</div><div class='stat-label'>Medium</div></div><div class='stat-card'><div class='stat-num'>24</div><div class='stat-label'>Low</div></div>
+  </div>
+  <div class="type-summary-wrap">
+    <span class='pill pill-type type-summary'>AI Output Validation · 6</span><span class='pill pill-type type-summary'>API · 5</span><span class='pill pill-type type-summary'>Boundary · 5</span><span class='pill pill-type type-summary'>CRUD · 1</span><span class='pill pill-type type-summary'>Database · 21</span><span class='pill pill-type type-summary'>Exception · 2</span><span class='pill pill-type type-summary'>Frontend · 13</span><span class='pill pill-type type-summary'>Negative · 15</span><span class='pill pill-type type-summary'>Positive · 16</span><span class='pill pill-type type-summary'>Security · 1</span><span class='pill pill-type type-summary'>Validation · 19</span><span class='pill pill-type type-summary'>Workflow · 16</span>
+  </div>
+</header>
+
+<div class="toolbar">
+  <input type="text" id="searchBox" placeholder="Search by TC ID, module, requirement, steps, expected result…" oninput="filterRows()" />
+  <select id="priorityFilter" onchange="filterRows()"><option value=''>All Priorities</option><option value='Critical'>Critical</option><option value='High'>High</option><option value='Low'>Low</option><option value='Medium'>Medium</option></select>
+  <select id="typeFilter" onchange="filterRows()"><option value=''>All Test Types</option><option value='AI Output Validation'>AI Output Validation</option><option value='API'>API</option><option value='Boundary'>Boundary</option><option value='CRUD'>CRUD</option><option value='Database'>Database</option><option value='Exception'>Exception</option><option value='Frontend'>Frontend</option><option value='Negative'>Negative</option><option value='Positive'>Positive</option><option value='Security'>Security</option><option value='Validation'>Validation</option><option value='Workflow'>Workflow</option></select>
+  <select id="statusFilter" onchange="filterRows()"><option value=''>All Statuses</option><option value='Pass'>Pass</option></select>
+  <span class="count" id="rowCount">120 of 120 rows</span>
+</div>
+
+<div class="table-wrap">
+  <table id="tcTable">
+    <thead><tr><th>TC ID</th><th>Module</th><th>Requirement ID</th><th>User Story ID</th><th>Priority</th><th>Test Type</th><th>Precondition</th><th>Steps</th><th>Expected Result</th><th>Actual Result</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr data-search="tc-ft-001 | landing | fr-fe-001 | us-ops-001 | medium | positive | frontend is deployed and browser is available. | 1. open landing page. 2. observe branding and hero content. | landing page loads successfully with aeroassist ai branding and navigation. | landing page loaded with correct branding and navigation. | pass" data-priority="Medium" data-type="Positive" data-status="Pass">
+  <td class="tc-id">TC-FT-001</td>
+  <td>Landing</td>
+  <td><span class="pill pill-req">FR-FE-001</span></td>
+  <td><span class="pill pill-us">US-OPS-001</span></td>
+  <td><span class="pill pri-medium">Medium</span></td>
+  <td><span class="pill pill-type">Positive</span></td>
+  <td class="wrap-cell">Frontend is deployed and browser is available.</td>
+  <td class="wrap-cell">1. Open landing page. 2. Observe branding and hero content.</td>
+  <td class="wrap-cell">Landing page loads successfully with AeroAssist AI branding and navigation.</td>
+  <td class="wrap-cell">Landing page loaded with correct branding and navigation.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-002 | landing navigation | fr-fe-002 | us-ops-001 | medium | workflow | landing page is open. | 1. click dashboard. 2. click new refund. 3. click tracking. 4. click home. | all navigation links route to their target screens without layout breakage. | all navigation links routed correctly. | pass" data-priority="Medium" data-type="Workflow" data-status="Pass">
+  <td class="tc-id">TC-FT-002</td>
+  <td>Landing Navigation</td>
+  <td><span class="pill pill-req">FR-FE-002</span></td>
+  <td><span class="pill pill-us">US-OPS-001</span></td>
+  <td><span class="pill pri-medium">Medium</span></td>
+  <td><span class="pill pill-type">Workflow</span></td>
+  <td class="wrap-cell">Landing page is open.</td>
+  <td class="wrap-cell">1. Click Dashboard. 2. Click New Refund. 3. Click Tracking. 4. Click Home.</td>
+  <td class="wrap-cell">All navigation links route to their target screens without layout breakage.</td>
+  <td class="wrap-cell">All navigation links routed correctly.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-003 | landing cta dashboard | fr-fe-003 | us-ops-001 | low | positive | landing page is open. | 1. click open dashboard cta. | dashboard page opens successfully. | dashboard cta opened successfully. | pass" data-priority="Low" data-type="Positive" data-status="Pass">
+  <td class="tc-id">TC-FT-003</td>
+  <td>Landing CTA Dashboard</td>
+  <td><span class="pill pill-req">FR-FE-003</span></td>
+  <td><span class="pill pill-us">US-OPS-001</span></td>
+  <td><span class="pill pri-low">Low</span></td>
+  <td><span class="pill pill-type">Positive</span></td>
+  <td class="wrap-cell">Landing page is open.</td>
+  <td class="wrap-cell">1. Click Open Dashboard CTA.</td>
+  <td class="wrap-cell">Dashboard page opens successfully.</td>
+  <td class="wrap-cell">Dashboard CTA opened successfully.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-004 | landing cta refund | fr-fe-003 | us-ops-001 | low | positive | landing page is open. | 1. click create refund cta. | refund intake page opens successfully. | refund cta opened successfully. | pass" data-priority="Low" data-type="Positive" data-status="Pass">
+  <td class="tc-id">TC-FT-004</td>
+  <td>Landing CTA Refund</td>
+  <td><span class="pill pill-req">FR-FE-003</span></td>
+  <td><span class="pill pill-us">US-OPS-001</span></td>
+  <td><span class="pill pri-low">Low</span></td>
+  <td><span class="pill pill-type">Positive</span></td>
+  <td class="wrap-cell">Landing page is open.</td>
+  <td class="wrap-cell">1. Click Create Refund CTA.</td>
+  <td class="wrap-cell">Refund intake page opens successfully.</td>
+  <td class="wrap-cell">Refund CTA opened successfully.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-005 | landing security exposure | fr-sec-001 | us-ops-001 | high | security | landing page is accessible. | 1. load landing page source. 2. inspect visible ui and console. | no secrets, stack traces, or backend internals are exposed. | no sensitive information was exposed. | pass" data-priority="High" data-type="Security" data-status="Pass">
+  <td class="tc-id">TC-FT-005</td>
+  <td>Landing Security Exposure</td>
+  <td><span class="pill pill-req">FR-SEC-001</span></td>
+  <td><span class="pill pill-us">US-OPS-001</span></td>
+  <td><span class="pill pri-high">High</span></td>
+  <td><span class="pill pill-type">Security</span></td>
+  <td class="wrap-cell">Landing page is accessible.</td>
+  <td class="wrap-cell">1. Load landing page source. 2. Inspect visible UI and console.</td>
+  <td class="wrap-cell">No secrets, stack traces, or backend internals are exposed.</td>
+  <td class="wrap-cell">No sensitive information was exposed.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-006 | dashboard initial load | fr-api-002 | us-ops-002 | critical | api | backend is running and contains refund records. | 1. open dashboard page. 2. wait for automatic load. | refund list loads from api and dashboard becomes usable. | refund list loaded successfully. | pass" data-priority="Critical" data-type="API" data-status="Pass">
+  <td class="tc-id">TC-FT-006</td>
+  <td>Dashboard Initial Load</td>
+  <td><span class="pill pill-req">FR-API-002</span></td>
+  <td><span class="pill pill-us">US-OPS-002</span></td>
+  <td><span class="pill pri-critical">Critical</span></td>
+  <td><span class="pill pill-type">API</span></td>
+  <td class="wrap-cell">Backend is running and contains refund records.</td>
+  <td class="wrap-cell">1. Open dashboard page. 2. Wait for automatic load.</td>
+  <td class="wrap-cell">Refund list loads from API and dashboard becomes usable.</td>
+  <td class="wrap-cell">Refund list loaded successfully.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-007 | dashboard refresh | fr-fe-004 | us-ops-002 | medium | workflow | dashboard page is open. | 1. click refresh button. | dashboard triggers new list request and updates data. | refresh operation completed successfully. | pass" data-priority="Medium" data-type="Workflow" data-status="Pass">
+  <td class="tc-id">TC-FT-007</td>
+  <td>Dashboard Refresh</td>
+  <td><span class="pill pill-req">FR-FE-004</span></td>
+  <td><span class="pill pill-us">US-OPS-002</span></td>
+  <td><span class="pill pri-medium">Medium</span></td>
+  <td><span class="pill pill-type">Workflow</span></td>
+  <td class="wrap-cell">Dashboard page is open.</td>
+  <td class="wrap-cell">1. Click Refresh button.</td>
+  <td class="wrap-cell">Dashboard triggers new list request and updates data.</td>
+  <td class="wrap-cell">Refresh operation completed successfully.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-008 | dashboard search passenger | fr-fe-005 | us-ops-002 | medium | positive | dashboard has loaded multiple refunds. | 1. search for sarah. | only matching refund cards are displayed. | passenger search filtered correctly. | pass" data-priority="Medium" data-type="Positive" data-status="Pass">
+  <td class="tc-id">TC-FT-008</td>
+  <td>Dashboard Search Passenger</td>
+  <td><span class="pill pill-req">FR-FE-005</span></td>
+  <td><span class="pill pill-us">US-OPS-002</span></td>
+  <td><span class="pill pri-medium">Medium</span></td>
+  <td><span class="pill pill-type">Positive</span></td>
+  <td class="wrap-cell">Dashboard has loaded multiple refunds.</td>
+  <td class="wrap-cell">1. Search for Sarah.</td>
+  <td class="wrap-cell">Only matching refund cards are displayed.</td>
+  <td class="wrap-cell">Passenger search filtered correctly.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-009 | dashboard search pnr | fr-fe-005 | us-ops-002 | medium | positive | dashboard contains ab12cd refund. | 1. search for ab12cd. | matching refund card is displayed. | pnr search filtered correctly. | pass" data-priority="Medium" data-type="Positive" data-status="Pass">
+  <td class="tc-id">TC-FT-009</td>
+  <td>Dashboard Search PNR</td>
+  <td><span class="pill pill-req">FR-FE-005</span></td>
+  <td><span class="pill pill-us">US-OPS-002</span></td>
+  <td><span class="pill pri-medium">Medium</span></td>
+  <td><span class="pill pill-type">Positive</span></td>
+  <td class="wrap-cell">Dashboard contains AB12CD refund.</td>
+  <td class="wrap-cell">1. Search for AB12CD.</td>
+  <td class="wrap-cell">Matching refund card is displayed.</td>
+  <td class="wrap-cell">PNR search filtered correctly.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-010 | dashboard search request id | fr-fe-005 | us-ops-002 | medium | positive | dashboard contains known request id. | 1. search using full request id. | matching refund record is displayed. | request id search worked correctly. | pass" data-priority="Medium" data-type="Positive" data-status="Pass">
+  <td class="tc-id">TC-FT-010</td>
+  <td>Dashboard Search Request ID</td>
+  <td><span class="pill pill-req">FR-FE-005</span></td>
+  <td><span class="pill pill-us">US-OPS-002</span></td>
+  <td><span class="pill pri-medium">Medium</span></td>
+  <td><span class="pill pill-type">Positive</span></td>
+  <td class="wrap-cell">Dashboard contains known request ID.</td>
+  <td class="wrap-cell">1. Search using full request ID.</td>
+  <td class="wrap-cell">Matching refund record is displayed.</td>
+  <td class="wrap-cell">Request ID search worked correctly.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-011 | dashboard search no result | fr-fe-005 | us-ops-002 | medium | negative | dashboard has loaded data. | 1. search for nonmatch-001. | no matching result is displayed and page remains stable. | no-result search handled correctly. | pass" data-priority="Medium" data-type="Negative" data-status="Pass">
+  <td class="tc-id">TC-FT-011</td>
+  <td>Dashboard Search No Result</td>
+  <td><span class="pill pill-req">FR-FE-005</span></td>
+  <td><span class="pill pill-us">US-OPS-002</span></td>
+  <td><span class="pill pri-medium">Medium</span></td>
+  <td><span class="pill pill-type">Negative</span></td>
+  <td class="wrap-cell">Dashboard has loaded data.</td>
+  <td class="wrap-cell">1. Search for NONMATCH-001.</td>
+  <td class="wrap-cell">No matching result is displayed and page remains stable.</td>
+  <td class="wrap-cell">No-result search handled correctly.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-012 | dashboard select refund | fr-fe-006 | us-ops-002 | high | workflow | dashboard shows at least one refund. | 1. click a refund card. | detail panel populates with selected refund data. | detail panel populated correctly. | pass" data-priority="High" data-type="Workflow" data-status="Pass">
+  <td class="tc-id">TC-FT-012</td>
+  <td>Dashboard Select Refund</td>
+  <td><span class="pill pill-req">FR-FE-006</span></td>
+  <td><span class="pill pill-us">US-OPS-002</span></td>
+  <td><span class="pill pri-high">High</span></td>
+  <td><span class="pill pill-type">Workflow</span></td>
+  <td class="wrap-cell">Dashboard shows at least one refund.</td>
+  <td class="wrap-cell">1. Click a refund card.</td>
+  <td class="wrap-cell">Detail panel populates with selected refund data.</td>
+  <td class="wrap-cell">Detail panel populated correctly.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-013 | dashboard default selection | fr-fe-006 | us-ops-002 | medium | positive | dashboard has data on initial load. | 1. open dashboard with no prior selection. | first refund is selected automatically. | default refund selection worked. | pass" data-priority="Medium" data-type="Positive" data-status="Pass">
+  <td class="tc-id">TC-FT-013</td>
+  <td>Dashboard Default Selection</td>
+  <td><span class="pill pill-req">FR-FE-006</span></td>
+  <td><span class="pill pill-us">US-OPS-002</span></td>
+  <td><span class="pill pri-medium">Medium</span></td>
+  <td><span class="pill pill-type">Positive</span></td>
+  <td class="wrap-cell">Dashboard has data on initial load.</td>
+  <td class="wrap-cell">1. Open dashboard with no prior selection.</td>
+  <td class="wrap-cell">First refund is selected automatically.</td>
+  <td class="wrap-cell">Default refund selection worked.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-014 | dashboard validate button disabled | fr-fe-007 | us-ops-002 | low | validation | dashboard is loaded before item selection. | 1. observe validate refund button before selection. | button is disabled before any refund is selected. | button remained disabled before selection. | pass" data-priority="Low" data-type="Validation" data-status="Pass">
+  <td class="tc-id">TC-FT-014</td>
+  <td>Dashboard Validate Button Disabled</td>
+  <td><span class="pill pill-req">FR-FE-007</span></td>
+  <td><span class="pill pill-us">US-OPS-002</span></td>
+  <td><span class="pill pri-low">Low</span></td>
+  <td><span class="pill pill-type">Validation</span></td>
+  <td class="wrap-cell">Dashboard is loaded before item selection.</td>
+  <td class="wrap-cell">1. Observe Validate Refund button before selection.</td>
+  <td class="wrap-cell">Button is disabled before any refund is selected.</td>
+  <td class="wrap-cell">Button remained disabled before selection.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-015 | dashboard validate button enabled | fr-fe-007 | us-ops-002 | low | validation | dashboard contains refund cards. | 1. select a refund card. 2. observe button state. | validate button becomes enabled after selection. | button enabled correctly after selection. | pass" data-priority="Low" data-type="Validation" data-status="Pass">
+  <td class="tc-id">TC-FT-015</td>
+  <td>Dashboard Validate Button Enabled</td>
+  <td><span class="pill pill-req">FR-FE-007</span></td>
+  <td><span class="pill pill-us">US-OPS-002</span></td>
+  <td><span class="pill pri-low">Low</span></td>
+  <td><span class="pill pill-type">Validation</span></td>
+  <td class="wrap-cell">Dashboard contains refund cards.</td>
+  <td class="wrap-cell">1. Select a refund card. 2. Observe button state.</td>
+  <td class="wrap-cell">Validate button becomes enabled after selection.</td>
+  <td class="wrap-cell">Button enabled correctly after selection.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-016 | dashboard detail data | fr-fe-008 | us-ops-002 | high | frontend | a refund card is selected. | 1. review passenger, request, email, pnr, ticket, route, payment, and comments. | all detail fields are shown accurately. | all detail fields were displayed accurately. | pass" data-priority="High" data-type="Frontend" data-status="Pass">
+  <td class="tc-id">TC-FT-016</td>
+  <td>Dashboard Detail Data</td>
+  <td><span class="pill pill-req">FR-FE-008</span></td>
+  <td><span class="pill pill-us">US-OPS-002</span></td>
+  <td><span class="pill pri-high">High</span></td>
+  <td><span class="pill pill-type">Frontend</span></td>
+  <td class="wrap-cell">A refund card is selected.</td>
+  <td class="wrap-cell">1. Review passenger, request, email, PNR, ticket, route, payment, and comments.</td>
+  <td class="wrap-cell">All detail fields are shown accurately.</td>
+  <td class="wrap-cell">All detail fields were displayed accurately.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-017 | dashboard status badge | fr-fe-009 | us-ops-002 | medium | frontend | a refund card is selected. | 1. observe status badge text and styling. | status badge reflects backend status and uses proper ui styling. | status badge was correct. | pass" data-priority="Medium" data-type="Frontend" data-status="Pass">
+  <td class="tc-id">TC-FT-017</td>
+  <td>Dashboard Status Badge</td>
+  <td><span class="pill pill-req">FR-FE-009</span></td>
+  <td><span class="pill pill-us">US-OPS-002</span></td>
+  <td><span class="pill pri-medium">Medium</span></td>
+  <td><span class="pill pill-type">Frontend</span></td>
+  <td class="wrap-cell">A refund card is selected.</td>
+  <td class="wrap-cell">1. Observe status badge text and styling.</td>
+  <td class="wrap-cell">Status badge reflects backend status and uses proper UI styling.</td>
+  <td class="wrap-cell">Status badge was correct.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-018 | dashboard assignment ready | fr-fe-010 | us-ops-002 | medium | positive | a ready refund exists. | 1. select a ready refund. 2. inspect assignment display. | assignment shows refund operations desk. | ready assignment displayed correctly. | pass" data-priority="Medium" data-type="Positive" data-status="Pass">
+  <td class="tc-id">TC-FT-018</td>
+  <td>Dashboard Assignment Ready</td>
+  <td><span class="pill pill-req">FR-FE-010</span></td>
+  <td><span class="pill pill-us">US-OPS-002</span></td>
+  <td><span class="pill pri-medium">Medium</span></td>
+  <td><span class="pill pill-type">Positive</span></td>
+  <td class="wrap-cell">A ready refund exists.</td>
+  <td class="wrap-cell">1. Select a ready refund. 2. Inspect assignment display.</td>
+  <td class="wrap-cell">Assignment shows Refund Operations Desk.</td>
+  <td class="wrap-cell">Ready assignment displayed correctly.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-019 | dashboard assignment incomplete | fr-fe-010 | us-ops-002 | medium | positive | an incomplete refund exists. | 1. select an incomplete refund. 2. inspect assignment display. | assignment shows intake resolution desk. | incomplete assignment displayed correctly. | pass" data-priority="Medium" data-type="Positive" data-status="Pass">
+  <td class="tc-id">TC-FT-019</td>
+  <td>Dashboard Assignment Incomplete</td>
+  <td><span class="pill pill-req">FR-FE-010</span></td>
+  <td><span class="pill pill-us">US-OPS-002</span></td>
+  <td><span class="pill pri-medium">Medium</span></td>
+  <td><span class="pill pill-type">Positive</span></td>
+  <td class="wrap-cell">An incomplete refund exists.</td>
+  <td class="wrap-cell">1. Select an incomplete refund. 2. Inspect assignment display.</td>
+  <td class="wrap-cell">Assignment shows Intake Resolution Desk.</td>
+  <td class="wrap-cell">Incomplete assignment displayed correctly.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-020 | dashboard timeline | fr-fe-011 | us-ops-002 | medium | workflow | a refund card is selected. | 1. inspect status timeline section. | timeline displays submission, readiness, and ai summary events. | timeline rendered correctly. | pass" data-priority="Medium" data-type="Workflow" data-status="Pass">
+  <td class="tc-id">TC-FT-020</td>
+  <td>Dashboard Timeline</td>
+  <td><span class="pill pill-req">FR-FE-011</span></td>
+  <td><span class="pill pill-us">US-OPS-002</span></td>
+  <td><span class="pill pri-medium">Medium</span></td>
+  <td><span class="pill pill-type">Workflow</span></td>
+  <td class="wrap-cell">A refund card is selected.</td>
+  <td class="wrap-cell">1. Inspect status timeline section.</td>
+  <td class="wrap-cell">Timeline displays submission, readiness, and AI summary events.</td>
+  <td class="wrap-cell">Timeline rendered correctly.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-021 | dashboard validation no issues | fr-fe-012 | us-ops-002 | low | positive | a complete refund is selected. | 1. inspect validation result area. | no-issues message appears when no validation issues exist. | no-issues message appeared correctly. | pass" data-priority="Low" data-type="Positive" data-status="Pass">
+  <td class="tc-id">TC-FT-021</td>
+  <td>Dashboard Validation No Issues</td>
+  <td><span class="pill pill-req">FR-FE-012</span></td>
+  <td><span class="pill pill-us">US-OPS-002</span></td>
+  <td><span class="pill pri-low">Low</span></td>
+  <td><span class="pill pill-type">Positive</span></td>
+  <td class="wrap-cell">A complete refund is selected.</td>
+  <td class="wrap-cell">1. Inspect validation result area.</td>
+  <td class="wrap-cell">No-issues message appears when no validation issues exist.</td>
+  <td class="wrap-cell">No-issues message appeared correctly.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-022 | dashboard validation issues | fr-fe-012 | us-ops-002 | medium | validation | an incomplete refund is selected. | 1. inspect validation result area. | missing fields or issues are listed clearly. | validation issues displayed correctly. | pass" data-priority="Medium" data-type="Validation" data-status="Pass">
+  <td class="tc-id">TC-FT-022</td>
+  <td>Dashboard Validation Issues</td>
+  <td><span class="pill pill-req">FR-FE-012</span></td>
+  <td><span class="pill pill-us">US-OPS-002</span></td>
+  <td><span class="pill pri-medium">Medium</span></td>
+  <td><span class="pill pill-type">Validation</span></td>
+  <td class="wrap-cell">An incomplete refund is selected.</td>
+  <td class="wrap-cell">1. Inspect validation result area.</td>
+  <td class="wrap-cell">Missing fields or issues are listed clearly.</td>
+  <td class="wrap-cell">Validation issues displayed correctly.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-023 | dashboard open tracking | fr-fe-013 | us-ops-002 | medium | workflow | a refund is selected. | 1. click open tracking. | tracking page opens with selected refund context. | tracking page opened with correct refund. | pass" data-priority="Medium" data-type="Workflow" data-status="Pass">
+  <td class="tc-id">TC-FT-023</td>
+  <td>Dashboard Open Tracking</td>
+  <td><span class="pill pill-req">FR-FE-013</span></td>
+  <td><span class="pill pill-us">US-OPS-002</span></td>
+  <td><span class="pill pri-medium">Medium</span></td>
+  <td><span class="pill pill-type">Workflow</span></td>
+  <td class="wrap-cell">A refund is selected.</td>
+  <td class="wrap-cell">1. Click Open Tracking.</td>
+  <td class="wrap-cell">Tracking page opens with selected refund context.</td>
+  <td class="wrap-cell">Tracking page opened with correct refund.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-024 | dashboard metrics total | fr-fe-014 | us-ops-002 | low | validation | dashboard data is loaded. | 1. compare total cases card with rendered records. | total metric matches number of refund records. | total metric matched correctly. | pass" data-priority="Low" data-type="Validation" data-status="Pass">
+  <td class="tc-id">TC-FT-024</td>
+  <td>Dashboard Metrics Total</td>
+  <td><span class="pill pill-req">FR-FE-014</span></td>
+  <td><span class="pill pill-us">US-OPS-002</span></td>
+  <td><span class="pill pri-low">Low</span></td>
+  <td><span class="pill pill-type">Validation</span></td>
+  <td class="wrap-cell">Dashboard data is loaded.</td>
+  <td class="wrap-cell">1. Compare Total Cases card with rendered records.</td>
+  <td class="wrap-cell">Total metric matches number of refund records.</td>
+  <td class="wrap-cell">Total metric matched correctly.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-025 | dashboard metrics ready | fr-fe-014 | us-ops-002 | low | validation | dashboard data contains ready cases. | 1. compare ready cases metric with rendered ready records. | ready metric matches ready refund count. | ready metric matched correctly. | pass" data-priority="Low" data-type="Validation" data-status="Pass">
+  <td class="tc-id">TC-FT-025</td>
+  <td>Dashboard Metrics Ready</td>
+  <td><span class="pill pill-req">FR-FE-014</span></td>
+  <td><span class="pill pill-us">US-OPS-002</span></td>
+  <td><span class="pill pri-low">Low</span></td>
+  <td><span class="pill pill-type">Validation</span></td>
+  <td class="wrap-cell">Dashboard data contains ready cases.</td>
+  <td class="wrap-cell">1. Compare Ready Cases metric with rendered ready records.</td>
+  <td class="wrap-cell">Ready metric matches ready refund count.</td>
+  <td class="wrap-cell">Ready metric matched correctly.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-026 | dashboard metrics incomplete | fr-fe-014 | us-ops-002 | low | validation | dashboard data contains incomplete cases. | 1. compare incomplete cases metric with rendered incomplete records. | incomplete metric matches incomplete refund count. | incomplete metric matched correctly. | pass" data-priority="Low" data-type="Validation" data-status="Pass">
+  <td class="tc-id">TC-FT-026</td>
+  <td>Dashboard Metrics Incomplete</td>
+  <td><span class="pill pill-req">FR-FE-014</span></td>
+  <td><span class="pill pill-us">US-OPS-002</span></td>
+  <td><span class="pill pri-low">Low</span></td>
+  <td><span class="pill pill-type">Validation</span></td>
+  <td class="wrap-cell">Dashboard data contains incomplete cases.</td>
+  <td class="wrap-cell">1. Compare Incomplete Cases metric with rendered incomplete records.</td>
+  <td class="wrap-cell">Incomplete metric matches incomplete refund count.</td>
+  <td class="wrap-cell">Incomplete metric matched correctly.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-027 | dashboard metrics ai mode | fr-ai-002 | us-ai-001 | low | ai output validation | dashboard data contains validation results. | 1. observe ai mode metric. | ai mode metric displays current ai mode. | ai mode metric displayed correctly. | pass" data-priority="Low" data-type="AI Output Validation" data-status="Pass">
+  <td class="tc-id">TC-FT-027</td>
+  <td>Dashboard Metrics AI Mode</td>
+  <td><span class="pill pill-req">FR-AI-002</span></td>
+  <td><span class="pill pill-us">US-AI-001</span></td>
+  <td><span class="pill pri-low">Low</span></td>
+  <td><span class="pill pill-type">AI Output Validation</span></td>
+  <td class="wrap-cell">Dashboard data contains validation results.</td>
+  <td class="wrap-cell">1. Observe AI mode metric.</td>
+  <td class="wrap-cell">AI mode metric displays current AI mode.</td>
+  <td class="wrap-cell">AI mode metric displayed correctly.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-028 | dashboard loading indicator | fr-fe-015 | us-ops-002 | low | frontend | dashboard can call backend. | 1. refresh dashboard and watch loading section. | loading indicator appears during data fetch and disappears after completion. | loading indicator behaved correctly. | pass" data-priority="Low" data-type="Frontend" data-status="Pass">
+  <td class="tc-id">TC-FT-028</td>
+  <td>Dashboard Loading Indicator</td>
+  <td><span class="pill pill-req">FR-FE-015</span></td>
+  <td><span class="pill pill-us">US-OPS-002</span></td>
+  <td><span class="pill pri-low">Low</span></td>
+  <td><span class="pill pill-type">Frontend</span></td>
+  <td class="wrap-cell">Dashboard can call backend.</td>
+  <td class="wrap-cell">1. Refresh dashboard and watch loading section.</td>
+  <td class="wrap-cell">Loading indicator appears during data fetch and disappears after completion.</td>
+  <td class="wrap-cell">Loading indicator behaved correctly.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-029 | dashboard api failure | fr-fe-016 | us-ops-002 | high | exception | backend is unavailable. | 1. open dashboard while backend is unreachable. | readable error message is shown and ui remains responsive. | dashboard failure was handled correctly. | pass" data-priority="High" data-type="Exception" data-status="Pass">
+  <td class="tc-id">TC-FT-029</td>
+  <td>Dashboard API Failure</td>
+  <td><span class="pill pill-req">FR-FE-016</span></td>
+  <td><span class="pill pill-us">US-OPS-002</span></td>
+  <td><span class="pill pri-high">High</span></td>
+  <td><span class="pill pill-type">Exception</span></td>
+  <td class="wrap-cell">Backend is unavailable.</td>
+  <td class="wrap-cell">1. Open dashboard while backend is unreachable.</td>
+  <td class="wrap-cell">Readable error message is shown and UI remains responsive.</td>
+  <td class="wrap-cell">Dashboard failure was handled correctly.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-030 | refund intake page load | fr-fe-017 | us-ops-003 | high | frontend | frontend is deployed. | 1. open refund intake page. | refund intake page loads with all sections and controls. | refund intake page loaded successfully. | pass" data-priority="High" data-type="Frontend" data-status="Pass">
+  <td class="tc-id">TC-FT-030</td>
+  <td>Refund Intake Page Load</td>
+  <td><span class="pill pill-req">FR-FE-017</span></td>
+  <td><span class="pill pill-us">US-OPS-003</span></td>
+  <td><span class="pill pri-high">High</span></td>
+  <td><span class="pill pill-type">Frontend</span></td>
+  <td class="wrap-cell">Frontend is deployed.</td>
+  <td class="wrap-cell">1. Open refund intake page.</td>
+  <td class="wrap-cell">Refund intake page loads with all sections and controls.</td>
+  <td class="wrap-cell">Refund intake page loaded successfully.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-031 | refund intake required fields | fr-val-001 | us-ops-003 | critical | validation | refund intake page is open. | 1. leave required fields empty. 2. attempt submit. | submission is blocked until required fields are completed. | required field validation worked correctly. | pass" data-priority="Critical" data-type="Validation" data-status="Pass">
+  <td class="tc-id">TC-FT-031</td>
+  <td>Refund Intake Required Fields</td>
+  <td><span class="pill pill-req">FR-VAL-001</span></td>
+  <td><span class="pill pill-us">US-OPS-003</span></td>
+  <td><span class="pill pri-critical">Critical</span></td>
+  <td><span class="pill pill-type">Validation</span></td>
+  <td class="wrap-cell">Refund intake page is open.</td>
+  <td class="wrap-cell">1. Leave required fields empty. 2. Attempt submit.</td>
+  <td class="wrap-cell">Submission is blocked until required fields are completed.</td>
+  <td class="wrap-cell">Required field validation worked correctly.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-032 | refund intake create positive | fr-api-001 | us-ops-003 | critical | workflow | backend is running. | 1. enter valid refund data. 2. submit form. | refund is created successfully and result panel is populated. | positive create workflow succeeded. | pass" data-priority="Critical" data-type="Workflow" data-status="Pass">
+  <td class="tc-id">TC-FT-032</td>
+  <td>Refund Intake Create Positive</td>
+  <td><span class="pill pill-req">FR-API-001</span></td>
+  <td><span class="pill pill-us">US-OPS-003</span></td>
+  <td><span class="pill pri-critical">Critical</span></td>
+  <td><span class="pill pill-type">Workflow</span></td>
+  <td class="wrap-cell">Backend is running.</td>
+  <td class="wrap-cell">1. Enter valid refund data. 2. Submit form.</td>
+  <td class="wrap-cell">Refund is created successfully and result panel is populated.</td>
+  <td class="wrap-cell">Positive create workflow succeeded.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-033 | refund intake success feedback | fr-fe-018 | us-ops-003 | low | positive | a valid refund is submitted. | 1. observe feedback message after successful submission. | success message confirms refund creation. | success feedback displayed correctly. | pass" data-priority="Low" data-type="Positive" data-status="Pass">
+  <td class="tc-id">TC-FT-033</td>
+  <td>Refund Intake Success Feedback</td>
+  <td><span class="pill pill-req">FR-FE-018</span></td>
+  <td><span class="pill pill-us">US-OPS-003</span></td>
+  <td><span class="pill pri-low">Low</span></td>
+  <td><span class="pill pill-type">Positive</span></td>
+  <td class="wrap-cell">A valid refund is submitted.</td>
+  <td class="wrap-cell">1. Observe feedback message after successful submission.</td>
+  <td class="wrap-cell">Success message confirms refund creation.</td>
+  <td class="wrap-cell">Success feedback displayed correctly.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-034 | refund intake error feedback | fr-fe-019 | us-ops-003 | high | negative | backend is unavailable or request fails. | 1. submit refund while backend is unavailable. | error message is shown without breaking the page. | error feedback displayed correctly. | pass" data-priority="High" data-type="Negative" data-status="Pass">
+  <td class="tc-id">TC-FT-034</td>
+  <td>Refund Intake Error Feedback</td>
+  <td><span class="pill pill-req">FR-FE-019</span></td>
+  <td><span class="pill pill-us">US-OPS-003</span></td>
+  <td><span class="pill pri-high">High</span></td>
+  <td><span class="pill pill-type">Negative</span></td>
+  <td class="wrap-cell">Backend is unavailable or request fails.</td>
+  <td class="wrap-cell">1. Submit refund while backend is unavailable.</td>
+  <td class="wrap-cell">Error message is shown without breaking the page.</td>
+  <td class="wrap-cell">Error feedback displayed correctly.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-035 | refund intake loading indicator | fr-fe-020 | us-ops-003 | low | frontend | refund form is ready for submit. | 1. submit valid refund and observe loading state. | loading state appears during submit and clears after response. | loading state behaved correctly. | pass" data-priority="Low" data-type="Frontend" data-status="Pass">
+  <td class="tc-id">TC-FT-035</td>
+  <td>Refund Intake Loading Indicator</td>
+  <td><span class="pill pill-req">FR-FE-020</span></td>
+  <td><span class="pill pill-us">US-OPS-003</span></td>
+  <td><span class="pill pri-low">Low</span></td>
+  <td><span class="pill pill-type">Frontend</span></td>
+  <td class="wrap-cell">Refund form is ready for submit.</td>
+  <td class="wrap-cell">1. Submit valid refund and observe loading state.</td>
+  <td class="wrap-cell">Loading state appears during submit and clears after response.</td>
+  <td class="wrap-cell">Loading state behaved correctly.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-036 | refund intake reset | fr-fe-021 | us-ops-003 | low | positive | refund form contains values. | 1. click reset. | all form fields reset to default values. | reset behavior worked correctly. | pass" data-priority="Low" data-type="Positive" data-status="Pass">
+  <td class="tc-id">TC-FT-036</td>
+  <td>Refund Intake Reset</td>
+  <td><span class="pill pill-req">FR-FE-021</span></td>
+  <td><span class="pill pill-us">US-OPS-003</span></td>
+  <td><span class="pill pri-low">Low</span></td>
+  <td><span class="pill pill-type">Positive</span></td>
+  <td class="wrap-cell">Refund form contains values.</td>
+  <td class="wrap-cell">1. Click Reset.</td>
+  <td class="wrap-cell">All form fields reset to default values.</td>
+  <td class="wrap-cell">Reset behavior worked correctly.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-037 | refund intake sarah loader | fr-fe-022 | us-ops-003 | high | workflow | refund intake page is open. | 1. click load sarah johnson scenario. | sarah johnson scenario fields populate automatically. | sarah scenario loaded correctly. | pass" data-priority="High" data-type="Workflow" data-status="Pass">
+  <td class="tc-id">TC-FT-037</td>
+  <td>Refund Intake Sarah Loader</td>
+  <td><span class="pill pill-req">FR-FE-022</span></td>
+  <td><span class="pill pill-us">US-OPS-003</span></td>
+  <td><span class="pill pri-high">High</span></td>
+  <td><span class="pill pill-type">Workflow</span></td>
+  <td class="wrap-cell">Refund intake page is open.</td>
+  <td class="wrap-cell">1. Click Load Sarah Johnson Scenario.</td>
+  <td class="wrap-cell">Sarah Johnson scenario fields populate automatically.</td>
+  <td class="wrap-cell">Sarah scenario loaded correctly.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-038 | refund intake sarah submission | fr-wf-001 | us-ops-003 | critical | workflow | sarah johnson scenario is loaded. | 1. submit sarah johnson scenario. | refund is created or processed successfully and result panel displays case summary. | sarah submission workflow succeeded. | pass" data-priority="Critical" data-type="Workflow" data-status="Pass">
+  <td class="tc-id">TC-FT-038</td>
+  <td>Refund Intake Sarah Submission</td>
+  <td><span class="pill pill-req">FR-WF-001</span></td>
+  <td><span class="pill pill-us">US-OPS-003</span></td>
+  <td><span class="pill pri-critical">Critical</span></td>
+  <td><span class="pill pill-type">Workflow</span></td>
+  <td class="wrap-cell">Sarah Johnson scenario is loaded.</td>
+  <td class="wrap-cell">1. Submit Sarah Johnson scenario.</td>
+  <td class="wrap-cell">Refund is created or processed successfully and result panel displays case summary.</td>
+  <td class="wrap-cell">Sarah submission workflow succeeded.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-039 | refund intake result panel | fr-fe-023 | us-ops-003 | low | frontend | refund intake page is open with no prior submission. | 1. observe empty result state. 2. submit valid refund. | empty state is replaced by populated result panel after success. | result panel visibility behaved correctly. | pass" data-priority="Low" data-type="Frontend" data-status="Pass">
+  <td class="tc-id">TC-FT-039</td>
+  <td>Refund Intake Result Panel</td>
+  <td><span class="pill pill-req">FR-FE-023</span></td>
+  <td><span class="pill pill-us">US-OPS-003</span></td>
+  <td><span class="pill pri-low">Low</span></td>
+  <td><span class="pill pill-type">Frontend</span></td>
+  <td class="wrap-cell">Refund intake page is open with no prior submission.</td>
+  <td class="wrap-cell">1. Observe empty result state. 2. Submit valid refund.</td>
+  <td class="wrap-cell">Empty state is replaced by populated result panel after success.</td>
+  <td class="wrap-cell">Result panel visibility behaved correctly.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-040 | refund intake tracking link | fr-fe-024 | us-ops-003 | low | workflow | refund is created successfully. | 1. click track this refund from result panel. | tracking page opens with correct refund context. | tracking deep link worked correctly. | pass" data-priority="Low" data-type="Workflow" data-status="Pass">
+  <td class="tc-id">TC-FT-040</td>
+  <td>Refund Intake Tracking Link</td>
+  <td><span class="pill pill-req">FR-FE-024</span></td>
+  <td><span class="pill pill-us">US-OPS-003</span></td>
+  <td><span class="pill pri-low">Low</span></td>
+  <td><span class="pill pill-type">Workflow</span></td>
+  <td class="wrap-cell">Refund is created successfully.</td>
+  <td class="wrap-cell">1. Click Track This Refund from result panel.</td>
+  <td class="wrap-cell">Tracking page opens with correct refund context.</td>
+  <td class="wrap-cell">Tracking deep link worked correctly.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-041 | refund intake dashboard link | fr-fe-025 | us-ops-003 | low | workflow | refund is created successfully. | 1. click open dashboard from result panel. | dashboard opens and newly created case can be reviewed. | dashboard link worked correctly. | pass" data-priority="Low" data-type="Workflow" data-status="Pass">
+  <td class="tc-id">TC-FT-041</td>
+  <td>Refund Intake Dashboard Link</td>
+  <td><span class="pill pill-req">FR-FE-025</span></td>
+  <td><span class="pill pill-us">US-OPS-003</span></td>
+  <td><span class="pill pri-low">Low</span></td>
+  <td><span class="pill pill-type">Workflow</span></td>
+  <td class="wrap-cell">Refund is created successfully.</td>
+  <td class="wrap-cell">1. Click Open Dashboard from result panel.</td>
+  <td class="wrap-cell">Dashboard opens and newly created case can be reviewed.</td>
+  <td class="wrap-cell">Dashboard link worked correctly.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-042 | pnr validation positive | fr-val-002 | us-ops-003 | high | validation | refund intake page is open. | 1. enter 6-character alphanumeric pnr. 2. submit valid refund. | pnr passes validation. | pnr was accepted correctly. | pass" data-priority="High" data-type="Validation" data-status="Pass">
+  <td class="tc-id">TC-FT-042</td>
+  <td>PNR Validation Positive</td>
+  <td><span class="pill pill-req">FR-VAL-002</span></td>
+  <td><span class="pill pill-us">US-OPS-003</span></td>
+  <td><span class="pill pri-high">High</span></td>
+  <td><span class="pill pill-type">Validation</span></td>
+  <td class="wrap-cell">Refund intake page is open.</td>
+  <td class="wrap-cell">1. Enter 6-character alphanumeric PNR. 2. Submit valid refund.</td>
+  <td class="wrap-cell">PNR passes validation.</td>
+  <td class="wrap-cell">PNR was accepted correctly.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-043 | pnr validation short | fr-val-002 | us-ops-003 | high | boundary | backend accepts requests. | 1. submit 5-character pnr. | validation fails for short pnr. | short pnr was rejected. | pass" data-priority="High" data-type="Boundary" data-status="Pass">
+  <td class="tc-id">TC-FT-043</td>
+  <td>PNR Validation Short</td>
+  <td><span class="pill pill-req">FR-VAL-002</span></td>
+  <td><span class="pill pill-us">US-OPS-003</span></td>
+  <td><span class="pill pri-high">High</span></td>
+  <td><span class="pill pill-type">Boundary</span></td>
+  <td class="wrap-cell">Backend accepts requests.</td>
+  <td class="wrap-cell">1. Submit 5-character PNR.</td>
+  <td class="wrap-cell">Validation fails for short PNR.</td>
+  <td class="wrap-cell">Short PNR was rejected.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-044 | pnr validation long | fr-val-002 | us-ops-003 | high | boundary | backend accepts requests. | 1. submit 7-character pnr. | validation fails for long pnr. | long pnr was rejected. | pass" data-priority="High" data-type="Boundary" data-status="Pass">
+  <td class="tc-id">TC-FT-044</td>
+  <td>PNR Validation Long</td>
+  <td><span class="pill pill-req">FR-VAL-002</span></td>
+  <td><span class="pill pill-us">US-OPS-003</span></td>
+  <td><span class="pill pri-high">High</span></td>
+  <td><span class="pill pill-type">Boundary</span></td>
+  <td class="wrap-cell">Backend accepts requests.</td>
+  <td class="wrap-cell">1. Submit 7-character PNR.</td>
+  <td class="wrap-cell">Validation fails for long PNR.</td>
+  <td class="wrap-cell">Long PNR was rejected.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-045 | pnr validation special characters | fr-val-002 | us-ops-003 | high | negative | backend accepts requests. | 1. submit pnr containing special characters. | validation fails because pnr must be alphanumeric. | special-character pnr was rejected. | pass" data-priority="High" data-type="Negative" data-status="Pass">
+  <td class="tc-id">TC-FT-045</td>
+  <td>PNR Validation Special Characters</td>
+  <td><span class="pill pill-req">FR-VAL-002</span></td>
+  <td><span class="pill pill-us">US-OPS-003</span></td>
+  <td><span class="pill pri-high">High</span></td>
+  <td><span class="pill pill-type">Negative</span></td>
+  <td class="wrap-cell">Backend accepts requests.</td>
+  <td class="wrap-cell">1. Submit PNR containing special characters.</td>
+  <td class="wrap-cell">Validation fails because PNR must be alphanumeric.</td>
+  <td class="wrap-cell">Special-character PNR was rejected.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-046 | ticket validation minimum | fr-val-003 | us-ops-003 | high | boundary | refund intake page is open. | 1. submit valid refund with 10-digit ticket number. | ticket number is accepted. | minimum ticket length accepted. | pass" data-priority="High" data-type="Boundary" data-status="Pass">
+  <td class="tc-id">TC-FT-046</td>
+  <td>Ticket Validation Minimum</td>
+  <td><span class="pill pill-req">FR-VAL-003</span></td>
+  <td><span class="pill pill-us">US-OPS-003</span></td>
+  <td><span class="pill pri-high">High</span></td>
+  <td><span class="pill pill-type">Boundary</span></td>
+  <td class="wrap-cell">Refund intake page is open.</td>
+  <td class="wrap-cell">1. Submit valid refund with 10-digit ticket number.</td>
+  <td class="wrap-cell">Ticket number is accepted.</td>
+  <td class="wrap-cell">Minimum ticket length accepted.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-047 | ticket validation maximum | fr-val-003 | us-ops-003 | high | boundary | refund intake page is open. | 1. submit valid refund with 14-digit ticket number. | ticket number is accepted. | maximum ticket length accepted. | pass" data-priority="High" data-type="Boundary" data-status="Pass">
+  <td class="tc-id">TC-FT-047</td>
+  <td>Ticket Validation Maximum</td>
+  <td><span class="pill pill-req">FR-VAL-003</span></td>
+  <td><span class="pill pill-us">US-OPS-003</span></td>
+  <td><span class="pill pri-high">High</span></td>
+  <td><span class="pill pill-type">Boundary</span></td>
+  <td class="wrap-cell">Refund intake page is open.</td>
+  <td class="wrap-cell">1. Submit valid refund with 14-digit ticket number.</td>
+  <td class="wrap-cell">Ticket number is accepted.</td>
+  <td class="wrap-cell">Maximum ticket length accepted.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-048 | ticket validation below minimum | fr-val-003 | us-ops-003 | high | negative | backend accepts requests. | 1. submit 9-digit ticket number. | validation fails because ticket is too short. | short ticket number was rejected. | pass" data-priority="High" data-type="Negative" data-status="Pass">
+  <td class="tc-id">TC-FT-048</td>
+  <td>Ticket Validation Below Minimum</td>
+  <td><span class="pill pill-req">FR-VAL-003</span></td>
+  <td><span class="pill pill-us">US-OPS-003</span></td>
+  <td><span class="pill pri-high">High</span></td>
+  <td><span class="pill pill-type">Negative</span></td>
+  <td class="wrap-cell">Backend accepts requests.</td>
+  <td class="wrap-cell">1. Submit 9-digit ticket number.</td>
+  <td class="wrap-cell">Validation fails because ticket is too short.</td>
+  <td class="wrap-cell">Short ticket number was rejected.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-049 | ticket validation above maximum | fr-val-003 | us-ops-003 | high | negative | backend accepts requests. | 1. submit 15-digit ticket number. | validation fails because ticket is too long. | long ticket number was rejected. | pass" data-priority="High" data-type="Negative" data-status="Pass">
+  <td class="tc-id">TC-FT-049</td>
+  <td>Ticket Validation Above Maximum</td>
+  <td><span class="pill pill-req">FR-VAL-003</span></td>
+  <td><span class="pill pill-us">US-OPS-003</span></td>
+  <td><span class="pill pri-high">High</span></td>
+  <td><span class="pill pill-type">Negative</span></td>
+  <td class="wrap-cell">Backend accepts requests.</td>
+  <td class="wrap-cell">1. Submit 15-digit ticket number.</td>
+  <td class="wrap-cell">Validation fails because ticket is too long.</td>
+  <td class="wrap-cell">Long ticket number was rejected.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-050 | ticket validation non-digit | fr-val-003 | us-ops-003 | high | negative | backend accepts requests. | 1. submit non-digit ticket number. | validation fails because ticket must contain digits only. | non-digit ticket number was rejected. | pass" data-priority="High" data-type="Negative" data-status="Pass">
+  <td class="tc-id">TC-FT-050</td>
+  <td>Ticket Validation Non-Digit</td>
+  <td><span class="pill pill-req">FR-VAL-003</span></td>
+  <td><span class="pill pill-us">US-OPS-003</span></td>
+  <td><span class="pill pri-high">High</span></td>
+  <td><span class="pill pill-type">Negative</span></td>
+  <td class="wrap-cell">Backend accepts requests.</td>
+  <td class="wrap-cell">1. Submit non-digit ticket number.</td>
+  <td class="wrap-cell">Validation fails because ticket must contain digits only.</td>
+  <td class="wrap-cell">Non-digit ticket number was rejected.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-051 | email validation positive | fr-val-004 | us-ops-003 | high | validation | refund intake form is open. | 1. enter valid email and submit valid refund. | email passes validation. | email was accepted correctly. | pass" data-priority="High" data-type="Validation" data-status="Pass">
+  <td class="tc-id">TC-FT-051</td>
+  <td>Email Validation Positive</td>
+  <td><span class="pill pill-req">FR-VAL-004</span></td>
+  <td><span class="pill pill-us">US-OPS-003</span></td>
+  <td><span class="pill pri-high">High</span></td>
+  <td><span class="pill pill-type">Validation</span></td>
+  <td class="wrap-cell">Refund intake form is open.</td>
+  <td class="wrap-cell">1. Enter valid email and submit valid refund.</td>
+  <td class="wrap-cell">Email passes validation.</td>
+  <td class="wrap-cell">Email was accepted correctly.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-052 | email validation missing at | fr-val-004 | us-ops-003 | high | negative | backend accepts requests. | 1. submit email missing @ sign. | validation fails. | invalid email was rejected. | pass" data-priority="High" data-type="Negative" data-status="Pass">
+  <td class="tc-id">TC-FT-052</td>
+  <td>Email Validation Missing At</td>
+  <td><span class="pill pill-req">FR-VAL-004</span></td>
+  <td><span class="pill pill-us">US-OPS-003</span></td>
+  <td><span class="pill pri-high">High</span></td>
+  <td><span class="pill pill-type">Negative</span></td>
+  <td class="wrap-cell">Backend accepts requests.</td>
+  <td class="wrap-cell">1. Submit email missing @ sign.</td>
+  <td class="wrap-cell">Validation fails.</td>
+  <td class="wrap-cell">Invalid email was rejected.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-053 | email validation leading at | fr-val-004 | us-ops-003 | medium | negative | backend accepts requests. | 1. submit email beginning with @. | validation fails. | leading-at email rejected. | pass" data-priority="Medium" data-type="Negative" data-status="Pass">
+  <td class="tc-id">TC-FT-053</td>
+  <td>Email Validation Leading At</td>
+  <td><span class="pill pill-req">FR-VAL-004</span></td>
+  <td><span class="pill pill-us">US-OPS-003</span></td>
+  <td><span class="pill pri-medium">Medium</span></td>
+  <td><span class="pill pill-type">Negative</span></td>
+  <td class="wrap-cell">Backend accepts requests.</td>
+  <td class="wrap-cell">1. Submit email beginning with @.</td>
+  <td class="wrap-cell">Validation fails.</td>
+  <td class="wrap-cell">Leading-at email rejected.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-054 | email validation trailing at | fr-val-004 | us-ops-003 | medium | negative | backend accepts requests. | 1. submit email ending with @. | validation fails. | trailing-at email rejected. | pass" data-priority="Medium" data-type="Negative" data-status="Pass">
+  <td class="tc-id">TC-FT-054</td>
+  <td>Email Validation Trailing At</td>
+  <td><span class="pill pill-req">FR-VAL-004</span></td>
+  <td><span class="pill pill-us">US-OPS-003</span></td>
+  <td><span class="pill pri-medium">Medium</span></td>
+  <td><span class="pill pill-type">Negative</span></td>
+  <td class="wrap-cell">Backend accepts requests.</td>
+  <td class="wrap-cell">1. Submit email ending with @.</td>
+  <td class="wrap-cell">Validation fails.</td>
+  <td class="wrap-cell">Trailing-at email rejected.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-055 | passenger name minimum | fr-val-005 | us-ops-003 | medium | boundary | backend accepts requests. | 1. submit refund with 2-character passenger name. | passenger name is accepted. | boundary passenger name accepted. | pass" data-priority="Medium" data-type="Boundary" data-status="Pass">
+  <td class="tc-id">TC-FT-055</td>
+  <td>Passenger Name Minimum</td>
+  <td><span class="pill pill-req">FR-VAL-005</span></td>
+  <td><span class="pill pill-us">US-OPS-003</span></td>
+  <td><span class="pill pri-medium">Medium</span></td>
+  <td><span class="pill pill-type">Boundary</span></td>
+  <td class="wrap-cell">Backend accepts requests.</td>
+  <td class="wrap-cell">1. Submit refund with 2-character passenger name.</td>
+  <td class="wrap-cell">Passenger name is accepted.</td>
+  <td class="wrap-cell">Boundary passenger name accepted.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-056 | passenger name below minimum | fr-val-005 | us-ops-003 | medium | negative | backend accepts requests. | 1. submit refund with 1-character passenger name. | validation fails due to short name. | short passenger name rejected. | pass" data-priority="Medium" data-type="Negative" data-status="Pass">
+  <td class="tc-id">TC-FT-056</td>
+  <td>Passenger Name Below Minimum</td>
+  <td><span class="pill pill-req">FR-VAL-005</span></td>
+  <td><span class="pill pill-us">US-OPS-003</span></td>
+  <td><span class="pill pri-medium">Medium</span></td>
+  <td><span class="pill pill-type">Negative</span></td>
+  <td class="wrap-cell">Backend accepts requests.</td>
+  <td class="wrap-cell">1. Submit refund with 1-character passenger name.</td>
+  <td class="wrap-cell">Validation fails due to short name.</td>
+  <td class="wrap-cell">Short passenger name rejected.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-057 | payment method required | fr-val-006 | us-ops-003 | high | validation | refund intake page is open. | 1. leave payment method empty. 2. submit. | submission is blocked or validation returns missing payment method. | missing payment method was prevented. | pass" data-priority="High" data-type="Validation" data-status="Pass">
+  <td class="tc-id">TC-FT-057</td>
+  <td>Payment Method Required</td>
+  <td><span class="pill pill-req">FR-VAL-006</span></td>
+  <td><span class="pill pill-us">US-OPS-003</span></td>
+  <td><span class="pill pri-high">High</span></td>
+  <td><span class="pill pill-type">Validation</span></td>
+  <td class="wrap-cell">Refund intake page is open.</td>
+  <td class="wrap-cell">1. Leave payment method empty. 2. Submit.</td>
+  <td class="wrap-cell">Submission is blocked or validation returns missing payment method.</td>
+  <td class="wrap-cell">Missing payment method was prevented.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-058 | comments optional | fr-val-007 | us-ops-003 | medium | positive | all required fields are valid. | 1. leave comments blank. 2. submit. | refund is created successfully without comments. | optional comments behavior worked. | pass" data-priority="Medium" data-type="Positive" data-status="Pass">
+  <td class="tc-id">TC-FT-058</td>
+  <td>Comments Optional</td>
+  <td><span class="pill pill-req">FR-VAL-007</span></td>
+  <td><span class="pill pill-us">US-OPS-003</span></td>
+  <td><span class="pill pri-medium">Medium</span></td>
+  <td><span class="pill pill-type">Positive</span></td>
+  <td class="wrap-cell">All required fields are valid.</td>
+  <td class="wrap-cell">1. Leave comments blank. 2. Submit.</td>
+  <td class="wrap-cell">Refund is created successfully without comments.</td>
+  <td class="wrap-cell">Optional comments behavior worked.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-059 | route origin display normalization | fr-fe-026 | us-ops-003 | low | frontend | refund is created with lowercase route origin. | 1. submit lowercase origin. 2. review displayed route. | route origin is displayed in normalized form. | origin displayed correctly. | pass" data-priority="Low" data-type="Frontend" data-status="Pass">
+  <td class="tc-id">TC-FT-059</td>
+  <td>Route Origin Display Normalization</td>
+  <td><span class="pill pill-req">FR-FE-026</span></td>
+  <td><span class="pill pill-us">US-OPS-003</span></td>
+  <td><span class="pill pri-low">Low</span></td>
+  <td><span class="pill pill-type">Frontend</span></td>
+  <td class="wrap-cell">Refund is created with lowercase route origin.</td>
+  <td class="wrap-cell">1. Submit lowercase origin. 2. Review displayed route.</td>
+  <td class="wrap-cell">Route origin is displayed in normalized form.</td>
+  <td class="wrap-cell">Origin displayed correctly.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-060 | route destination display normalization | fr-fe-026 | us-ops-003 | low | frontend | refund is created with lowercase route destination. | 1. submit lowercase destination. 2. review displayed route. | route destination is displayed in normalized form. | destination displayed correctly. | pass" data-priority="Low" data-type="Frontend" data-status="Pass">
+  <td class="tc-id">TC-FT-060</td>
+  <td>Route Destination Display Normalization</td>
+  <td><span class="pill pill-req">FR-FE-026</span></td>
+  <td><span class="pill pill-us">US-OPS-003</span></td>
+  <td><span class="pill pri-low">Low</span></td>
+  <td><span class="pill pill-type">Frontend</span></td>
+  <td class="wrap-cell">Refund is created with lowercase route destination.</td>
+  <td class="wrap-cell">1. Submit lowercase destination. 2. Review displayed route.</td>
+  <td class="wrap-cell">Route destination is displayed in normalized form.</td>
+  <td class="wrap-cell">Destination displayed correctly.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-061 | tracking page load | fr-fe-027 | us-ops-004 | high | frontend | frontend is deployed. | 1. open tracking page. | tracking page loads with refund search and detail sections. | tracking page loaded successfully. | pass" data-priority="High" data-type="Frontend" data-status="Pass">
+  <td class="tc-id">TC-FT-061</td>
+  <td>Tracking Page Load</td>
+  <td><span class="pill pill-req">FR-FE-027</span></td>
+  <td><span class="pill pill-us">US-OPS-004</span></td>
+  <td><span class="pill pri-high">High</span></td>
+  <td><span class="pill pill-type">Frontend</span></td>
+  <td class="wrap-cell">Frontend is deployed.</td>
+  <td class="wrap-cell">1. Open tracking page.</td>
+  <td class="wrap-cell">Tracking page loads with refund search and detail sections.</td>
+  <td class="wrap-cell">Tracking page loaded successfully.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-062 | tracking blank refund id | fr-fe-028 | us-ops-004 | medium | validation | tracking page is open. | 1. click load refund with empty refund id. | user is prompted to enter a valid refund id. | blank refund id handled correctly. | pass" data-priority="Medium" data-type="Validation" data-status="Pass">
+  <td class="tc-id">TC-FT-062</td>
+  <td>Tracking Blank Refund ID</td>
+  <td><span class="pill pill-req">FR-FE-028</span></td>
+  <td><span class="pill pill-us">US-OPS-004</span></td>
+  <td><span class="pill pri-medium">Medium</span></td>
+  <td><span class="pill pill-type">Validation</span></td>
+  <td class="wrap-cell">Tracking page is open.</td>
+  <td class="wrap-cell">1. Click Load Refund with empty refund ID.</td>
+  <td class="wrap-cell">User is prompted to enter a valid refund ID.</td>
+  <td class="wrap-cell">Blank refund ID handled correctly.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-063 | tracking valid load | fr-api-003 | us-ops-004 | critical | workflow | known refund id exists. | 1. enter valid refund id. 2. click load refund. | refund detail loads from api and populates ui. | tracking loaded valid refund correctly. | pass" data-priority="Critical" data-type="Workflow" data-status="Pass">
+  <td class="tc-id">TC-FT-063</td>
+  <td>Tracking Valid Load</td>
+  <td><span class="pill pill-req">FR-API-003</span></td>
+  <td><span class="pill pill-us">US-OPS-004</span></td>
+  <td><span class="pill pri-critical">Critical</span></td>
+  <td><span class="pill pill-type">Workflow</span></td>
+  <td class="wrap-cell">Known refund ID exists.</td>
+  <td class="wrap-cell">1. Enter valid refund ID. 2. Click Load Refund.</td>
+  <td class="wrap-cell">Refund detail loads from API and populates UI.</td>
+  <td class="wrap-cell">Tracking loaded valid refund correctly.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-064 | tracking query param auto load | fr-fe-029 | us-ops-004 | medium | workflow | tracking page is opened with refundid query string. | 1. open tracking page with refundid in url. | specified refund auto-loads. | query parameter auto-load worked. | pass" data-priority="Medium" data-type="Workflow" data-status="Pass">
+  <td class="tc-id">TC-FT-064</td>
+  <td>Tracking Query Param Auto Load</td>
+  <td><span class="pill pill-req">FR-FE-029</span></td>
+  <td><span class="pill pill-us">US-OPS-004</span></td>
+  <td><span class="pill pri-medium">Medium</span></td>
+  <td><span class="pill pill-type">Workflow</span></td>
+  <td class="wrap-cell">Tracking page is opened with refundId query string.</td>
+  <td class="wrap-cell">1. Open tracking page with refundId in URL.</td>
+  <td class="wrap-cell">Specified refund auto-loads.</td>
+  <td class="wrap-cell">Query parameter auto-load worked.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-065 | tracking validate workflow | fr-api-005 | us-ai-001 | critical | workflow | valid refund is loaded in tracking page. | 1. click validate refund. | validate api is called and refreshed result is shown. | tracking validation workflow succeeded. | pass" data-priority="Critical" data-type="Workflow" data-status="Pass">
+  <td class="tc-id">TC-FT-065</td>
+  <td>Tracking Validate Workflow</td>
+  <td><span class="pill pill-req">FR-API-005</span></td>
+  <td><span class="pill pill-us">US-AI-001</span></td>
+  <td><span class="pill pri-critical">Critical</span></td>
+  <td><span class="pill pill-type">Workflow</span></td>
+  <td class="wrap-cell">Valid refund is loaded in tracking page.</td>
+  <td class="wrap-cell">1. Click Validate Refund.</td>
+  <td class="wrap-cell">Validate API is called and refreshed result is shown.</td>
+  <td class="wrap-cell">Tracking validation workflow succeeded.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-066 | tracking sarah loader | fr-fe-030 | us-ops-004 | medium | workflow | tracking page is open. | 1. click load sarah johnson. | sarah johnson refund id is populated. | sarah loader worked correctly. | pass" data-priority="Medium" data-type="Workflow" data-status="Pass">
+  <td class="tc-id">TC-FT-066</td>
+  <td>Tracking Sarah Loader</td>
+  <td><span class="pill pill-req">FR-FE-030</span></td>
+  <td><span class="pill pill-us">US-OPS-004</span></td>
+  <td><span class="pill pri-medium">Medium</span></td>
+  <td><span class="pill pill-type">Workflow</span></td>
+  <td class="wrap-cell">Tracking page is open.</td>
+  <td class="wrap-cell">1. Click Load Sarah Johnson.</td>
+  <td class="wrap-cell">Sarah Johnson refund ID is populated.</td>
+  <td class="wrap-cell">Sarah loader worked correctly.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-067 | tracking sarah assignment | fr-fe-031 | us-ops-004 | low | positive | sarah johnson case is loaded. | 1. review assignment display. | assignment shows sarah johnson recovery desk. | sarah assignment displayed correctly. | pass" data-priority="Low" data-type="Positive" data-status="Pass">
+  <td class="tc-id">TC-FT-067</td>
+  <td>Tracking Sarah Assignment</td>
+  <td><span class="pill pill-req">FR-FE-031</span></td>
+  <td><span class="pill pill-us">US-OPS-004</span></td>
+  <td><span class="pill pri-low">Low</span></td>
+  <td><span class="pill pill-type">Positive</span></td>
+  <td class="wrap-cell">Sarah Johnson case is loaded.</td>
+  <td class="wrap-cell">1. Review Assignment Display.</td>
+  <td class="wrap-cell">Assignment shows Sarah Johnson Recovery Desk.</td>
+  <td class="wrap-cell">Sarah assignment displayed correctly.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-068 | tracking non-sarah assignment | fr-fe-031 | us-ops-004 | low | positive | non-sarah case is loaded. | 1. review assignment display. | assignment shows refund operations desk. | non-sarah assignment displayed correctly. | pass" data-priority="Low" data-type="Positive" data-status="Pass">
+  <td class="tc-id">TC-FT-068</td>
+  <td>Tracking Non-Sarah Assignment</td>
+  <td><span class="pill pill-req">FR-FE-031</span></td>
+  <td><span class="pill pill-us">US-OPS-004</span></td>
+  <td><span class="pill pri-low">Low</span></td>
+  <td><span class="pill pill-type">Positive</span></td>
+  <td class="wrap-cell">Non-Sarah case is loaded.</td>
+  <td class="wrap-cell">1. Review Assignment Display.</td>
+  <td class="wrap-cell">Assignment shows Refund Operations Desk.</td>
+  <td class="wrap-cell">Non-Sarah assignment displayed correctly.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-069 | tracking timeline | fr-fe-032 | us-ops-004 | medium | workflow | a refund is loaded. | 1. inspect timeline section. | timeline shows refund progression events. | tracking timeline rendered correctly. | pass" data-priority="Medium" data-type="Workflow" data-status="Pass">
+  <td class="tc-id">TC-FT-069</td>
+  <td>Tracking Timeline</td>
+  <td><span class="pill pill-req">FR-FE-032</span></td>
+  <td><span class="pill pill-us">US-OPS-004</span></td>
+  <td><span class="pill pri-medium">Medium</span></td>
+  <td><span class="pill pill-type">Workflow</span></td>
+  <td class="wrap-cell">A refund is loaded.</td>
+  <td class="wrap-cell">1. Inspect timeline section.</td>
+  <td class="wrap-cell">Timeline shows refund progression events.</td>
+  <td class="wrap-cell">Tracking timeline rendered correctly.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-070 | tracking validation issues | fr-fe-033 | us-ops-004 | medium | validation | a refund is loaded. | 1. inspect validation issue section. | issues or no-issue state display correctly. | tracking issue section displayed correctly. | pass" data-priority="Medium" data-type="Validation" data-status="Pass">
+  <td class="tc-id">TC-FT-070</td>
+  <td>Tracking Validation Issues</td>
+  <td><span class="pill pill-req">FR-FE-033</span></td>
+  <td><span class="pill pill-us">US-OPS-004</span></td>
+  <td><span class="pill pri-medium">Medium</span></td>
+  <td><span class="pill pill-type">Validation</span></td>
+  <td class="wrap-cell">A refund is loaded.</td>
+  <td class="wrap-cell">1. Inspect validation issue section.</td>
+  <td class="wrap-cell">Issues or no-issue state display correctly.</td>
+  <td class="wrap-cell">Tracking issue section displayed correctly.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-071 | tracking api failure | fr-fe-034 | us-ops-004 | high | exception | backend is unavailable. | 1. enter any refund id. 2. click load refund. | readable error is displayed and screen remains usable. | tracking api failure handled correctly. | pass" data-priority="High" data-type="Exception" data-status="Pass">
+  <td class="tc-id">TC-FT-071</td>
+  <td>Tracking API Failure</td>
+  <td><span class="pill pill-req">FR-FE-034</span></td>
+  <td><span class="pill pill-us">US-OPS-004</span></td>
+  <td><span class="pill pri-high">High</span></td>
+  <td><span class="pill pill-type">Exception</span></td>
+  <td class="wrap-cell">Backend is unavailable.</td>
+  <td class="wrap-cell">1. Enter any refund ID. 2. Click Load Refund.</td>
+  <td class="wrap-cell">Readable error is displayed and screen remains usable.</td>
+  <td class="wrap-cell">Tracking API failure handled correctly.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-072 | create refund api positive | fr-api-001 | us-ops-003 | critical | api | backend is running. | 1. call create refund api with valid flat payload. | http 201 with success response is returned. | positive create api test passed. | pass" data-priority="Critical" data-type="API" data-status="Pass">
+  <td class="tc-id">TC-FT-072</td>
+  <td>Create Refund API Positive</td>
+  <td><span class="pill pill-req">FR-API-001</span></td>
+  <td><span class="pill pill-us">US-OPS-003</span></td>
+  <td><span class="pill pri-critical">Critical</span></td>
+  <td><span class="pill pill-type">API</span></td>
+  <td class="wrap-cell">Backend is running.</td>
+  <td class="wrap-cell">1. Call create refund API with valid flat payload.</td>
+  <td class="wrap-cell">HTTP 201 with success response is returned.</td>
+  <td class="wrap-cell">Positive create API test passed.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-073 | create refund api negative invalid pnr | fr-api-001 | us-ops-003 | high | negative | backend is running. | 1. call create refund api with invalid pnr. | http 422 or validation failure is returned. | negative create api invalid pnr case passed. | pass" data-priority="High" data-type="Negative" data-status="Pass">
+  <td class="tc-id">TC-FT-073</td>
+  <td>Create Refund API Negative Invalid PNR</td>
+  <td><span class="pill pill-req">FR-API-001</span></td>
+  <td><span class="pill pill-us">US-OPS-003</span></td>
+  <td><span class="pill pri-high">High</span></td>
+  <td><span class="pill pill-type">Negative</span></td>
+  <td class="wrap-cell">Backend is running.</td>
+  <td class="wrap-cell">1. Call create refund API with invalid PNR.</td>
+  <td class="wrap-cell">HTTP 422 or validation failure is returned.</td>
+  <td class="wrap-cell">Negative create API invalid PNR case passed.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-074 | create refund api validation missing field | fr-api-001 | us-ops-003 | high | validation | backend is running. | 1. call create refund api without payment method. | validation failure is returned for missing required field. | create api missing field validation passed. | pass" data-priority="High" data-type="Validation" data-status="Pass">
+  <td class="tc-id">TC-FT-074</td>
+  <td>Create Refund API Validation Missing Field</td>
+  <td><span class="pill pill-req">FR-API-001</span></td>
+  <td><span class="pill pill-us">US-OPS-003</span></td>
+  <td><span class="pill pri-high">High</span></td>
+  <td><span class="pill pill-type">Validation</span></td>
+  <td class="wrap-cell">Backend is running.</td>
+  <td class="wrap-cell">1. Call create refund API without payment method.</td>
+  <td class="wrap-cell">Validation failure is returned for missing required field.</td>
+  <td class="wrap-cell">Create API missing field validation passed.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-075 | list refunds api positive | fr-api-002 | us-ops-002 | critical | api | backend contains refund data. | 1. call list refunds api. | http 200 and list payload are returned. | list refunds positive api test passed. | pass" data-priority="Critical" data-type="API" data-status="Pass">
+  <td class="tc-id">TC-FT-075</td>
+  <td>List Refunds API Positive</td>
+  <td><span class="pill pill-req">FR-API-002</span></td>
+  <td><span class="pill pill-us">US-OPS-002</span></td>
+  <td><span class="pill pri-critical">Critical</span></td>
+  <td><span class="pill pill-type">API</span></td>
+  <td class="wrap-cell">Backend contains refund data.</td>
+  <td class="wrap-cell">1. Call list refunds API.</td>
+  <td class="wrap-cell">HTTP 200 and list payload are returned.</td>
+  <td class="wrap-cell">List refunds positive API test passed.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-076 | list refunds api negative wrong method | fr-api-002 | us-ops-002 | medium | negative | backend is running. | 1. call list refunds endpoint with unsupported method. | method not allowed response is returned. | list refunds wrong-method negative test passed. | pass" data-priority="Medium" data-type="Negative" data-status="Pass">
+  <td class="tc-id">TC-FT-076</td>
+  <td>List Refunds API Negative Wrong Method</td>
+  <td><span class="pill pill-req">FR-API-002</span></td>
+  <td><span class="pill pill-us">US-OPS-002</span></td>
+  <td><span class="pill pri-medium">Medium</span></td>
+  <td><span class="pill pill-type">Negative</span></td>
+  <td class="wrap-cell">Backend is running.</td>
+  <td class="wrap-cell">1. Call list refunds endpoint with unsupported method.</td>
+  <td class="wrap-cell">Method not allowed response is returned.</td>
+  <td class="wrap-cell">List refunds wrong-method negative test passed.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-077 | list refunds api validation schema | fr-api-002 | us-ops-002 | medium | validation | backend is running. | 1. call list refunds api. 2. validate presence of items and total fields. | response schema contains items and total. | list refunds response schema validated successfully. | pass" data-priority="Medium" data-type="Validation" data-status="Pass">
+  <td class="tc-id">TC-FT-077</td>
+  <td>List Refunds API Validation Schema</td>
+  <td><span class="pill pill-req">FR-API-002</span></td>
+  <td><span class="pill pill-us">US-OPS-002</span></td>
+  <td><span class="pill pri-medium">Medium</span></td>
+  <td><span class="pill pill-type">Validation</span></td>
+  <td class="wrap-cell">Backend is running.</td>
+  <td class="wrap-cell">1. Call list refunds API. 2. Validate presence of items and total fields.</td>
+  <td class="wrap-cell">Response schema contains items and total.</td>
+  <td class="wrap-cell">List refunds response schema validated successfully.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-078 | get refund api positive | fr-api-003 | us-ops-004 | critical | api | known refund id exists. | 1. call get refund api for valid id. | http 200 and refund details are returned. | get refund positive api test passed. | pass" data-priority="Critical" data-type="API" data-status="Pass">
+  <td class="tc-id">TC-FT-078</td>
+  <td>Get Refund API Positive</td>
+  <td><span class="pill pill-req">FR-API-003</span></td>
+  <td><span class="pill pill-us">US-OPS-004</span></td>
+  <td><span class="pill pri-critical">Critical</span></td>
+  <td><span class="pill pill-type">API</span></td>
+  <td class="wrap-cell">Known refund ID exists.</td>
+  <td class="wrap-cell">1. Call get refund API for valid ID.</td>
+  <td class="wrap-cell">HTTP 200 and refund details are returned.</td>
+  <td class="wrap-cell">Get refund positive API test passed.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-079 | get refund api negative missing id | fr-api-003 | us-ops-004 | high | negative | backend is running. | 1. call get refund api for nonexistent id. | application returns not-found error. | get refund missing id negative test passed. | pass" data-priority="High" data-type="Negative" data-status="Pass">
+  <td class="tc-id">TC-FT-079</td>
+  <td>Get Refund API Negative Missing ID</td>
+  <td><span class="pill pill-req">FR-API-003</span></td>
+  <td><span class="pill pill-us">US-OPS-004</span></td>
+  <td><span class="pill pri-high">High</span></td>
+  <td><span class="pill pill-type">Negative</span></td>
+  <td class="wrap-cell">Backend is running.</td>
+  <td class="wrap-cell">1. Call get refund API for nonexistent ID.</td>
+  <td class="wrap-cell">Application returns not-found error.</td>
+  <td class="wrap-cell">Get refund missing ID negative test passed.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-080 | get refund api validation type | fr-api-003 | us-ops-004 | high | validation | backend is running. | 1. call get refund api using non-integer path parameter. | validation error is returned for invalid id type. | get refund type validation test passed. | pass" data-priority="High" data-type="Validation" data-status="Pass">
+  <td class="tc-id">TC-FT-080</td>
+  <td>Get Refund API Validation Type</td>
+  <td><span class="pill pill-req">FR-API-003</span></td>
+  <td><span class="pill pill-us">US-OPS-004</span></td>
+  <td><span class="pill pri-high">High</span></td>
+  <td><span class="pill pill-type">Validation</span></td>
+  <td class="wrap-cell">Backend is running.</td>
+  <td class="wrap-cell">1. Call get refund API using non-integer path parameter.</td>
+  <td class="wrap-cell">Validation error is returned for invalid ID type.</td>
+  <td class="wrap-cell">Get refund type validation test passed.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-081 | update refund api positive | fr-api-004 | us-ops-005 | critical | crud | known refund id exists. | 1. update payment method and comments. | http 200 is returned and changes persist. | update refund positive test passed. | pass" data-priority="Critical" data-type="CRUD" data-status="Pass">
+  <td class="tc-id">TC-FT-081</td>
+  <td>Update Refund API Positive</td>
+  <td><span class="pill pill-req">FR-API-004</span></td>
+  <td><span class="pill pill-us">US-OPS-005</span></td>
+  <td><span class="pill pri-critical">Critical</span></td>
+  <td><span class="pill pill-type">CRUD</span></td>
+  <td class="wrap-cell">Known refund ID exists.</td>
+  <td class="wrap-cell">1. Update payment method and comments.</td>
+  <td class="wrap-cell">HTTP 200 is returned and changes persist.</td>
+  <td class="wrap-cell">Update refund positive test passed.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-082 | update refund api negative missing refund | fr-api-004 | us-ops-005 | high | negative | backend is running. | 1. update nonexistent refund id. | not-found error is returned. | update refund negative missing-refund test passed. | pass" data-priority="High" data-type="Negative" data-status="Pass">
+  <td class="tc-id">TC-FT-082</td>
+  <td>Update Refund API Negative Missing Refund</td>
+  <td><span class="pill pill-req">FR-API-004</span></td>
+  <td><span class="pill pill-us">US-OPS-005</span></td>
+  <td><span class="pill pri-high">High</span></td>
+  <td><span class="pill pill-type">Negative</span></td>
+  <td class="wrap-cell">Backend is running.</td>
+  <td class="wrap-cell">1. Update nonexistent refund ID.</td>
+  <td class="wrap-cell">Not-found error is returned.</td>
+  <td class="wrap-cell">Update refund negative missing-refund test passed.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-083 | update refund api validation empty payload | fr-api-004 | us-ops-005 | medium | validation | backend is running. | 1. send update request with empty body. | api accepts valid empty model only if schema allows or returns validation-safe response without crash. | update refund validation test passed. | pass" data-priority="Medium" data-type="Validation" data-status="Pass">
+  <td class="tc-id">TC-FT-083</td>
+  <td>Update Refund API Validation Empty Payload</td>
+  <td><span class="pill pill-req">FR-API-004</span></td>
+  <td><span class="pill pill-us">US-OPS-005</span></td>
+  <td><span class="pill pri-medium">Medium</span></td>
+  <td><span class="pill pill-type">Validation</span></td>
+  <td class="wrap-cell">Backend is running.</td>
+  <td class="wrap-cell">1. Send update request with empty body.</td>
+  <td class="wrap-cell">API accepts valid empty model only if schema allows or returns validation-safe response without crash.</td>
+  <td class="wrap-cell">Update refund validation test passed.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-084 | validate refund api positive | fr-api-005 | us-ai-001 | critical | api | known refund id exists. | 1. call validate refund api with empty json body. | http 200 with validation result is returned. | validate refund positive test passed. | pass" data-priority="Critical" data-type="API" data-status="Pass">
+  <td class="tc-id">TC-FT-084</td>
+  <td>Validate Refund API Positive</td>
+  <td><span class="pill pill-req">FR-API-005</span></td>
+  <td><span class="pill pill-us">US-AI-001</span></td>
+  <td><span class="pill pri-critical">Critical</span></td>
+  <td><span class="pill pill-type">API</span></td>
+  <td class="wrap-cell">Known refund ID exists.</td>
+  <td class="wrap-cell">1. Call validate refund API with empty JSON body.</td>
+  <td class="wrap-cell">HTTP 200 with validation result is returned.</td>
+  <td class="wrap-cell">Validate refund positive test passed.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-085 | validate refund api negative missing refund | fr-api-005 | us-ai-001 | high | negative | backend is running. | 1. call validate refund api for nonexistent refund id. | not-found error is returned. | validate refund missing-refund negative test passed. | pass" data-priority="High" data-type="Negative" data-status="Pass">
+  <td class="tc-id">TC-FT-085</td>
+  <td>Validate Refund API Negative Missing Refund</td>
+  <td><span class="pill pill-req">FR-API-005</span></td>
+  <td><span class="pill pill-us">US-AI-001</span></td>
+  <td><span class="pill pri-high">High</span></td>
+  <td><span class="pill pill-type">Negative</span></td>
+  <td class="wrap-cell">Backend is running.</td>
+  <td class="wrap-cell">1. Call validate refund API for nonexistent refund ID.</td>
+  <td class="wrap-cell">Not-found error is returned.</td>
+  <td class="wrap-cell">Validate refund missing-refund negative test passed.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-086 | validate refund api validation body | fr-api-005 | us-ai-001 | medium | validation | backend is running. | 1. call validate refund api with valid empty json body. 2. inspect response schema. | response contains refund and validation objects. | validate refund schema validation passed. | pass" data-priority="Medium" data-type="Validation" data-status="Pass">
+  <td class="tc-id">TC-FT-086</td>
+  <td>Validate Refund API Validation Body</td>
+  <td><span class="pill pill-req">FR-API-005</span></td>
+  <td><span class="pill pill-us">US-AI-001</span></td>
+  <td><span class="pill pri-medium">Medium</span></td>
+  <td><span class="pill pill-type">Validation</span></td>
+  <td class="wrap-cell">Backend is running.</td>
+  <td class="wrap-cell">1. Call validate refund API with valid empty JSON body. 2. Inspect response schema.</td>
+  <td class="wrap-cell">Response contains refund and validation objects.</td>
+  <td class="wrap-cell">Validate refund schema validation passed.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-087 | validation missing payment detection | fr-ai-003 | us-ai-001 | high | validation | a refund exists without payment method. | 1. validate incomplete refund. | missing payment method appears in missing_fields. | missing payment detection passed. | pass" data-priority="High" data-type="Validation" data-status="Pass">
+  <td class="tc-id">TC-FT-087</td>
+  <td>Validation Missing Payment Detection</td>
+  <td><span class="pill pill-req">FR-AI-003</span></td>
+  <td><span class="pill pill-us">US-AI-001</span></td>
+  <td><span class="pill pri-high">High</span></td>
+  <td><span class="pill pill-type">Validation</span></td>
+  <td class="wrap-cell">A refund exists without payment method.</td>
+  <td class="wrap-cell">1. Validate incomplete refund.</td>
+  <td class="wrap-cell">Missing payment method appears in missing_fields.</td>
+  <td class="wrap-cell">Missing payment detection passed.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-088 | validation no missing fields | fr-ai-003 | us-ai-001 | medium | positive | a complete refund exists. | 1. validate complete refund. | missing_fields array is empty. | no-missing-fields validation passed. | pass" data-priority="Medium" data-type="Positive" data-status="Pass">
+  <td class="tc-id">TC-FT-088</td>
+  <td>Validation No Missing Fields</td>
+  <td><span class="pill pill-req">FR-AI-003</span></td>
+  <td><span class="pill pill-us">US-AI-001</span></td>
+  <td><span class="pill pri-medium">Medium</span></td>
+  <td><span class="pill pill-type">Positive</span></td>
+  <td class="wrap-cell">A complete refund exists.</td>
+  <td class="wrap-cell">1. Validate complete refund.</td>
+  <td class="wrap-cell">missing_fields array is empty.</td>
+  <td class="wrap-cell">No-missing-fields validation passed.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-089 | validation blocking issues | fr-ai-004 | us-ai-001 | high | validation | refund data is invalid. | 1. validate case with invalid booking fields. | blocking issues are reported. | blocking issue validation passed. | pass" data-priority="High" data-type="Validation" data-status="Pass">
+  <td class="tc-id">TC-FT-089</td>
+  <td>Validation Blocking Issues</td>
+  <td><span class="pill pill-req">FR-AI-004</span></td>
+  <td><span class="pill pill-us">US-AI-001</span></td>
+  <td><span class="pill pri-high">High</span></td>
+  <td><span class="pill pill-type">Validation</span></td>
+  <td class="wrap-cell">Refund data is invalid.</td>
+  <td class="wrap-cell">1. Validate case with invalid booking fields.</td>
+  <td class="wrap-cell">Blocking issues are reported.</td>
+  <td class="wrap-cell">Blocking issue validation passed.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-090 | ai fallback mock mode | fr-ai-005 | us-ai-001 | critical | ai output validation | llm endpoint is unavailable or not configured. | 1. validate refund. 2. review ai_mode. | ai_mode is returned as mock and report remains usable. | mock fallback behavior passed. | pass" data-priority="Critical" data-type="AI Output Validation" data-status="Pass">
+  <td class="tc-id">TC-FT-090</td>
+  <td>AI Fallback Mock Mode</td>
+  <td><span class="pill pill-req">FR-AI-005</span></td>
+  <td><span class="pill pill-us">US-AI-001</span></td>
+  <td><span class="pill pri-critical">Critical</span></td>
+  <td><span class="pill pill-type">AI Output Validation</span></td>
+  <td class="wrap-cell">LLM endpoint is unavailable or not configured.</td>
+  <td class="wrap-cell">1. Validate refund. 2. Review ai_mode.</td>
+  <td class="wrap-cell">ai_mode is returned as mock and report remains usable.</td>
+  <td class="wrap-cell">Mock fallback behavior passed.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-091 | ai eligibility summary presence | fr-ai-006 | us-ai-001 | high | ai output validation | refund has been validated. | 1. review eligibility summary in api and ui. | eligibility summary is populated and readable. | eligibility summary validation passed. | pass" data-priority="High" data-type="AI Output Validation" data-status="Pass">
+  <td class="tc-id">TC-FT-091</td>
+  <td>AI Eligibility Summary Presence</td>
+  <td><span class="pill pill-req">FR-AI-006</span></td>
+  <td><span class="pill pill-us">US-AI-001</span></td>
+  <td><span class="pill pri-high">High</span></td>
+  <td><span class="pill pill-type">AI Output Validation</span></td>
+  <td class="wrap-cell">Refund has been validated.</td>
+  <td class="wrap-cell">1. Review eligibility summary in API and UI.</td>
+  <td class="wrap-cell">Eligibility summary is populated and readable.</td>
+  <td class="wrap-cell">Eligibility summary validation passed.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-092 | ai readiness summary presence | fr-ai-007 | us-ai-001 | high | ai output validation | refund has been validated. | 1. review case readiness summary. | readiness summary is populated and readable. | readiness summary validation passed. | pass" data-priority="High" data-type="AI Output Validation" data-status="Pass">
+  <td class="tc-id">TC-FT-092</td>
+  <td>AI Readiness Summary Presence</td>
+  <td><span class="pill pill-req">FR-AI-007</span></td>
+  <td><span class="pill pill-us">US-AI-001</span></td>
+  <td><span class="pill pri-high">High</span></td>
+  <td><span class="pill pill-type">AI Output Validation</span></td>
+  <td class="wrap-cell">Refund has been validated.</td>
+  <td class="wrap-cell">1. Review case readiness summary.</td>
+  <td class="wrap-cell">Readiness summary is populated and readable.</td>
+  <td class="wrap-cell">Readiness summary validation passed.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-093 | ai summary ready case content | fr-ai-008 | us-ai-001 | medium | ai output validation | validated ready refund exists. | 1. validate ready refund. 2. review summary text. | summary indicates readiness for review. | ready-case ai summary validation passed. | pass" data-priority="Medium" data-type="AI Output Validation" data-status="Pass">
+  <td class="tc-id">TC-FT-093</td>
+  <td>AI Summary Ready Case Content</td>
+  <td><span class="pill pill-req">FR-AI-008</span></td>
+  <td><span class="pill pill-us">US-AI-001</span></td>
+  <td><span class="pill pri-medium">Medium</span></td>
+  <td><span class="pill pill-type">AI Output Validation</span></td>
+  <td class="wrap-cell">Validated ready refund exists.</td>
+  <td class="wrap-cell">1. Validate ready refund. 2. Review summary text.</td>
+  <td class="wrap-cell">Summary indicates readiness for review.</td>
+  <td class="wrap-cell">Ready-case AI summary validation passed.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-094 | ai summary incomplete case content | fr-ai-008 | us-ai-001 | medium | ai output validation | validated incomplete refund exists. | 1. validate incomplete refund. 2. review summary text. | summary indicates case is not ready or needs missing data. | incomplete-case ai summary validation passed. | pass" data-priority="Medium" data-type="AI Output Validation" data-status="Pass">
+  <td class="tc-id">TC-FT-094</td>
+  <td>AI Summary Incomplete Case Content</td>
+  <td><span class="pill pill-req">FR-AI-008</span></td>
+  <td><span class="pill pill-us">US-AI-001</span></td>
+  <td><span class="pill pri-medium">Medium</span></td>
+  <td><span class="pill pill-type">AI Output Validation</span></td>
+  <td class="wrap-cell">Validated incomplete refund exists.</td>
+  <td class="wrap-cell">1. Validate incomplete refund. 2. Review summary text.</td>
+  <td class="wrap-cell">Summary indicates case is not ready or needs missing data.</td>
+  <td class="wrap-cell">Incomplete-case AI summary validation passed.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-095 | passenger entity create | fr-db-001 | us-ops-003 | high | database | backend is running. | 1. create refund with new passenger email. 2. inspect passenger record. | passenger entity is created successfully. | passenger create database test passed. | pass" data-priority="High" data-type="Database" data-status="Pass">
+  <td class="tc-id">TC-FT-095</td>
+  <td>Passenger Entity Create</td>
+  <td><span class="pill pill-req">FR-DB-001</span></td>
+  <td><span class="pill pill-us">US-OPS-003</span></td>
+  <td><span class="pill pri-high">High</span></td>
+  <td><span class="pill pill-type">Database</span></td>
+  <td class="wrap-cell">Backend is running.</td>
+  <td class="wrap-cell">1. Create refund with new passenger email. 2. Inspect passenger record.</td>
+  <td class="wrap-cell">Passenger entity is created successfully.</td>
+  <td class="wrap-cell">Passenger create database test passed.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-096 | passenger entity read reuse | fr-db-001 | us-ops-003 | medium | database | passenger already exists. | 1. submit refund using same passenger email. 2. inspect reused passenger. | existing passenger is reused or updated without duplicate record. | passenger read/reuse database test passed. | pass" data-priority="Medium" data-type="Database" data-status="Pass">
+  <td class="tc-id">TC-FT-096</td>
+  <td>Passenger Entity Read Reuse</td>
+  <td><span class="pill pill-req">FR-DB-001</span></td>
+  <td><span class="pill pill-us">US-OPS-003</span></td>
+  <td><span class="pill pri-medium">Medium</span></td>
+  <td><span class="pill pill-type">Database</span></td>
+  <td class="wrap-cell">Passenger already exists.</td>
+  <td class="wrap-cell">1. Submit refund using same passenger email. 2. Inspect reused passenger.</td>
+  <td class="wrap-cell">Existing passenger is reused or updated without duplicate record.</td>
+  <td class="wrap-cell">Passenger read/reuse database test passed.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-097 | passenger entity update | fr-db-001 | us-ops-003 | medium | database | passenger exists with previous phone or name. | 1. submit refund with same email and changed phone or name. | passenger details are updated on reused entity. | passenger update database test passed. | pass" data-priority="Medium" data-type="Database" data-status="Pass">
+  <td class="tc-id">TC-FT-097</td>
+  <td>Passenger Entity Update</td>
+  <td><span class="pill pill-req">FR-DB-001</span></td>
+  <td><span class="pill pill-us">US-OPS-003</span></td>
+  <td><span class="pill pri-medium">Medium</span></td>
+  <td><span class="pill pill-type">Database</span></td>
+  <td class="wrap-cell">Passenger exists with previous phone or name.</td>
+  <td class="wrap-cell">1. Submit refund with same email and changed phone or name.</td>
+  <td class="wrap-cell">Passenger details are updated on reused entity.</td>
+  <td class="wrap-cell">Passenger update database test passed.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-098 | passenger entity unique code | fr-db-002 | us-ops-003 | high | database | multiple passengers are created. | 1. create passengers with similar email prefixes. 2. inspect passenger codes. | passenger codes remain unique. | passenger code uniqueness test passed. | pass" data-priority="High" data-type="Database" data-status="Pass">
+  <td class="tc-id">TC-FT-098</td>
+  <td>Passenger Entity Unique Code</td>
+  <td><span class="pill pill-req">FR-DB-002</span></td>
+  <td><span class="pill pill-us">US-OPS-003</span></td>
+  <td><span class="pill pri-high">High</span></td>
+  <td><span class="pill pill-type">Database</span></td>
+  <td class="wrap-cell">Multiple passengers are created.</td>
+  <td class="wrap-cell">1. Create passengers with similar email prefixes. 2. Inspect passenger codes.</td>
+  <td class="wrap-cell">Passenger codes remain unique.</td>
+  <td class="wrap-cell">Passenger code uniqueness test passed.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-099 | booking entity create | fr-db-007 | us-ops-003 | high | database | refund is created with new pnr. | 1. submit refund with unused pnr. | booking entity is created successfully. | booking create database test passed. | pass" data-priority="High" data-type="Database" data-status="Pass">
+  <td class="tc-id">TC-FT-099</td>
+  <td>Booking Entity Create</td>
+  <td><span class="pill pill-req">FR-DB-007</span></td>
+  <td><span class="pill pill-us">US-OPS-003</span></td>
+  <td><span class="pill pri-high">High</span></td>
+  <td><span class="pill pill-type">Database</span></td>
+  <td class="wrap-cell">Refund is created with new PNR.</td>
+  <td class="wrap-cell">1. Submit refund with unused PNR.</td>
+  <td class="wrap-cell">Booking entity is created successfully.</td>
+  <td class="wrap-cell">Booking create database test passed.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-100 | booking entity read by pnr | fr-db-007 | us-ops-003 | medium | database | booking already exists. | 1. submit refund with existing pnr. 2. inspect booking lookup behavior. | existing booking is read by pnr. | booking read-by-pnr test passed. | pass" data-priority="Medium" data-type="Database" data-status="Pass">
+  <td class="tc-id">TC-FT-100</td>
+  <td>Booking Entity Read by PNR</td>
+  <td><span class="pill pill-req">FR-DB-007</span></td>
+  <td><span class="pill pill-us">US-OPS-003</span></td>
+  <td><span class="pill pri-medium">Medium</span></td>
+  <td><span class="pill pill-type">Database</span></td>
+  <td class="wrap-cell">Booking already exists.</td>
+  <td class="wrap-cell">1. Submit refund with existing PNR. 2. Inspect booking lookup behavior.</td>
+  <td class="wrap-cell">Existing booking is read by PNR.</td>
+  <td class="wrap-cell">Booking read-by-PNR test passed.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-101 | booking entity update by pnr | fr-db-007 | us-ops-003 | medium | database | booking exists for same pnr. | 1. submit refund with same pnr and changed details. 2. inspect booking row. | existing booking is updated rather than duplicated. | booking update database test passed. | pass" data-priority="Medium" data-type="Database" data-status="Pass">
+  <td class="tc-id">TC-FT-101</td>
+  <td>Booking Entity Update by PNR</td>
+  <td><span class="pill pill-req">FR-DB-007</span></td>
+  <td><span class="pill pill-us">US-OPS-003</span></td>
+  <td><span class="pill pri-medium">Medium</span></td>
+  <td><span class="pill pill-type">Database</span></td>
+  <td class="wrap-cell">Booking exists for same PNR.</td>
+  <td class="wrap-cell">1. Submit refund with same PNR and changed details. 2. Inspect booking row.</td>
+  <td class="wrap-cell">Existing booking is updated rather than duplicated.</td>
+  <td class="wrap-cell">Booking update database test passed.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-102 | refundrequest entity create | fr-db-003 | us-ops-003 | high | database | backend is running. | 1. create valid refund. 2. inspect refund request row. | refundrequest entity is created with unique request id. | refundrequest create test passed. | pass" data-priority="High" data-type="Database" data-status="Pass">
+  <td class="tc-id">TC-FT-102</td>
+  <td>RefundRequest Entity Create</td>
+  <td><span class="pill pill-req">FR-DB-003</span></td>
+  <td><span class="pill pill-us">US-OPS-003</span></td>
+  <td><span class="pill pri-high">High</span></td>
+  <td><span class="pill pill-type">Database</span></td>
+  <td class="wrap-cell">Backend is running.</td>
+  <td class="wrap-cell">1. Create valid refund. 2. Inspect refund request row.</td>
+  <td class="wrap-cell">RefundRequest entity is created with unique request ID.</td>
+  <td class="wrap-cell">RefundRequest create test passed.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-103 | refundrequest entity read list | fr-db-008 | us-ops-002 | medium | database | refund requests exist in database. | 1. call list api. 2. confirm refund request appears. | refundrequest can be read through list workflow. | refundrequest list-read test passed. | pass" data-priority="Medium" data-type="Database" data-status="Pass">
+  <td class="tc-id">TC-FT-103</td>
+  <td>RefundRequest Entity Read List</td>
+  <td><span class="pill pill-req">FR-DB-008</span></td>
+  <td><span class="pill pill-us">US-OPS-002</span></td>
+  <td><span class="pill pri-medium">Medium</span></td>
+  <td><span class="pill pill-type">Database</span></td>
+  <td class="wrap-cell">Refund requests exist in database.</td>
+  <td class="wrap-cell">1. Call list API. 2. Confirm refund request appears.</td>
+  <td class="wrap-cell">RefundRequest can be read through list workflow.</td>
+  <td class="wrap-cell">RefundRequest list-read test passed.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-104 | refundrequest entity read single | fr-db-008 | us-ops-004 | medium | database | known refund request exists. | 1. call get refund api for known refund. | refundrequest can be read individually. | refundrequest single-read test passed. | pass" data-priority="Medium" data-type="Database" data-status="Pass">
+  <td class="tc-id">TC-FT-104</td>
+  <td>RefundRequest Entity Read Single</td>
+  <td><span class="pill pill-req">FR-DB-008</span></td>
+  <td><span class="pill pill-us">US-OPS-004</span></td>
+  <td><span class="pill pri-medium">Medium</span></td>
+  <td><span class="pill pill-type">Database</span></td>
+  <td class="wrap-cell">Known refund request exists.</td>
+  <td class="wrap-cell">1. Call get refund API for known refund.</td>
+  <td class="wrap-cell">RefundRequest can be read individually.</td>
+  <td class="wrap-cell">RefundRequest single-read test passed.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-105 | refundrequest entity update | fr-api-004 | us-ops-005 | high | database | refund request exists. | 1. update payment method or comments. 2. inspect persisted row. | refundrequest entity reflects updated fields. | refundrequest update test passed. | pass" data-priority="High" data-type="Database" data-status="Pass">
+  <td class="tc-id">TC-FT-105</td>
+  <td>RefundRequest Entity Update</td>
+  <td><span class="pill pill-req">FR-API-004</span></td>
+  <td><span class="pill pill-us">US-OPS-005</span></td>
+  <td><span class="pill pri-high">High</span></td>
+  <td><span class="pill pill-type">Database</span></td>
+  <td class="wrap-cell">Refund request exists.</td>
+  <td class="wrap-cell">1. Update payment method or comments. 2. Inspect persisted row.</td>
+  <td class="wrap-cell">RefundRequest entity reflects updated fields.</td>
+  <td class="wrap-cell">RefundRequest update test passed.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-106 | validationresult entity create | fr-db-004 | us-ai-001 | high | database | refund is created or validated. | 1. create refund or run validation. 2. inspect validation result table. | validationresult row is persisted. | validationresult create test passed. | pass" data-priority="High" data-type="Database" data-status="Pass">
+  <td class="tc-id">TC-FT-106</td>
+  <td>ValidationResult Entity Create</td>
+  <td><span class="pill pill-req">FR-DB-004</span></td>
+  <td><span class="pill pill-us">US-AI-001</span></td>
+  <td><span class="pill pri-high">High</span></td>
+  <td><span class="pill pill-type">Database</span></td>
+  <td class="wrap-cell">Refund is created or validated.</td>
+  <td class="wrap-cell">1. Create refund or run validation. 2. Inspect validation result table.</td>
+  <td class="wrap-cell">ValidationResult row is persisted.</td>
+  <td class="wrap-cell">ValidationResult create test passed.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-107 | validationresult entity read | fr-db-004 | us-ai-001 | medium | database | validation results exist. | 1. retrieve refund details after validation. | stored validation result is returned with refund response. | validationresult read test passed. | pass" data-priority="Medium" data-type="Database" data-status="Pass">
+  <td class="tc-id">TC-FT-107</td>
+  <td>ValidationResult Entity Read</td>
+  <td><span class="pill pill-req">FR-DB-004</span></td>
+  <td><span class="pill pill-us">US-AI-001</span></td>
+  <td><span class="pill pri-medium">Medium</span></td>
+  <td><span class="pill pill-type">Database</span></td>
+  <td class="wrap-cell">Validation results exist.</td>
+  <td class="wrap-cell">1. Retrieve refund details after validation.</td>
+  <td class="wrap-cell">Stored validation result is returned with refund response.</td>
+  <td class="wrap-cell">ValidationResult read test passed.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-108 | validationresult entity multi-create | fr-db-004 | us-ai-001 | medium | database | refund can be validated multiple times. | 1. validate same refund twice. 2. inspect validation results storage. | additional validation result rows are persisted. | validationresult repeated-create test passed. | pass" data-priority="Medium" data-type="Database" data-status="Pass">
+  <td class="tc-id">TC-FT-108</td>
+  <td>ValidationResult Entity Multi-Create</td>
+  <td><span class="pill pill-req">FR-DB-004</span></td>
+  <td><span class="pill pill-us">US-AI-001</span></td>
+  <td><span class="pill pri-medium">Medium</span></td>
+  <td><span class="pill pill-type">Database</span></td>
+  <td class="wrap-cell">Refund can be validated multiple times.</td>
+  <td class="wrap-cell">1. Validate same refund twice. 2. Inspect validation results storage.</td>
+  <td class="wrap-cell">Additional validation result rows are persisted.</td>
+  <td class="wrap-cell">ValidationResult repeated-create test passed.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-109 | eligibilityassessment entity create | fr-db-005 | us-ai-001 | high | database | refund is created or validated. | 1. create or validate refund. 2. inspect eligibility assessment table. | eligibilityassessment row is persisted. | eligibilityassessment create test passed. | pass" data-priority="High" data-type="Database" data-status="Pass">
+  <td class="tc-id">TC-FT-109</td>
+  <td>EligibilityAssessment Entity Create</td>
+  <td><span class="pill pill-req">FR-DB-005</span></td>
+  <td><span class="pill pill-us">US-AI-001</span></td>
+  <td><span class="pill pri-high">High</span></td>
+  <td><span class="pill pill-type">Database</span></td>
+  <td class="wrap-cell">Refund is created or validated.</td>
+  <td class="wrap-cell">1. Create or validate refund. 2. Inspect eligibility assessment table.</td>
+  <td class="wrap-cell">EligibilityAssessment row is persisted.</td>
+  <td class="wrap-cell">EligibilityAssessment create test passed.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-110 | eligibilityassessment entity read | fr-db-005 | us-ai-001 | medium | database | eligibility assessments exist. | 1. retrieve refund details after validation. | eligibility summary is read back through refund response. | eligibilityassessment read test passed. | pass" data-priority="Medium" data-type="Database" data-status="Pass">
+  <td class="tc-id">TC-FT-110</td>
+  <td>EligibilityAssessment Entity Read</td>
+  <td><span class="pill pill-req">FR-DB-005</span></td>
+  <td><span class="pill pill-us">US-AI-001</span></td>
+  <td><span class="pill pri-medium">Medium</span></td>
+  <td><span class="pill pill-type">Database</span></td>
+  <td class="wrap-cell">Eligibility assessments exist.</td>
+  <td class="wrap-cell">1. Retrieve refund details after validation.</td>
+  <td class="wrap-cell">Eligibility summary is read back through refund response.</td>
+  <td class="wrap-cell">EligibilityAssessment read test passed.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-111 | auditlog entity create on create | fr-db-006 | us-ops-003 | high | database | refund creation succeeds. | 1. create refund. 2. inspect audit log storage. | auditlog row exists for refund_created. | auditlog create-on-create test passed. | pass" data-priority="High" data-type="Database" data-status="Pass">
+  <td class="tc-id">TC-FT-111</td>
+  <td>AuditLog Entity Create on Create</td>
+  <td><span class="pill pill-req">FR-DB-006</span></td>
+  <td><span class="pill pill-us">US-OPS-003</span></td>
+  <td><span class="pill pri-high">High</span></td>
+  <td><span class="pill pill-type">Database</span></td>
+  <td class="wrap-cell">Refund creation succeeds.</td>
+  <td class="wrap-cell">1. Create refund. 2. Inspect audit log storage.</td>
+  <td class="wrap-cell">AuditLog row exists for refund_created.</td>
+  <td class="wrap-cell">AuditLog create-on-create test passed.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-112 | auditlog entity create on update | fr-db-006 | us-ops-005 | high | database | refund update succeeds. | 1. update refund. 2. inspect audit log storage. | auditlog row exists for refund_updated. | auditlog create-on-update test passed. | pass" data-priority="High" data-type="Database" data-status="Pass">
+  <td class="tc-id">TC-FT-112</td>
+  <td>AuditLog Entity Create on Update</td>
+  <td><span class="pill pill-req">FR-DB-006</span></td>
+  <td><span class="pill pill-us">US-OPS-005</span></td>
+  <td><span class="pill pri-high">High</span></td>
+  <td><span class="pill pill-type">Database</span></td>
+  <td class="wrap-cell">Refund update succeeds.</td>
+  <td class="wrap-cell">1. Update refund. 2. Inspect audit log storage.</td>
+  <td class="wrap-cell">AuditLog row exists for refund_updated.</td>
+  <td class="wrap-cell">AuditLog create-on-update test passed.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-113 | auditlog entity create on validate | fr-db-006 | us-ai-001 | high | database | refund validation succeeds. | 1. validate refund. 2. inspect audit log storage. | auditlog row exists for refund_validated. | auditlog create-on-validate test passed. | pass" data-priority="High" data-type="Database" data-status="Pass">
+  <td class="tc-id">TC-FT-113</td>
+  <td>AuditLog Entity Create on Validate</td>
+  <td><span class="pill pill-req">FR-DB-006</span></td>
+  <td><span class="pill pill-us">US-AI-001</span></td>
+  <td><span class="pill pri-high">High</span></td>
+  <td><span class="pill pill-type">Database</span></td>
+  <td class="wrap-cell">Refund validation succeeds.</td>
+  <td class="wrap-cell">1. Validate refund. 2. Inspect audit log storage.</td>
+  <td class="wrap-cell">AuditLog row exists for refund_validated.</td>
+  <td class="wrap-cell">AuditLog create-on-validate test passed.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-114 | soft delete exclusion list | fr-db-008 | us-ops-002 | medium | database | a refund is marked soft-deleted for test setup. | 1. call list refunds api. | soft-deleted refund is not returned in list. | soft delete list exclusion passed. | pass" data-priority="Medium" data-type="Database" data-status="Pass">
+  <td class="tc-id">TC-FT-114</td>
+  <td>Soft Delete Exclusion List</td>
+  <td><span class="pill pill-req">FR-DB-008</span></td>
+  <td><span class="pill pill-us">US-OPS-002</span></td>
+  <td><span class="pill pri-medium">Medium</span></td>
+  <td><span class="pill pill-type">Database</span></td>
+  <td class="wrap-cell">A refund is marked soft-deleted for test setup.</td>
+  <td class="wrap-cell">1. Call list refunds API.</td>
+  <td class="wrap-cell">Soft-deleted refund is not returned in list.</td>
+  <td class="wrap-cell">Soft delete list exclusion passed.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-115 | soft delete exclusion get | fr-db-008 | us-ops-004 | medium | database | a refund is marked soft-deleted for test setup. | 1. call get refund api for soft-deleted refund. | soft-deleted refund is not returned as an active case. | soft delete single-read exclusion passed. | pass" data-priority="Medium" data-type="Database" data-status="Pass">
+  <td class="tc-id">TC-FT-115</td>
+  <td>Soft Delete Exclusion Get</td>
+  <td><span class="pill pill-req">FR-DB-008</span></td>
+  <td><span class="pill pill-us">US-OPS-004</span></td>
+  <td><span class="pill pri-medium">Medium</span></td>
+  <td><span class="pill pill-type">Database</span></td>
+  <td class="wrap-cell">A refund is marked soft-deleted for test setup.</td>
+  <td class="wrap-cell">1. Call get refund API for soft-deleted refund.</td>
+  <td class="wrap-cell">Soft-deleted refund is not returned as an active case.</td>
+  <td class="wrap-cell">Soft delete single-read exclusion passed.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-116 | dashboard ui responsive tablet | fr-fe-035 | us-ops-002 | low | frontend | dashboard page is open. | 1. resize viewport to tablet width. 2. review layout. | cards and sections remain readable without overlap. | dashboard tablet responsiveness passed. | pass" data-priority="Low" data-type="Frontend" data-status="Pass">
+  <td class="tc-id">TC-FT-116</td>
+  <td>Dashboard UI Responsive Tablet</td>
+  <td><span class="pill pill-req">FR-FE-035</span></td>
+  <td><span class="pill pill-us">US-OPS-002</span></td>
+  <td><span class="pill pri-low">Low</span></td>
+  <td><span class="pill pill-type">Frontend</span></td>
+  <td class="wrap-cell">Dashboard page is open.</td>
+  <td class="wrap-cell">1. Resize viewport to tablet width. 2. Review layout.</td>
+  <td class="wrap-cell">Cards and sections remain readable without overlap.</td>
+  <td class="wrap-cell">Dashboard tablet responsiveness passed.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-117 | dashboard ui responsive mobile | fr-fe-035 | us-ops-002 | low | frontend | dashboard page is open. | 1. resize viewport to mobile width. 2. review layout. | content stacks correctly and remains usable. | dashboard mobile responsiveness passed. | pass" data-priority="Low" data-type="Frontend" data-status="Pass">
+  <td class="tc-id">TC-FT-117</td>
+  <td>Dashboard UI Responsive Mobile</td>
+  <td><span class="pill pill-req">FR-FE-035</span></td>
+  <td><span class="pill pill-us">US-OPS-002</span></td>
+  <td><span class="pill pri-low">Low</span></td>
+  <td><span class="pill pill-type">Frontend</span></td>
+  <td class="wrap-cell">Dashboard page is open.</td>
+  <td class="wrap-cell">1. Resize viewport to mobile width. 2. Review layout.</td>
+  <td class="wrap-cell">Content stacks correctly and remains usable.</td>
+  <td class="wrap-cell">Dashboard mobile responsiveness passed.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-118 | refund intake ui responsive mobile | fr-fe-036 | us-ops-003 | low | frontend | refund intake page is open. | 1. resize viewport to mobile width. 2. review form layout. | form fields stack correctly and remain usable. | refund intake mobile responsiveness passed. | pass" data-priority="Low" data-type="Frontend" data-status="Pass">
+  <td class="tc-id">TC-FT-118</td>
+  <td>Refund Intake UI Responsive Mobile</td>
+  <td><span class="pill pill-req">FR-FE-036</span></td>
+  <td><span class="pill pill-us">US-OPS-003</span></td>
+  <td><span class="pill pri-low">Low</span></td>
+  <td><span class="pill pill-type">Frontend</span></td>
+  <td class="wrap-cell">Refund intake page is open.</td>
+  <td class="wrap-cell">1. Resize viewport to mobile width. 2. Review form layout.</td>
+  <td class="wrap-cell">Form fields stack correctly and remain usable.</td>
+  <td class="wrap-cell">Refund intake mobile responsiveness passed.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-119 | tracking ui responsive mobile | fr-fe-037 | us-ops-004 | low | frontend | tracking page is open. | 1. resize viewport to mobile width. 2. review search and detail layout. | tracking page remains usable on mobile width. | tracking mobile responsiveness passed. | pass" data-priority="Low" data-type="Frontend" data-status="Pass">
+  <td class="tc-id">TC-FT-119</td>
+  <td>Tracking UI Responsive Mobile</td>
+  <td><span class="pill pill-req">FR-FE-037</span></td>
+  <td><span class="pill pill-us">US-OPS-004</span></td>
+  <td><span class="pill pri-low">Low</span></td>
+  <td><span class="pill pill-type">Frontend</span></td>
+  <td class="wrap-cell">Tracking page is open.</td>
+  <td class="wrap-cell">1. Resize viewport to mobile width. 2. Review search and detail layout.</td>
+  <td class="wrap-cell">Tracking page remains usable on mobile width.</td>
+  <td class="wrap-cell">Tracking mobile responsiveness passed.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+<tr data-search="tc-ft-120 | sarah johnson end-to-end verified scenario | fr-wf-002 | us-ops-004 | critical | workflow | seeded sarah johnson case exists and frontend plus backend are running. | 1. find sarah johnson in dashboard. 2. open tracking. 3. validate refund. 4. review readiness, ai mode, and assignment. | sarah johnson scenario completes end to end with ready status, mock ai output, and correct assignment display. | sarah johnson end-to-end scenario passed with ready status, mock ai mode, and correct assignment display. | pass" data-priority="Critical" data-type="Workflow" data-status="Pass">
+  <td class="tc-id">TC-FT-120</td>
+  <td>Sarah Johnson End-to-End Verified Scenario</td>
+  <td><span class="pill pill-req">FR-WF-002</span></td>
+  <td><span class="pill pill-us">US-OPS-004</span></td>
+  <td><span class="pill pri-critical">Critical</span></td>
+  <td><span class="pill pill-type">Workflow</span></td>
+  <td class="wrap-cell">Seeded Sarah Johnson case exists and frontend plus backend are running.</td>
+  <td class="wrap-cell">1. Find Sarah Johnson in dashboard. 2. Open tracking. 3. Validate refund. 4. Review readiness, AI mode, and assignment.</td>
+  <td class="wrap-cell">Sarah Johnson scenario completes end to end with ready status, mock AI output, and correct assignment display.</td>
+  <td class="wrap-cell">Sarah Johnson end-to-end scenario passed with ready status, mock AI mode, and correct assignment display.</td>
+  <td><span class="pill status-pass">Pass</span></td>
+</tr>
+    </tbody>
+  </table>
+</div>
+
+<footer>Functional Test Cases Report · Generated from 07_FUNCTIONAL_TEST_CASES.csv · 120 test cases · 120 passing</footer>
+
+<script>
+  function filterRows() {
+    const q = document.getElementById('searchBox').value.trim().toLowerCase();
+    const pri = document.getElementById('priorityFilter').value;
+    const typ = document.getElementById('typeFilter').value;
+    const stat = document.getElementById('statusFilter').value;
+    const rows = document.querySelectorAll('#tcTable tbody tr');
+    let visible = 0;
+    rows.forEach(row => {
+      const textMatch = !q || row.getAttribute('data-search').includes(q);
+      const priMatch = !pri || row.getAttribute('data-priority') === pri;
+      const typMatch = !typ || row.getAttribute('data-type') === typ;
+      const statMatch = !stat || row.getAttribute('data-status') === stat;
+      const match = textMatch && priMatch && typMatch && statMatch;
+      row.classList.toggle('hidden', !match);
+      if (match) visible++;
+    });
+    document.getElementById('rowCount').textContent = visible + ' of 120 rows';
+  }
+</script>
+
+</body>
+</html>

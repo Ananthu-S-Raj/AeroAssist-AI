@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AeroAssist AI | Refund Operations</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./assets/css/styles.css" />
+  <style>
+    body {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        text-align: center;
+    }
+    .landing-container {
+        max-width: 800px;
+    }
+    .action-cards {
+        display: flex;
+        gap: 16px;
+        justify-content: center;
+        margin-top: 32px;
+    }
+    .action-card {
+        background-color: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--border-radius);
+        padding: 24px;
+        width: 220px;
+        text-decoration: none;
+        color: var(--text);
+        transition: transform 0.2s ease;
+    }
+    .action-card:hover {
+        transform: translateY(-4px);
+        border-color: var(--primary);
+    }
+    .action-card h3 {
+        font-size: var(--font-size-md);
+        margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+    <div class="landing-container">
+        <h1>AeroAssist AI</h1>
+        <p>An enterprise workspace for AI-assisted airline refund operations.</p>
+        <div class="action-cards">
+            <a href="./pages/dashboard.html" class="action-card">
+                <h3>Dashboard</h3>
+                <p>Review the refund queue and inspect case details.</p>
+            </a>
+            <a href="./pages/refund-intake.html" class="action-card">
+                <h3>Create Refund</h3>
+                <p>Create a new refund request with guided intake.</p>
+            </a>
+            <a href="./pages/tracking.html" class="action-card">
+                <h3>Tracking</h3>
+                <p>Track the status and timeline of an existing case.</p>
+            </a>
+        </div>
+    </div>
+</body>
+</html>

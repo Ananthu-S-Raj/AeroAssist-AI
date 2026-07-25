@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AeroAssist AI | Refund Tracking</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/styles.css" />
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar">
+      <div class="logo"><h2>AeroAssist AI</h2></div>
+      <nav class="sidebar-nav">
+        <a href="./dashboard.html" class="nav-link">Dashboard</a>
+        <a href="./refund-intake.html" class="nav-link">Create Refund</a>
+        <a href="./tracking.html" class="nav-link active">Tracking</a>
+        <a href="./code-review.html" class="nav-link">Code Review</a>
+      </nav>
+    </aside>
+    <div class="main-content">
+      <header class="top-navbar">
+        <h1>Tracking</h1>
+      </header>
+      <main class="page-content">
+        <div id="trackingMessage" class="feedback hidden"></div>
+        <div id="trackingLoading" class="loading-state hidden">Loading refund tracking details...</div>
+
+        <div class="card">
+          <div class="search-row">
+            <input id="trackingRequestId" type="text" placeholder="Enter request ID" class="input" />
+            <button id="trackingFetchBtn" class="btn btn-primary" type="button">Load Refund</button>
+            <button id="loadSarahTrackingBtn" class="btn btn-secondary" type="button">Load Dummy Data</button>
+            <button id="trackingValidateBtn" class="hidden" type="button">Validate Refund</button>
+          </div>
+        </div>
+
+        <div id="trackingEmptyState" class="empty-state">
+          <strong>No tracked case selected</strong>
+          <p>Search for a refund case.</p>
+        </div>
+
+        <div id="trackingContent" class="hidden">
+          <div class="card">
+            <h2>Case Summary</h2>
+            <p id="trackingRequestMeta">-</p>
+            <dl class="info-list">
+              <div><dt>Passenger</dt><dd id="trackingPassengerName">-</dd></div>
+              <div><dt>Email</dt><dd id="trackingEmail">-</dd></div>
+              <div><dt>PNR</dt><dd id="trackingPnr">-</dd></div>
+              <div><dt>Ticket</dt><dd id="trackingTicket">-</dd></div>
+              <div><dt>Route</dt><dd id="trackingRoute">-</dd></div>
+              <div><dt>Payment</dt><dd id="trackingPayment">-</dd></div>
+              <div><dt>Status</dt><dd id="trackingStatusBadge">-</dd></div>
+              <div><dt>Eligibility</dt><dd id="trackingEligibilitySummary">-</dd></div>
+            </dl>
+            <div class="hidden">
+              <span id="trackingAiMode"></span>
+              <span id="trackingReadiness"></span>
+            </div>
+          </div>
+
+          <div id="trackingAssignmentEmptyState" class="hidden"></div>
+          <div id="trackingAssignmentPanel" class="card">
+            <h2>Assignment</h2>
+            <p id="trackingAssignment">-</p>
+          </div>
+
+          <div id="trackingTimelineEmptyState" class="hidden"></div>
+          <div class="card">
+            <h2>Timeline</h2>
+            <div id="trackingTimeline"></div>
+          </div>
+
+          <div id="trackingIssuesEmptyState" class="hidden"></div>
+          <div class="card">
+            <h2>Status History</h2>
+            <div id="trackingIssues"></div>
+          </div>
+
+          <div class="card">
+            <h2>AI Summary</h2>
+            <p id="trackingAiSummaryText">-</p>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="../assets/js/tracking.js"></script>
+</body>
+</html>

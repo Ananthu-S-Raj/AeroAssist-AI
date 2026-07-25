@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AeroAssist AI | Refund Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/styles.css" />
+  <link rel="stylesheet" href="../assets/css/dashboard.css" />
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar">
+      <div class="logo"><h2>AeroAssist AI</h2></div>
+      <nav class="sidebar-nav">
+        <a href="./dashboard.html" class="nav-link active">Dashboard</a>
+        <a href="./refund-intake.html" class="nav-link">Create Refund</a>
+        <a href="./tracking.html" class="nav-link">Tracking</a>
+        <a href="./code-review.html" class="nav-link">Code Review</a>
+      </nav>
+    </aside>
+    <div class="main-content">
+      <header class="top-navbar">
+        <h1>Dashboard</h1>
+        <a href="./refund-intake.html" class="btn btn-primary">Create Refund</a>
+      </header>
+      <main class="page-content">
+        <div id="dashboardMessage" class="feedback hidden"></div>
+        <div id="dashboardLoading" class="loading-state hidden">Loading refund operations...</div>
+
+        <div class="kpi-grid" id="metricsGrid">
+          <div class="kpi-card"><span class="kpi-label">Total Refunds</span><strong id="metricTotal" class="kpi-value">0</strong></div>
+          <div class="kpi-card"><span class="kpi-label">Ready</span><strong id="metricReady" class="kpi-value">0</strong></div>
+          <div class="kpi-card"><span class="kpi-label">Pending</span><strong id="metricIncomplete" class="kpi-value">0</strong></div>
+          <div class="kpi-card"><span class="kpi-label">AI Mode</span><strong id="metricAiMode" class="kpi-value">-</strong></div>
+          <div class="hidden">
+            <span id="metricTotalRefundValue"></span>
+            <span id="metricAverageRefund"></span>
+            <span id="metricHighestRefund"></span>
+            <span id="metricPendingRefundValue"></span>
+            <span id="metricTodaysRefundAmount"></span>
+          </div>
+        </div>
+
+        <div class="dashboard-layout">
+          <div class="card">
+            <div class="panel-header">
+              <h2>Refund Queue</h2>
+              <input id="refundSearchInput" type="search" placeholder="Search..." class="input" />
+            </div>
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Passenger</th>
+                  <th>Request</th>
+                  <th>Route</th>
+                  <th>Status</th>
+                  <th>Updated</th>
+                </tr>
+              </thead>
+              <tbody id="refundList"></tbody>
+            </table>
+          </div>
+
+          <div class="refund-details-section">
+            <div id="detailEmptyState" class="empty-state">
+              <strong>No refund selected</strong>
+              <p>Select a refund from the table.</p>
+            </div>
+
+            <div id="detailContent" class="hidden">
+              <div class="card">
+                <div class="panel-header">
+                  <div>
+                    <h3 id="detailPassengerName">-</h3>
+                    <p id="detailRequestMeta">-</p>
+                  </div>
+                  <span id="detailStatusBadge" class="status-badge neutral">-</span>
+                </div>
+                <dl class="info-list">
+                  <div><dt>Email</dt><dd id="detailEmail">-</dd></div>
+                  <div><dt>PNR</dt><dd id="detailPnr">-</dd></div>
+                  <div><dt>Ticket</dt><dd id="detailTicket">-</dd></div>
+                  <div><dt>Route</dt><dd id="detailRoute">-</dd></div>
+                  <div><dt>Payment</dt><dd id="detailPayment">-</dd></div>
+                  <div><dt>Eligibility</dt><dd id="detailEligibilitySummary">-</dd></div>
+                  <div><dt>Assignment</dt><dd id="detailAssignment">-</dd></div>
+                  <div><dt>Original Fare</dt><dd id="detailOriginalFare">-</dd></div>
+                  <div><dt>Base Fare</dt><dd id="detailBaseFare">-</dd></div>
+                  <div><dt>Taxes</dt><dd id="detailTaxes">-</dd></div>
+                  <div><dt>Penalty</dt><dd id="detailPenalty">-</dd></div>
+                  <div><dt>Processing Fee</dt><dd id="detailProcessingFee">-</dd></div>
+                  <div><dt>Refundable Charges</dt><dd id="detailRefundableCharges">-</dd></div>
+                  <div><dt>Non-Refundable Charges</dt><dd id="detailNonRefundableCharges">-</dd></div>
+                  <div><dt>Final Refund</dt><dd id="detailFinalRefund">-</dd></div>
+                  <div><dt>Policy Applied</dt><dd id="detailPolicyApplied">-</dd></div>
+                </dl>
+                <div class="hidden">
+                  <span id="detailAiMode"></span>
+                  <span id="detailReadiness"></span>
+                  <span id="detailCalculationRationale"></span>
+                </div>
+              </div>
+
+              <div id="aiSummaryEmptyState" class="hidden"></div>
+              <div id="aiSummaryContent" class="card">
+                <h3>AI Summary</h3>
+                <p id="detailAiSummaryText">-</p>
+              </div>
+
+              <div id="timelineEmptyState" class="hidden"></div>
+              <div class="card">
+                <h3>Timeline</h3>
+                <div id="statusTimeline"></div>
+              </div>
+
+              <div id="activityEmptyState" class="hidden"></div>
+              <div id="recentActivity" class="hidden"></div>
+              <div id="validationIssues" class="hidden"></div>
+              <button id="validateRefundBtn" class="hidden" type="button"></button>
+              <a id="openTrackingLink" class="hidden" href="./tracking.html"></a>
+            </div>
+          </div>
+        </div>
+
+        <button id="refreshDashboardBtn" class="hidden" type="button">Refresh</button>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="../assets/js/dashboard.js"></script>
+</body>
+</html>

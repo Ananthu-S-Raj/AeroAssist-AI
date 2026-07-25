@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Implementation Plan — AeroAssist AI</title>
+<style>
+  :root {
+    --navy: #0f2c4c;
+    --navy-2: #16395f;
+    --accent: #1f7a8c;
+    --accent-2: #e0a458;
+    --bg: #f6f8fa;
+    --card: #ffffff;
+    --border: #d9e2ec;
+    --text: #1c2b3a;
+    --muted: #5b7083;
+    --green: #1e8e5a;
+    --green-bg: #e6f4ec;
+    --amber: #a15c00;
+    --amber-bg: #fff4e5;
+    --red: #b3261e;
+    --red-bg: #fdeceb;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  .cover {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 60%, var(--accent) 130%);
+    color: #fff;
+    padding: 56px 40px 44px;
+    text-align: center;
+  }
+  .cover .badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.4);
+    padding: 5px 16px;
+    border-radius: 18px;
+    font-size: 0.76rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+  .cover h1 { font-size: 2rem; margin: 0 0 8px; font-weight: 700; }
+  .cover h2 { font-size: 1.05rem; font-weight: 400; color: #cfe3ee; margin: 0 0 26px; }
+  .cover-meta {
+    display: inline-block;
+    text-align: left;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 10px;
+    padding: 16px 26px;
+    font-size: 0.88rem;
+  }
+  .cover-meta div { margin: 3px 0; }
+  .cover-meta b { color: #fff; }
+
+  .container { max-width: 980px; margin: 0 auto; padding: 36px 24px 90px; }
+  section.doc-section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 30px 38px;
+    margin-bottom: 26px;
+    box-shadow: 0 2px 6px rgba(15,44,76,0.04);
+  }
+  section h2.section-title {
+    color: var(--navy);
+    border-bottom: 3px solid var(--accent);
+    padding-bottom: 10px;
+    margin-top: 0;
+    font-size: 1.35rem;
+  }
+  section h3 { color: var(--navy-2); margin-top: 20px; font-size: 1.05rem; }
+  p { margin: 8px 0; }
+  ul, ol.plain { padding-left: 22px; margin: 10px 0; }
+  ul li, ol.plain li { margin-bottom: 7px; }
+
+  table { border-collapse: collapse; width: 100%; margin: 14px 0 20px; font-size: 0.92rem; }
+  th, td { border: 1px solid var(--border); padding: 9px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--navy); color: #fff; font-weight: 600; font-size: 0.85rem; }
+  tr:nth-child(even) td { background: #f2f6f9; }
+
+  .du-id {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    padding: 2px 10px;
+    border-radius: 10px;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  .impact-high { color: var(--red); font-weight: 600; }
+  .impact-medium { color: var(--amber); font-weight: 600; }
+  .impact-low { color: var(--green); font-weight: 600; }
+
+  code.inline-ref {
+    background: #eef1f4;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-family: "Consolas", monospace;
+    font-size: 0.85rem;
+    color: var(--navy);
+  }
+  .module-list { font-size: 0.9rem; color: var(--muted); line-height: 2; }
+  .module-list code.inline-ref { color: var(--navy); }
+
+  .dod-list li::marker { color: var(--accent); font-weight: 700; }
+
+  ol.action-list { counter-reset: action; padding-left: 0; list-style: none; }
+  ol.action-list li {
+    counter-increment: action;
+    position: relative;
+    padding: 10px 10px 10px 44px;
+    margin-bottom: 8px;
+    background: #f2f6f9;
+    border-radius: 8px;
+    font-size: 0.94rem;
+  }
+  ol.action-list li::before {
+    content: counter(action);
+    position: absolute;
+    left: 10px;
+    top: 8px;
+    width: 24px;
+    height: 24px;
+    background: var(--navy);
+    color: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  footer { text-align: center; color: var(--muted); font-size: 0.83rem; padding: 20px 0 40px; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="badge">Implementation Plan</div>
+  <h1>AeroAssist AI</h1>
+  <h2>FRD-Aligned Implementation Roadmap for the Refund Eligibility Assistant</h2>
+  <div class="cover-meta">
+    <div><b>AI Agent Used:</b> Implementation Agent</div>
+    <div><b>Version:</b> 1.0.0</div>
+    <div><b>Review Status:</b> Draft</div>
+    <div><b>Date:</b> July 24, 2026</div>
+    <div><b>Dependencies:</b> <code class="inline-ref">01_SOLUTION_ARCHITECTURE.md</code>, <code class="inline-ref">01_FUNCTIONAL_REQUIREMENTS_DOCUMENT.md</code></div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- 1. Purpose -->
+  <section class="doc-section">
+    <h2 class="section-title">1. Purpose</h2>
+    <p>This plan translates the approved requirements and solution architecture into an implementation roadmap for the refund eligibility assistant.</p>
+  </section>
+
+  <!-- 2. Implementation Principles -->
+  <section class="doc-section">
+    <h2 class="section-title">2. Implementation Principles</h2>
+    <ul>
+      <li>Follow modular backend design over single-file logic.</li>
+      <li>Use typed schemas and explicit validation paths.</li>
+      <li>Separate deterministic business rules from web concerns.</li>
+      <li>Ensure each implemented capability can be traced to requirements.</li>
+      <li>Prepare quality review outputs in parallel with code changes.</li>
+    </ul>
+  </section>
+
+  <!-- 3. Planned Delivery Units -->
+  <section class="doc-section">
+    <h2 class="section-title">3. Planned Delivery Units</h2>
+    <table>
+      <tr><th>Delivery Unit</th><th>Description</th><th>Outputs</th></tr>
+      <tr><td><span class="du-id">IMP-001</span></td><td>Backend foundation refactor</td><td>Application settings, schemas, services, API routes</td></tr>
+      <tr><td><span class="du-id">IMP-002</span></td><td>Frontend usability baseline</td><td>Structured intake, validation feedback, results display</td></tr>
+      <tr><td><span class="du-id">IMP-003</span></td><td>Traceability artifacts</td><td>Requirement-to-module mapping, implementation notes</td></tr>
+      <tr><td><span class="du-id">IMP-004</span></td><td>Quality review baseline</td><td>Checklist, quality findings, severity summary, readiness score</td></tr>
+    </table>
+  </section>
+
+  <!-- 4. Source Module Targets -->
+  <section class="doc-section">
+    <h2 class="section-title">4. Source Module Targets</h2>
+    <div class="module-list">
+      <code class="inline-ref">src/backend/app/main.py</code><br/>
+      <code class="inline-ref">src/backend/app/core/</code><br/>
+      <code class="inline-ref">src/backend/app/domain/</code><br/>
+      <code class="inline-ref">src/backend/app/application/</code><br/>
+      <code class="inline-ref">src/backend/app/api/</code><br/>
+      <code class="inline-ref">src/backend/app/schemas/</code><br/>
+      <code class="inline-ref">src/frontend/index.html</code><br/>
+      <code class="inline-ref">src/frontend/assets/js/app.js</code><br/>
+      <code class="inline-ref">src/frontend/assets/css/styles.css</code>
+    </div>
+  </section>
+
+  <!-- 5. Definition of Done -->
+  <section class="doc-section">
+    <h2 class="section-title">5. Definition of Done</h2>
+    <p>A delivery iteration is complete when:</p>
+    <ul class="dod-list">
+      <li>Code compiles structurally and follows naming and modularity standards.</li>
+      <li>Core business rules are separated from route handlers.</li>
+      <li>Quality findings and implementation traceability are documented.</li>
+      <li>The output reflects FRD coverage for implemented requirements.</li>
+      <li>AI-generated outputs remain advisory and not auto-decisioning.</li>
+    </ul>
+  </section>
+
+  <!-- 6. Risks and Mitigations -->
+  <section class="doc-section">
+    <h2 class="section-title">6. Risks and Mitigations</h2>
+    <table>
+      <tr><th>Risk</th><th>Impact</th><th>Mitigation</th></tr>
+      <tr><td>Hardcoded policy rules limit realism</td><td class="impact-medium">Medium</td><td>Isolate policy provider behind repository abstraction</td></tr>
+      <tr><td>Single-file implementation reduces maintainability</td><td class="impact-high">High</td><td>Refactor into settings, schemas, services, and routes</td></tr>
+      <tr><td>Missing persistence weakens REQ-003 and REQ-019 coverage</td><td class="impact-high">High</td><td>Prepare repository interfaces and document gap explicitly</td></tr>
+      <tr><td>No tests reduce final confidence</td><td class="impact-high">High</td><td>Prepare test-ready service boundaries and quality notes</td></tr>
+    </table>
+  </section>
+
+  <!-- 7. Immediate Actions -->
+  <section class="doc-section">
+    <h2 class="section-title">7. Immediate Actions</h2>
+    <ol class="action-list">
+      <li>Refactor backend into modular packages.</li>
+      <li>Move API contracts into schema modules.</li>
+      <li>Move business rules into application/domain services.</li>
+      <li>Add FRD traceability matrix and quality checklist report.</li>
+      <li>Keep frontend aligned with assessment response contract.</li>
+    </ol>
+  </section>
+
+  <footer>Implementation Plan · AeroAssist AI · Generated from 01_IMPLEMENTATION_PLAN.md</footer>
+
+</div>
+</body>
+</html>
